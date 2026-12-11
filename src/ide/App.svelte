@@ -3,6 +3,9 @@
   import { highlightTinyC8, programs, toggleComment } from "./tinyc8.ts";
   import { compileProgram, romToHash } from "./run.ts";
   import EmulatorDisplay from "./EmulatorDisplay.svelte";
+  import Button from "./ui/Button.svelte";
+  import Dialog from "./ui/Dialog.svelte";
+  import Menu from "./ui/Menu.svelte";
 
   type MenuName = "file" | "edit" | "run" | "help";
 
@@ -20,8 +23,8 @@
 
   let editor: HTMLTextAreaElement;
   let programPicker: HTMLSelectElement;
-  let openDialog: HTMLDialogElement;
-  let aboutDialog: HTMLDialogElement;
+  let openDialog = $state<HTMLDialogElement>(undefined!);
+  let aboutDialog = $state<HTMLDialogElement>(undefined!);
 
   function toggleMenu(menu: MenuName) {
     activeMenu = activeMenu === menu ? null : menu;
@@ -134,84 +137,28 @@
 
 <div class="page">
   <header class="menu-bar" aria-label="Main menu">
-    <div class="menu-group">
-      <button
-        class="menu-trigger"
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={activeMenu === "file"}
-        aria-controls="file-menu"
-        onclick={() => toggleMenu("file")}
-      >
-        File
-      </button>
-      {#if activeMenu === "file"}
-        <div class="menu-dropdown" id="file-menu" role="menu">
-          <button type="button" role="menuitem" onclick={showOpenDialog}>Open...</button>
-        </div>
-      {/if}
-    </div>
-    <div class="menu-group">
-      <button
-        class="menu-trigger"
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={activeMenu === "edit"}
-        aria-controls="edit-menu"
-        onclick={() => toggleMenu("edit")}
-      >
-        Edit
-      </button>
-      {#if activeMenu === "edit"}
-        <div class="menu-dropdown" id="edit-menu" role="menu">
-          <button type="button" role="menuitem" onclick={() => void applyToggleComment()}>
-            Toggle Comment
-          </button>
-        </div>
-      {/if}
-    </div>
-    <div class="menu-group">
-      <button
-        class="menu-trigger"
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={activeMenu === "run"}
-        aria-controls="run-menu"
-        onclick={() => toggleMenu("run")}
-      >
-        Run
-      </button>
-      {#if activeMenu === "run"}
-        <div class="menu-dropdown" id="run-menu" role="menu">
-          <button type="button" role="menuitem" onclick={() => runProgram(false)}>Run</button>
-          <button type="button" role="menuitem" onclick={() => runProgram(true)}>Run in a new tab</button>
-        </div>
-      {/if}
-    </div>
-    <div class="menu-group">
-      <button
-        class="menu-trigger"
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={activeMenu === "help"}
-        aria-controls="help-menu"
-        onclick={() => toggleMenu("help")}
-      >
-        Help
-      </button>
-      {#if activeMenu === "help"}
-        <div class="menu-dropdown" id="help-menu" role="menu">
-          <div class="menu-section" role="group" aria-label="About">
-            <button type="button" role="menuitem" onclick={() => {
-              closeMenus();
-              aboutDialog.showModal();
-            }}>
-              About
-            </button>
-          </div>
-        </div>
-      {/if}
-    </div>
+    <Menu label="File" id="file-menu" open={activeMenu === "file"} onToggle={() => toggleMenu("file")}>
+      <Button type="button" role="menuitem" onclick={showOpenDialog}>Open...</Button>
+    </Menu>
+    <Menu label="Edit" id="edit-menu" open={activeMenu === "edit"} onToggle={() => toggleMenu("edit")}>
+      <Button type="button" role="menuitem" onclick={() => void applyToggleComment()}>
+        Toggle Comment
+      </Button>
+    </Menu>
+    <Menu label="Run" id="run-menu" open={activeMenu === "run"} onToggle={() => toggleMenu("run")}>
+      <Button type="button" role="menuitem" onclick={() => runProgram(false)}>Run</Button>
+      <Button type="button" role="menuitem" onclick={() => runProgram(true)}>Run in a new tab</Button>
+    </Menu>
+    <Menu label="Help" id="help-menu" open={activeMenu === "help"} onToggle={() => toggleMenu("help")}>
+      <div class="menu-section" role="group" aria-label="About">
+        <Button type="button" role="menuitem" onclick={() => {
+          closeMenus();
+          aboutDialog.showModal();
+        }}>
+          About
+        </Button>
+      </div>
+    </Menu>
   </header>
 
   <main class="workspace">
@@ -252,7 +199,7 @@
       <section class="emulator-panel" aria-label="Emulator">
         <div class="panel-heading">
           <span>Emulator</span>
-          <button class="panel-close" type="button" aria-label="Close emulator" onclick={() => runningRom = null}>×</button>
+          <Button class="panel-close" type="button" aria-label="Close emulator" onclick={() => runningRom = null}>×</Button>
         </div>
         {#key runningRom}
           <EmulatorDisplay rom={runningRom} />
@@ -264,7 +211,7 @@
       <section class="error-panel" aria-label="Run errors" role="alert">
         <div class="panel-heading">
           <span>Run errors</span>
-          <button class="panel-close" type="button" aria-label="Close errors" onclick={() => compileError = ""}>×</button>
+          <Button class="panel-close" type="button" aria-label="Close errors" onclick={() => compileError = ""}>×</Button>
         </div>
         <pre>{compileError}</pre>
       </section>
@@ -272,7 +219,7 @@
   </main>
 </div>
 
-<dialog class="open-dialog" aria-labelledby="open-dialog-title" bind:this={openDialog}>
+<Dialog className="open-dialog" labelledBy="open-dialog-title" bind:element={openDialog}>
   <form onsubmit={openProgram}>
     <h2 id="open-dialog-title">Open TinyC8 program</h2>
     <label for="program-picker">Program</label>
@@ -282,17 +229,17 @@
       {/each}
     </select>
     <div class="dialog-actions">
-      <button type="button" onclick={() => openDialog.close()}>Cancel</button>
-      <button type="submit">Open</button>
+      <Button type="button" onclick={() => openDialog.close()}>Cancel</Button>
+      <Button type="submit">Open</Button>
     </div>
   </form>
-</dialog>
+</Dialog>
 
-<dialog class="about-dialog" aria-labelledby="about-dialog-title" bind:this={aboutDialog}>
+<Dialog className="about-dialog" labelledBy="about-dialog-title" bind:element={aboutDialog}>
   <div>
     <h2 id="about-dialog-title">TinyC8 IDE</h2>
     <div class="dialog-actions">
-      <button type="button" onclick={() => aboutDialog.close()}>Close</button>
+      <Button type="button" onclick={() => aboutDialog.close()}>Close</Button>
     </div>
   </div>
-</dialog>
+</Dialog>
