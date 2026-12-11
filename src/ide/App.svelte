@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { highlightTinyC8, programs, toggleComment } from "./tinyc8.ts";
   import { compileProgram, romToHash } from "./run.ts";
-  import { shortcutAction } from "./shortcuts.ts";
+  import { shortcutAction, shortcuts } from "./shortcuts.ts";
   import Standalone from "./Standalone.svelte";
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
@@ -24,8 +24,10 @@
 
   let editor: HTMLTextAreaElement;
   let programPicker: HTMLSelectElement;
+  let openForm: HTMLFormElement;
   let openDialog = $state<HTMLDialogElement>(undefined!);
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
+  let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
 
   function toggleMenu(menu: MenuName) {
     activeMenu = activeMenu === menu ? null : menu;
@@ -44,6 +46,16 @@
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === "Escape") {
       closeMenus();
+      const target = event.target;
+      if (target instanceof Node) {
+        const dialog = [openDialog, shortcutsDialog].find(
+          (element) => element.open && element.contains(target),
+        );
+        if (dialog) {
+          event.preventDefault();
+          dialog.close();
+        }
+      }
       return;
     }
 
@@ -56,6 +68,7 @@
       case "comment": closeMenus(); void applyToggleComment(); break;
       case "run": runProgram(false); break;
       case "run-tab": runProgram(true); break;
+      case "keyboard-shortcuts": showShortcutsDialog(); break;
       case "about": showAboutDialog(); break;
     }
   }
@@ -69,6 +82,11 @@
   function showAboutDialog() {
     closeMenus();
     if (!aboutDialog.open) aboutDialog.showModal();
+  }
+
+  function showShortcutsDialog() {
+    closeMenus();
+    if (!shortcutsDialog.open) shortcutsDialog.showModal();
   }
 
   async function applyToggleComment() {
@@ -144,29 +162,30 @@
 <div class="page">
   <header class="menu-bar" aria-label="Main menu">
     <Menu label="File" id="file-menu" open={activeMenu === "file"} onToggle={() => toggleMenu("file")}>
-      <Button type="button" role="menuitem" aria-keyshortcuts="Control+O Meta+O" onclick={showOpenDialog}>
-        <span>Open...</span><kbd>Ctrl/Cmd+O</kbd>
+      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.open.aria} onclick={showOpenDialog}>
+        <span>{shortcuts.open.label}</span><kbd>{shortcuts.open.keys}</kbd>
       </Button>
     </Menu>
     <Menu label="Edit" id="edit-menu" open={activeMenu === "edit"} onToggle={() => toggleMenu("edit")}>
-      <Button type="button" role="menuitem" aria-keyshortcuts="Control+/ Meta+/" onclick={() => void applyToggleComment()}>
-        <span>Toggle Comment</span><kbd>Ctrl/Cmd+/</kbd>
+      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.comment.aria} onclick={() => void applyToggleComment()}>
+        <span>{shortcuts.comment.label}</span><kbd>{shortcuts.comment.keys}</kbd>
       </Button>
     </Menu>
     <Menu label="Run" id="run-menu" open={activeMenu === "run"} onToggle={() => toggleMenu("run")}>
-      <Button type="button" role="menuitem" aria-keyshortcuts="Control+Enter Meta+Enter" onclick={() => runProgram(false)}>
-        <span>Run</span><kbd>Ctrl/Cmd+Enter</kbd>
+      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.run.aria} onclick={() => runProgram(false)}>
+        <span>{shortcuts.run.label}</span><kbd>{shortcuts.run.keys}</kbd>
       </Button>
-      <Button type="button" role="menuitem" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter" onclick={() => runProgram(true)}>
-        <span>Run in a new tab</span><kbd>Ctrl/Cmd+Shift+Enter</kbd>
+      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts["run-tab"].aria} onclick={() => runProgram(true)}>
+        <span>{shortcuts["run-tab"].label}</span><kbd>{shortcuts["run-tab"].keys}</kbd>
       </Button>
     </Menu>
     <Menu label="Help" id="help-menu" open={activeMenu === "help"} onToggle={() => toggleMenu("help")}>
-      <div class="menu-section" role="group" aria-label="About">
-        <Button type="button" role="menuitem" aria-keyshortcuts="Control+Shift+. Meta+Shift+." onclick={showAboutDialog}>
-          <span>About</span><kbd>Ctrl/Cmd+Shift+.</kbd>
-        </Button>
-      </div>
+      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts["keyboard-shortcuts"].aria} onclick={showShortcutsDialog}>
+        <span>{shortcuts["keyboard-shortcuts"].label}</span><kbd>{shortcuts["keyboard-shortcuts"].keys}</kbd>
+      </Button>
+      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.about.aria} onclick={showAboutDialog}>
+        <span>{shortcuts.about.label}</span><kbd>{shortcuts.about.keys}</kbd>
+      </Button>
     </Menu>
   </header>
 
@@ -226,10 +245,16 @@
 </div>
 
 <Dialog className="open-dialog" labelledBy="open-dialog-title" bind:element={openDialog}>
-  <form onsubmit={openProgram}>
+  <form bind:this={openForm} onsubmit={openProgram}>
     <h2 id="open-dialog-title">Open TinyC8 program</h2>
     <label for="program-picker">Program</label>
-    <select bind:this={programPicker} bind:value={selectedProgram} id="program-picker" name="program">
+    <select bind:this={programPicker} bind:value={selectedProgram} id="program-picker" name="program" onkeydown={(event) => {
+      if (event.key === "Enter" && !event.ctrlKey && !event.metaKey && !event.altKey &&
+          !event.shiftKey && !event.repeat && !event.isComposing) {
+        event.preventDefault();
+        openForm.requestSubmit();
+      }
+    }}>
       {#each programs as program}
         <option value={program}>{program}</option>
       {/each}
@@ -247,5 +272,18 @@
     <div class="dialog-actions">
       <Button type="button" onclick={() => aboutDialog.close()}>Close</Button>
     </div>
+  </div>
+</Dialog>
+
+<Dialog className="shortcuts-dialog" labelledBy="shortcuts-dialog-title" bind:element={shortcutsDialog}>
+  <h2 id="shortcuts-dialog-title">Keyboard Shortcuts</h2>
+  <dl>
+    {#each Object.values(shortcuts) as shortcut}
+      <div><dt>{shortcut.label}</dt><dd><kbd>{shortcut.keys}</kbd></dd></div>
+    {/each}
+    <div><dt>Close menus or this dialog</dt><dd><kbd>Esc</kbd></dd></div>
+  </dl>
+  <div class="dialog-actions">
+    <Button type="button" onclick={() => shortcutsDialog.close()}>Close</Button>
   </div>
 </Dialog>

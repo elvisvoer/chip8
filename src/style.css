@@ -367,7 +367,8 @@ select {
 }
 
 .open-dialog,
-.about-dialog {
+.about-dialog,
+.shortcuts-dialog {
   width: min(420px, calc(100vw - 48px));
   padding: 20px;
   color: #e6e6e6;
@@ -377,12 +378,14 @@ select {
 }
 
 .open-dialog::backdrop,
-.about-dialog::backdrop {
+.about-dialog::backdrop,
+.shortcuts-dialog::backdrop {
   background: #0009;
 }
 
 .open-dialog h2,
-.about-dialog h2 {
+.about-dialog h2,
+.shortcuts-dialog h2 {
   margin: 0 0 18px;
   color: #ffd700;
   font-size: 1.1rem;
@@ -390,6 +393,27 @@ select {
 
 .about-dialog {
   width: min(320px, calc(100vw - 48px));
+}
+
+.shortcuts-dialog dl {
+  margin: 0;
+}
+
+.shortcuts-dialog dl div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 4px 0;
+}
+
+.shortcuts-dialog dd {
+  margin: 0;
+  color: #b8b8b8;
+}
+
+.shortcuts-dialog kbd {
+  font: inherit;
 }
 
 .open-dialog label {
