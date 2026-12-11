@@ -3,7 +3,7 @@
   import Emulator from "../lib/emulator.ts";
   import { CanvasDisplay } from "../lib/display.ts";
 
-  let { rom, showInstructions = true }: { rom: Uint8Array; showInstructions?: boolean } = $props();
+  let { rom }: { rom: Uint8Array } = $props();
   let canvas: HTMLCanvasElement;
   let runtimeError = $state("");
 
@@ -102,7 +102,12 @@
   {#if runtimeError}
     <div class="runtime-error" role="alert">Emulator error: {runtimeError}</div>
   {/if}
-  {#if showInstructions}
-    <p>Click the display to play. Keys: 1–4, Q–R, A–F, Z–V.</p>
-  {/if}
+  <p>Click the display to play.</p>
+  <pre class="key-mapping">___________________
+| CHIP-8 |   PC   |
+‾‾‾‾‾‾‾‾‾|‾‾‾‾‾‾‾‾‾
+ 1 2 3 C | 1 2 3 4
+ 4 5 6 D | q w e r
+ 7 8 9 E | a s d f
+ A 0 B F | z x c v</pre>
 </div>

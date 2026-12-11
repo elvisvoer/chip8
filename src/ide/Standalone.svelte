@@ -2,20 +2,22 @@
   import EmulatorDisplay from "./EmulatorDisplay.svelte";
   import { romFromHash } from "./run.ts";
 
-  let rom: Uint8Array | undefined;
-  let error = "";
-  try {
-    rom = romFromHash(window.location.hash);
-  } catch (cause) {
-    console.error(cause);
-    error = cause instanceof Error ? cause.message : String(cause);
-  }
+  let { rom: providedRom }: { rom?: Uint8Array } = $props();
+  let result = $derived.by(() => {
+    if (providedRom) return { rom: providedRom, error: "" };
+    try {
+      return { rom: romFromHash(window.location.hash), error: "" };
+    } catch (cause) {
+      console.error(cause);
+      return { rom: undefined, error: cause instanceof Error ? cause.message : String(cause) };
+    }
+  });
 </script>
 
-<main class="standalone-display">
-  {#if rom}
-    <EmulatorDisplay {rom} showInstructions={false} />
+<svelte:element this={providedRom ? "div" : "main"} class="standalone-display">
+  {#if result.rom}
+    <EmulatorDisplay rom={result.rom} />
   {:else}
-    <p class="runtime-error" role="alert">{error}</p>
+    <p class="runtime-error" role="alert">{result.error}</p>
   {/if}
-</main>
+</svelte:element>

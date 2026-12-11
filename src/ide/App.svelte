@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { highlightTinyC8, programs, toggleComment } from "./tinyc8.ts";
   import { compileProgram, romToHash } from "./run.ts";
-  import EmulatorDisplay from "./EmulatorDisplay.svelte";
+  import Standalone from "./Standalone.svelte";
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import Menu from "./ui/Menu.svelte";
@@ -199,7 +199,7 @@
           <Button class="panel-close" type="button" aria-label="Close emulator" onclick={() => runningRom = null}>×</Button>
         </div>
         {#key runningRom}
-          <EmulatorDisplay rom={runningRom} />
+          <Standalone rom={runningRom} />
         {/key}
       </section>
     {/if}
