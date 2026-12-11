@@ -3,7 +3,7 @@
   line-height: 1.5;
   font-weight: 400;
   color: #e6e6e6;
-  background: #17191c;
+  background: #242424;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -42,8 +42,8 @@ select {
   gap: 2px;
   min-height: 42px;
   padding: 0 10px;
-  background: #22252a;
-  border-bottom: 1px solid #373b42;
+  background: #242424;
+  border-bottom: 1px solid #383838;
 }
 
 .menu-group {
@@ -62,16 +62,18 @@ select {
 
 .menu-trigger {
   padding: 0 12px;
+  color: #83d183;
 }
 
 .menu-trigger:hover,
 .menu-trigger[aria-expanded="true"],
 .menu-dropdown button:hover {
-  background: #343941;
+  color: #ffd700;
+  background: #242b24;
 }
 
 .menu-trigger:disabled {
-  color: #858a91;
+  color: #858585;
   cursor: default;
 }
 
@@ -81,15 +83,16 @@ select {
   left: 0;
   min-width: 190px;
   padding: 4px;
-  background: #25282d;
-  border: 1px solid #424750;
+  background: #1a1a1a;
+  border: 1px solid #383838;
   border-radius: 4px;
-  box-shadow: 0 8px 20px #0008;
+  box-shadow: 0 8px 20px #0009;
 }
 
 .menu-dropdown button {
   width: 100%;
   padding: 7px 10px;
+  color: #e6e6e6;
   text-align: left;
   border-radius: 3px;
 }
@@ -109,7 +112,7 @@ select {
 
 .editor-panel {
   flex: 1;
-  background: #1b1d21;
+  background: #1a1a1a;
 }
 
 .work-area {
@@ -129,8 +132,8 @@ select {
   flex-direction: column;
   min-width: 0;
   overflow: auto;
-  background: #1b1d21;
-  border-left: 1px solid #373b42;
+  background: #1a1a1a;
+  border-left: 1px solid #383838;
 }
 
 .emulator-display {
@@ -147,7 +150,7 @@ select {
 
 .emulator-display p {
   margin: 8px 12px;
-  color: #aab2bd;
+  color: #b8b8b8;
   font-size: 0.78rem;
 }
 
@@ -177,12 +180,16 @@ select {
   line-height: 1;
 }
 
+.panel-close:hover {
+  color: #ffd700;
+}
+
 .error-panel {
   flex: 0 0 25%;
   min-height: 100px;
   overflow: auto;
-  border-top: 1px solid #373b42;
-  background: #1b1d21;
+  border-top: 1px solid #b8584e;
+  background: #1a1a1a;
 }
 
 .error-panel pre,
@@ -200,15 +207,15 @@ select {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 12px;
-  color: #b7bdc6;
-  background: #24272c;
-  border-bottom: 1px solid #373b42;
+  color: #ffd700;
+  background: #1a1a1a;
+  border-bottom: 1px solid #383838;
   font-size: 0.85rem;
 }
 
 #current-file {
   overflow: hidden;
-  color: #8e969f;
+  color: #83c883;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -218,7 +225,7 @@ select {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #17191c;
+  background: #1a1a1a;
 }
 
 #syntax-highlight,
@@ -242,7 +249,7 @@ select {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  color: #d6d9df;
+  color: #e2e2e2;
   pointer-events: none;
 }
 
@@ -265,58 +272,58 @@ select {
   outline: none;
   color: transparent;
   background: transparent;
-  caret-color: #f0f3f6;
+  caret-color: #ffd700;
   -webkit-text-fill-color: transparent;
 }
 
 #code-editor::selection {
-  background: #53678299;
+  background: #396e398c;
 }
 
 .syntax-keyword {
-  color: #c792ea;
+  color: #ffd700;
 }
 
 .syntax-builtin,
 .syntax-function {
-  color: #82aaff;
+  color: #8fca8f;
 }
 
 .syntax-register,
 .syntax-opcode {
-  color: #ffcb6b;
+  color: #e8c878;
 }
 
 .syntax-number {
-  color: #f78c6c;
+  color: #e8a878;
 }
 
 .syntax-string {
-  color: #c3e88d;
+  color: #aacf8a;
 }
 
 .syntax-comment {
-  color: #69737d;
+  color: #98a398;
   font-style: italic;
 }
 
 .syntax-label {
-  color: #f07178;
+  color: #f0b887;
 }
 
 .syntax-operator {
-  color: #89ddff;
+  color: #a8cfa8;
 }
 
 .syntax-punctuation {
-  color: #bfc7d5;
+  color: #c4c4c4;
 }
 
 .status-bar {
   min-height: 24px;
   padding: 3px 10px;
-  color: #aab2bd;
-  background: #24272c;
+  color: #a3bda3;
+  background: #1a1a1a;
   font-size: 0.78rem;
 }
 
@@ -329,8 +336,8 @@ select {
   width: min(420px, calc(100vw - 48px));
   padding: 20px;
   color: #e6e6e6;
-  background: #24272c;
-  border: 1px solid #454a53;
+  background: #1a1a1a;
+  border: 1px solid #383838;
   border-radius: 6px;
 }
 
@@ -342,6 +349,7 @@ select {
 .open-dialog h2,
 .about-dialog h2 {
   margin: 0 0 18px;
+  color: #ffd700;
   font-size: 1.1rem;
 }
 
@@ -352,7 +360,7 @@ select {
 .open-dialog label {
   display: block;
   margin-bottom: 6px;
-  color: #b7bdc6;
+  color: #83c883;
   font-size: 0.9rem;
 }
 
@@ -361,8 +369,8 @@ select {
   width: 100%;
   padding: 8px;
   color: inherit;
-  background: #17191c;
-  border: 1px solid #454a53;
+  background: #242424;
+  border: 1px solid #484848;
   border-radius: 4px;
 }
 
@@ -375,10 +383,18 @@ select {
 
 .dialog-actions button {
   padding: 7px 12px;
-  border: 1px solid #454a53;
+  color: #a7dca7;
+  border: 1px solid #484848;
   border-radius: 4px;
 }
 
+.dialog-actions button:hover {
+  color: #ffd700;
+  border-color: #008000;
+}
+
 .dialog-actions button[type="submit"] {
-  background: #365b89;
+  color: #1a1a1a;
+  background: #ffd700;
+  border-color: #ffd700;
 }
