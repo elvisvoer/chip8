@@ -1,0 +1,15 @@
+clear();
+V3 = 0x01;
+I = pixel;
+
+for (V0 = 0x00; V0 != 0x20; V0 += V3) {
+  for (V1 = 0x00; V1 != 0x40; V1 += V3) {
+    draw(V1, V0, 0x1);
+  }
+}
+
+for (;;) {}
+
+static const byte pixel[] = {
+  0x80, 0x00
+};
