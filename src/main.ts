@@ -7,9 +7,6 @@ import { opToAsm } from "./lib/opToAsm.ts";
 const displayElement = document.getElementById("display")! as HTMLCanvasElement;
 const display = new CanvasDisplay(displayElement);
 
-const debugElement = document.getElementById("debug")! as HTMLCanvasElement;
-const debug = new CanvasDisplay(debugElement, false);
-
 const codeElement = document.getElementById("code")! as HTMLCanvasElement;
 let executedCode: string[] = [];
 
@@ -23,30 +20,7 @@ const resize = () => {
   const heightRatio = 0.5;
 
   display.resize(width, width * heightRatio);
-  debug.resize(width, (width * heightRatio) / 2);
 };
-
-function cpuToDisplayText(cpu: CPU, op: number) {
-  const result = [];
-  result.push(
-    "     0 |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9 |  a |  b |  c |  d |  e |  f ",
-  );
-  result.push(
-    ` V: ${cpu.v.map((v) => v.toString(16).padStart(2, " ")).join(" | ")}`,
-  );
-  result.push(
-    ` F: ${cpu.f.map((f) => f.toString(16).padStart(2, " ")).join(" | ")}`,
-  );
-  result.push(` DT: ${cpu.dt.toString(16).padStart(4, "0")}`);
-  result.push(` ST: ${cpu.st.toString(16).padStart(4, "0")}`);
-  result.push(` I:  ${cpu.index.toString(16).padStart(4, "0")}`);
-  result.push(``);
-  result.push(
-    ` Return stack: ${cpu.r.reverse().map((rs) => ` ${rs.toString(16).padStart(4, "0")}`)}`,
-  );
-
-  return result;
-}
 
 window.addEventListener("resize", resize);
 resize();
@@ -128,8 +102,6 @@ const emulator = new Emulator(4 * 1024, (op, cpu) => {
       inline: "center",
     });
   }
-
-  debug.writeText(cpuToDisplayText(cpu, op));
 });
 
 // main loop
