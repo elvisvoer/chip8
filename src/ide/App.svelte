@@ -69,7 +69,7 @@
     const result = toggleComment(source, editor.selectionStart, editor.selectionEnd);
     source = result.text;
     isError = false;
-    status = currentFile || "Ready";
+    status = "Ready";
     await tick();
     editor.setSelectionRange(result.selectionStart, result.selectionEnd);
     editor.focus();
@@ -90,7 +90,7 @@
       source = await response.text();
       currentFile = filename;
       isError = false;
-      status = `Opened ${filename}`;
+      status = "Opened";
       openDialog.close();
       await tick();
       editor.focus();
@@ -102,7 +102,7 @@
   }
 
   function editorActivity() {
-    status = currentFile || "Ready";
+    status = "Ready";
     isError = false;
   }
 
@@ -164,10 +164,6 @@
   <main class="workspace">
     <div class="work-area">
     <section class="editor-panel" aria-label="TinyC8 editor">
-      <div class="panel-heading">
-        <span>Editor</span>
-        <span id="current-file">{currentFile || "No file open"}</span>
-      </div>
       <div class="editor-container">
         <pre id="syntax-highlight" aria-hidden="true"><code
             id="highlighted-code"
@@ -192,7 +188,8 @@
         ></textarea>
       </div>
       <div class="status-bar" role="status" aria-live="polite" data-error={isError}>
-        {status}
+        <span>{status}</span>
+        <span id="current-file">{currentFile || "No file open"}</span>
       </div>
     </section>
     {#if runningRom}

@@ -320,6 +320,10 @@ select {
 }
 
 .status-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
   min-height: 24px;
   padding: 3px 10px;
   color: #a3bda3;
