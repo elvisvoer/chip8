@@ -1,24 +1,6 @@
-# Chip8
+# Chip8 IDE
 
-A simple Chip8 emulator inspired from [Tobias V. Langhoff blog post](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/).
-
-The keyboard keys are mapped as described in this comment:
-
-```
-/**
- * Mapping from (qwerty)
- *
- * 1 2 3 4
- * q w e r
- * a s d f
- * z x c v
- *
- * to (chip-8)
- *
- * 1 2 3 C
- * 4 5 6 D
- * 7 8 9 E
- * A 0 B F
- *
- */
-```
+The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
+**File > Open** to choose a program and **Edit > Toggle Comment** to comment or
+uncomment the current line or selected lines. Keyboard shortcuts are
+**Ctrl/Cmd+O** to open a program and **Ctrl/Cmd+/** to toggle comments.
