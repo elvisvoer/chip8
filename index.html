@@ -30,7 +30,16 @@
         </div>
       </div>
       <button class="menu-trigger" type="button" disabled>Run</button>
-      <button class="menu-trigger" type="button" disabled>Help</button>
+      <div class="menu-group">
+        <button class="menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu">
+          Help
+        </button>
+        <div class="menu-dropdown" id="help-menu" role="menu" hidden>
+          <div class="menu-section" role="group" aria-label="About">
+            <button type="button" role="menuitem" data-action="about">About</button>
+          </div>
+        </div>
+      </div>
     </header>
 
     <main class="workspace">
@@ -59,6 +68,15 @@
         <button type="submit">Open</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="about-dialog" aria-labelledby="about-dialog-title">
+    <div>
+      <h2 id="about-dialog-title">TinyC8 IDE</h2>
+      <div class="dialog-actions">
+        <button type="button" data-action="close-about">Close</button>
+      </div>
+    </div>
   </dialog>
 
   <script type="module" src="/src/main.ts"></script>

@@ -208,10 +208,20 @@ export function initializeIde() {
   const currentFile = document.querySelector<HTMLElement>("#current-file");
   const status = document.querySelector<HTMLElement>("#editor-status");
   const openDialog = document.querySelector<HTMLDialogElement>(".open-dialog");
+  const aboutDialog = document.querySelector<HTMLDialogElement>(".about-dialog");
   const programPicker = document.querySelector<HTMLSelectElement>("#program-picker");
   const openForm = document.querySelector<HTMLFormElement>("#open-program-form");
 
-  if (!editor || !highlightedCode || !currentFile || !status || !openDialog || !programPicker || !openForm) {
+  if (
+    !editor ||
+    !highlightedCode ||
+    !currentFile ||
+    !status ||
+    !openDialog ||
+    !aboutDialog ||
+    !programPicker ||
+    !openForm
+  ) {
     throw new Error("IDE interface is missing a required element");
   }
 
@@ -281,6 +291,15 @@ export function initializeIde() {
 
   document.querySelector<HTMLButtonElement>("[data-action='cancel-open']")?.addEventListener("click", () => {
     openDialog.close();
+  });
+
+  document.querySelector<HTMLButtonElement>("[data-action='about']")?.addEventListener("click", () => {
+    closeMenus();
+    aboutDialog.showModal();
+  });
+
+  document.querySelector<HTMLButtonElement>("[data-action='close-about']")?.addEventListener("click", () => {
+    aboutDialog.close();
   });
 
   document.querySelector<HTMLButtonElement>("[data-action='toggle-comment']")?.addEventListener("click", () => {
