@@ -7,5 +7,10 @@ export function compileAsm(data: string): Uint8Array {
   parser.feed(data);
 
   const hexString = parser.results.flat(3).join("");
-  return Uint8Array.fromHex(hexString);
+  if (!/^(?:[0-9a-f]{2})*$/i.test(hexString)) {
+    throw new Error("Assembler produced invalid hexadecimal data.");
+  }
+  return Uint8Array.from(hexString.match(/../g) ?? [], (byte) =>
+    Number.parseInt(byte, 16),
+  );
 }

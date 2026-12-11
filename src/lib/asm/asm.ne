@@ -1,3 +1,5 @@
+@preprocessor esmodule
+
 main -> lines
 lines              -> lines newline line                    {% d => [...d[0], d[2]] %}
                     | lines newline                         {% d => d[0]        %}

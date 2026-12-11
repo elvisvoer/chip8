@@ -832,22 +832,15 @@ function astToAsm(astNodes: any[]): string {
 
 export function compileTinyC8(data: string): Uint8Array {
   const parser = new nearley.Parser(nearley.Grammar.fromCompiled(tinyC8Grammar));
-  console.time();
   parser.feed(data);
-  console.timeEnd();
 
-  // console.log(JSON.stringify(parser.results, undefined, 2));
+  if (parser.results.length === 0) {
+    throw new Error("Incomplete TinyC8 program.");
+  }
 
-  console.time();
   const results = parser.results[0].flat(3);
   const asmString = astToAsm(results);
-  console.timeEnd();
-
-  // console.log(asmString);
-
-  console.time();
   const buffer = compileAsm(asmString);
-  console.timeEnd();
 
   return buffer;
 }

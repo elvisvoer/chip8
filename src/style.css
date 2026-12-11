@@ -112,6 +112,89 @@ select {
   background: #1b1d21;
 }
 
+.work-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.work-area > .editor-panel {
+  min-width: 0;
+}
+
+.emulator-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: auto;
+  background: #1b1d21;
+  border-left: 1px solid #373b42;
+}
+
+.emulator-display {
+  width: 100%;
+}
+
+.emulator-display canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #1a1a1a;
+  image-rendering: pixelated;
+}
+
+.emulator-display p {
+  margin: 8px 12px;
+  color: #aab2bd;
+  font-size: 0.78rem;
+}
+
+.standalone-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: #242424;
+}
+
+.standalone-display .emulator-display {
+  max-width: 1024px;
+}
+
+.standalone-display canvas:focus {
+  outline: none;
+}
+
+.panel-close {
+  padding: 0 4px;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.error-panel {
+  flex: 0 0 25%;
+  min-height: 100px;
+  overflow: auto;
+  border-top: 1px solid #373b42;
+  background: #1b1d21;
+}
+
+.error-panel pre,
+.runtime-error {
+  margin: 0;
+  padding: 12px;
+  color: #ff8a80;
+  font-family: monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .panel-heading {
   display: flex;
   justify-content: space-between;

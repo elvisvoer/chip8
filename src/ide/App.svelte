@@ -1,8 +1,10 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { highlightTinyC8, programs, toggleComment } from "./tinyc8.ts";
+  import { compileProgram, romToHash } from "./run.ts";
+  import EmulatorDisplay from "./EmulatorDisplay.svelte";
 
-  type MenuName = "file" | "edit" | "help";
+  type MenuName = "file" | "edit" | "run" | "help";
 
   let source = $state("");
   let currentFile = $state("");
@@ -13,6 +15,8 @@
   let scrollTop = $state(0);
   let scrollLeft = $state(0);
   let highlighted = $derived(highlightTinyC8(source));
+  let runningRom = $state<Uint8Array | null>(null);
+  let compileError = $state("");
 
   let editor: HTMLTextAreaElement;
   let programPicker: HTMLSelectElement;
@@ -98,6 +102,32 @@
     status = currentFile || "Ready";
     isError = false;
   }
+
+  function runProgram(newTab: boolean) {
+    closeMenus();
+    let rom: Uint8Array;
+    try {
+      rom = compileProgram(source);
+    } catch (error) {
+      console.error(error);
+      compileError = error instanceof Error ? error.message : String(error);
+      return;
+    }
+
+    compileError = "";
+    if (newTab) {
+      const url = new URL(import.meta.env.BASE_URL, window.location.origin);
+      url.hash = romToHash(rom);
+      const tab = window.open(url.href, "_blank");
+      if (!tab) {
+        compileError = "Could not open a new tab. Check your browser's pop-up settings.";
+      } else {
+        tab.opener = null;
+      }
+    } else {
+      runningRom = rom;
+    }
+  }
 </script>
 
 <svelte:document onclick={handleDocumentClick} onkeydown={handleKeydown} />
@@ -140,7 +170,24 @@
         </div>
       {/if}
     </div>
-    <button class="menu-trigger" type="button" disabled>Run</button>
+    <div class="menu-group">
+      <button
+        class="menu-trigger"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={activeMenu === "run"}
+        aria-controls="run-menu"
+        onclick={() => toggleMenu("run")}
+      >
+        Run
+      </button>
+      {#if activeMenu === "run"}
+        <div class="menu-dropdown" id="run-menu" role="menu">
+          <button type="button" role="menuitem" onclick={() => runProgram(false)}>Run</button>
+          <button type="button" role="menuitem" onclick={() => runProgram(true)}>Run in a new tab</button>
+        </div>
+      {/if}
+    </div>
     <div class="menu-group">
       <button
         class="menu-trigger"
@@ -168,6 +215,7 @@
   </header>
 
   <main class="workspace">
+    <div class="work-area">
     <section class="editor-panel" aria-label="TinyC8 editor">
       <div class="panel-heading">
         <span>Editor</span>
@@ -200,6 +248,27 @@
         {status}
       </div>
     </section>
+    {#if runningRom}
+      <section class="emulator-panel" aria-label="Emulator">
+        <div class="panel-heading">
+          <span>Emulator</span>
+          <button class="panel-close" type="button" aria-label="Close emulator" onclick={() => runningRom = null}>×</button>
+        </div>
+        {#key runningRom}
+          <EmulatorDisplay rom={runningRom} />
+        {/key}
+      </section>
+    {/if}
+    </div>
+    {#if compileError}
+      <section class="error-panel" aria-label="Run errors" role="alert">
+        <div class="panel-heading">
+          <span>Run errors</span>
+          <button class="panel-close" type="button" aria-label="Close errors" onclick={() => compileError = ""}>×</button>
+        </div>
+        <pre>{compileError}</pre>
+      </section>
+    {/if}
   </main>
 </div>
 

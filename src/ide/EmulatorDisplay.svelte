@@ -1,0 +1,108 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import Emulator from "../lib/emulator.ts";
+  import { CanvasDisplay } from "../lib/display.ts";
+
+  let { rom, showInstructions = true }: { rom: Uint8Array; showInstructions?: boolean } = $props();
+  let canvas: HTMLCanvasElement;
+  let runtimeError = $state("");
+
+  const keys: Record<string, number> = {
+    "1": 0x1, "2": 0x2, "3": 0x3, "4": 0xc,
+    q: 0x4, w: 0x5, e: 0x6, r: 0xd,
+    a: 0x7, s: 0x8, d: 0x9, f: 0xe,
+    z: 0xa, x: 0x0, c: 0xb, v: 0xf,
+  };
+
+  onMount(() => {
+    const emulator = new Emulator();
+    const display = new CanvasDisplay(canvas, false);
+    const pressed = new Set<number>();
+    let frame = 0;
+    let running = true;
+    let lastFrameTime: number | undefined;
+    let elapsed = 0;
+    const timerInterval = 1000 / 60;
+
+    const releaseKeys = () => {
+      for (const key of pressed) emulator.setKeyUp(key);
+      pressed.clear();
+    };
+
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = keys[event.key.toLowerCase()];
+      if (key === undefined) return;
+      event.preventDefault();
+      emulator.setKeyDown(key);
+      pressed.add(key);
+    };
+
+    const keyUp = (event: KeyboardEvent) => {
+      const key = keys[event.key.toLowerCase()];
+      if (key === undefined) return;
+      emulator.setKeyUp(key);
+      pressed.delete(key);
+    };
+
+    const renderFrame = (time: number) => {
+      try {
+        if (lastFrameTime !== undefined) {
+          elapsed += Math.min(time - lastFrameTime, 100);
+        }
+        lastFrameTime = time;
+        while (elapsed >= timerInterval) {
+          for (let instruction = 0; instruction < 10; instruction += 1) {
+            emulator.tick();
+          }
+          emulator.updateTimers();
+          elapsed -= timerInterval;
+        }
+        display.write(emulator.frameBuffer, emulator.framebufferWidth, emulator.framebufferHeight);
+        display.refresh();
+        if (running) frame = requestAnimationFrame(renderFrame);
+      } catch (error) {
+        console.error(error);
+        runtimeError = error instanceof Error ? error.message : String(error);
+        running = false;
+        releaseKeys();
+      }
+    };
+
+    canvas.addEventListener("keydown", keyDown);
+    window.addEventListener("keyup", keyUp);
+    window.addEventListener("blur", releaseKeys);
+    canvas.addEventListener("blur", releaseKeys);
+
+    try {
+      emulator.load(rom);
+      display.resize(1024, 512);
+      canvas.focus();
+      frame = requestAnimationFrame(renderFrame);
+    } catch (error) {
+      console.error(error);
+      runtimeError = error instanceof Error ? error.message : String(error);
+      running = false;
+    }
+
+    return () => {
+      running = false;
+      cancelAnimationFrame(frame);
+      releaseKeys();
+      canvas.removeEventListener("keydown", keyDown);
+      window.removeEventListener("keyup", keyUp);
+      window.removeEventListener("blur", releaseKeys);
+      canvas.removeEventListener("blur", releaseKeys);
+    };
+  });
+</script>
+
+<div class="emulator-display">
+  <canvas bind:this={canvas} tabindex="0" aria-label="CHIP-8 display"></canvas>
+  {#if runtimeError}
+    <div class="runtime-error" role="alert">Emulator error: {runtimeError}</div>
+  {/if}
+  {#if showInstructions}
+    <p>Click the display to play. Keys: 1–4, Q–R, A–F, Z–V.</p>
+  {/if}
+</div>

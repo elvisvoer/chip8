@@ -1,9 +1,8 @@
 // Generated automatically by nearley, version 2.20.1
 // http://github.com/Hardmath123/nearley
-(function () {
 function id(x) { return x[0]; }
 
-const moo = require("moo");
+import moo from "moo";
 
 const lexer = moo.compile({
     ws: {
@@ -108,9 +107,8 @@ function convertTokenId(data) {
     return convertToken(data[0]);
 }
 
-var grammar = {
-    Lexer: lexer,
-    ParserRules: [
+let Lexer = lexer;
+let ParserRules = [
     {"name": "input", "symbols": ["_ml", "top_level_statements"], "postprocess": d => d[1]},
     {"name": "top_level_statements", "symbols": [], "postprocess": () => []},
     {"name": "top_level_statements", "symbols": ["top_level_statement", "_ml", "top_level_statements"], "postprocess": d => [d[0], ...d[2]]},
@@ -440,12 +438,6 @@ var grammar = {
     {"name": "_$ebnf$1", "symbols": []},
     {"name": "_$ebnf$1", "symbols": ["_$ebnf$1", (lexer.has("ws") ? {type: "ws"} : ws)], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
     {"name": "_", "symbols": ["_$ebnf$1"]}
-]
-  , ParserStart: "input"
-}
-if (typeof module !== 'undefined'&& typeof module.exports !== 'undefined') {
-   module.exports = grammar;
-} else {
-   window.grammar = grammar;
-}
-})();
+];
+let ParserStart = "input";
+export default { Lexer, ParserRules, ParserStart };
