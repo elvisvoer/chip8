@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
+import { shortcutAction } from "./shortcuts.ts";
 import { highlightTinyC8, toggleComment } from "./tinyc8.ts";
+
+describe("menu shortcuts", () => {
+  const base = { ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, key: "", code: "" };
+
+  it.each([
+    [{ key: "o", code: "KeyO" }, "open"],
+    [{ key: "/", code: "Slash" }, "comment"],
+    [{ key: "Enter", code: "Enter" }, "run"],
+    [{ key: "Enter", code: "Enter", shiftKey: true }, "run-tab"],
+    [{ key: ">", code: "Period", shiftKey: true }, "about"],
+    [{ key: ".", code: "Period" }, undefined],
+    [{ key: "Enter", code: "Enter", altKey: true }, undefined],
+    [{ key: "Enter", code: "Enter", ctrlKey: false }, undefined],
+    [{ key: "Enter", code: "Enter", ctrlKey: false, metaKey: true }, "run"],
+  ] as const)("maps %o to %s", (event, expected) => {
+    expect(shortcutAction({ ...base, ...event })).toBe(expected);
+  });
+});
 
 describe("toggleComment", () => {
   it("comments selected lines while preserving indentation and blank lines", () => {

@@ -3,7 +3,9 @@
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
 **File > Open** to choose a program and **Edit > Toggle Comment** to comment or
 uncomment the current line or selected lines. Keyboard shortcuts are
-**Ctrl/Cmd+O** to open a program and **Ctrl/Cmd+/** to toggle comments.
+**Ctrl/Cmd+O** to open a program, **Ctrl/Cmd+/** to toggle comments,
+**Ctrl/Cmd+Enter** to run, **Ctrl/Cmd+Shift+Enter** to run in a new tab,
+and **Ctrl/Cmd+Shift+.** to open About. Shortcuts are also shown in the menus.
 
 Use **Run > Run** to compile and run the current editor contents in the
 side panel, or **Run > Run in a new tab** to open the compiled program in a

@@ -82,6 +82,7 @@ select {
   top: 100%;
   left: 0;
   min-width: 190px;
+  width: max-content;
   padding: 4px;
   background: #1a1a1a;
   border: 1px solid #383838;
@@ -90,11 +91,20 @@ select {
 }
 
 .menu-dropdown button {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
   width: 100%;
   padding: 7px 10px;
   color: #e6e6e6;
   text-align: left;
   border-radius: 3px;
+}
+
+.menu-dropdown kbd {
+  color: #b8b8b8;
+  font: inherit;
+  white-space: nowrap;
 }
 
 .workspace {
