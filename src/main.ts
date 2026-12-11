@@ -1,4 +1,5 @@
 import "./style.css";
-import { initializeIde } from "./ide/ide.ts";
+import { mount } from "svelte";
+import App from "./ide/App.svelte";
 
-initializeIde();
+mount(App, { target: document.getElementById("app")! });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlightTinyC8, toggleComment } from "./ide.ts";
+import { highlightTinyC8, toggleComment } from "./tinyc8.ts";
 
 describe("toggleComment", () => {
   it("comments selected lines while preserving indentation and blank lines", () => {

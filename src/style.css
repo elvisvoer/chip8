@@ -20,6 +20,10 @@ body {
   min-width: 320px;
 }
 
+#app {
+  height: 100%;
+}
+
 button,
 select {
   font: inherit;
