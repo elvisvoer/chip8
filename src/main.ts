@@ -1,4 +1,4 @@
 import "./style.css";
-import { initializeIde } from "./ide.ts";
+import { initializeIde } from "./ide/ide.ts";
 
 initializeIde();
