@@ -44,6 +44,17 @@
   }
 
   function handleKeydown(event: KeyboardEvent) {
+    if (event.key === "Tab" && openDialog.open && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const submit = openForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submit && event.shiftKey && event.target === programPicker) {
+        event.preventDefault();
+        submit.focus();
+      } else if (submit && !event.shiftKey && event.target === submit) {
+        event.preventDefault();
+        programPicker.focus();
+      }
+    }
+
     if (event.key === "Escape") {
       closeMenus();
       const target = event.target;

@@ -18,3 +18,4 @@ Every menu item must have a keyboard shortcut. When adding or changing a menu
 action, wire its shortcut to the same behavior as the menu item, show it in the
 menu, expose it with `aria-keyshortcuts`, update the README, and test it. Avoid
 conflicting with existing shortcuts and preserve editor and emulator input.
+Browser interaction tests live in `e2e/` and run with `npm run test:e2e`.

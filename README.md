@@ -16,3 +16,6 @@ side panel, or **Run > Run in a new tab** to open the compiled program in a
 separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8
 display to give it keyboard focus; the keypad is mapped to `1 2 3 4`,
 `Q W E R`, `A S D F`, and `Z X C V`.
+
+Run unit tests with `npm test -- --run`. For browser tests, install Chromium
+with `npx playwright install chromium`, then run `npm run test:e2e`.

@@ -24,6 +24,8 @@ dist-ssr
 *.sw?
 
 .vitest/
+playwright-report/
+test-results/
 
 public/*.tc8.ch8
 public/*.asm
