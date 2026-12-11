@@ -1,14 +1,11 @@
 import "./style.css";
-import Emulator, { CPU } from "./lib/emulator.ts";
+import Emulator from "./lib/emulator.ts";
 import { CanvasDisplay } from "./lib/display.ts";
 import { fetchRom, uploadRom } from "./utils.ts";
 import { opToAsm } from "./lib/opToAsm.ts";
 
 const displayElement = document.getElementById("display")! as HTMLCanvasElement;
 const display = new CanvasDisplay(displayElement);
-
-const codeElement = document.getElementById("code")! as HTMLCanvasElement;
-let executedCode: string[] = [];
 
 const resize = () => {
   // needs to be a multiple of 64 to avoid gaps in fillRect drawing
@@ -82,26 +79,6 @@ const emulator = new Emulator(4 * 1024, (op, cpu) => {
     loopItems.unshift(op);
     loopItems.splice(10);
   }
-
-  const index = Math.floor((cpu.pc - 0x200) / 2);
-  executedCode[index] = `<span class="current-op">${opStr}</span>`;
-  for (let i = 0; i < Math.max(index, executedCode.length); i++) {
-    if (i === index) {
-      continue;
-    }
-    executedCode[i] ??= "";
-    executedCode[i] = executedCode[i].replace(' class="current-op"', "");
-  }
-
-  codeElement.innerHTML = executedCode.join("\n");
-
-  if (mainLoopId === null) {
-    codeElement.querySelector(".current-op")?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-      inline: "center",
-    });
-  }
 });
 
 // main loop
@@ -137,8 +114,6 @@ function load(data: Uint8Array) {
 
 function clear() {
   console.clear();
-  codeElement.innerText = "";
-  executedCode = [];
 }
 
 async function fetchAndLoad(romName: string) {
