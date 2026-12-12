@@ -9,6 +9,11 @@ import {
   WriteStream,
 } from "./frontend";
 import type { FsBackend } from "./backend";
+import {
+  StaticFsBackend,
+  type StaticFsFetcher,
+  type StaticFsManifest,
+} from "./staticfs";
 
 export {
   Dir,
@@ -49,6 +54,11 @@ export {
   type FsBackend,
 } from "./backend";
 export { MemoryBackend } from "./memory-backend";
+export {
+  StaticFsBackend,
+  type StaticFsFetcher,
+  type StaticFsManifest,
+} from "./staticfs";
 
 const instance = new FileSystem();
 export const fs = Object.assign(instance, {
@@ -72,6 +82,11 @@ export const promises = fs.promises;
 export const constants = fs.constants;
 export const createFileSystem = (backend?: FsBackend): FileSystem =>
   new FileSystem(backend);
+export const createStaticFileSystem = async (
+  manifest: StaticFsManifest,
+  fetcher?: StaticFsFetcher,
+): Promise<FileSystem> =>
+  new FileSystem(await StaticFsBackend.create(manifest, fetcher));
 
 export const access = fs.access.bind(fs);
 export const accessSync = fs.accessSync.bind(fs);

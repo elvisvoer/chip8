@@ -10,6 +10,19 @@ The `FileSystem` frontend depends on the `FsBackend` interface, with
 `MemoryBackend` as the default storage implementation. File contents are
 returned as `Uint8Array` values in this browser-compatible implementation.
 
+`StaticFsBackend` creates a read-only filesystem from a flat JSON manifest
+mapping absolute virtual paths to static asset URLs. `createStaticFileSystem`
+fetches all listed assets before returning a `FileSystem`; afterward both
+synchronous and promise reads return the asset contents, while mutations fail
+with `EROFS`.
+
+```ts
+const staticFs = await createStaticFileSystem({
+  "/examples/hello.tc8": "/assets/hello.tc8",
+});
+const source = staticFs.readFileSync("/examples/hello.tc8", "utf8");
+```
+
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
 **File > New file** to create an untitled buffer (`untitled (1)`, `untitled (2)`,
 and so on), **File > Open file** to browse folders from `/` and choose a file,
