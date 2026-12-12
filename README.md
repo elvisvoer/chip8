@@ -41,8 +41,9 @@ Hiding a panel retains its contents; the emulator keeps running while hidden.
 
 Drag a panel divider to resize it, or focus the divider and use the arrow keys
 (Shift+arrow for larger steps). Home and End move it to its limits.
-Drag a panel title to move it as a floating window. Drag it to a workspace edge
-and release over the highlighted preview to dock it; panels can share an edge.
+Drag a panel title to move it as a floating window. Move the panel to a
+workspace edge and release when the highlighted preview appears to dock it;
+panels can share an edge.
 Panels on the same edge are shown as tabs in the shared title bar.
 Floating windows can be resized from their bottom-right corner. Alternatively,
 focus a panel title and use the arrow keys to move it or Shift+arrow to dock it.

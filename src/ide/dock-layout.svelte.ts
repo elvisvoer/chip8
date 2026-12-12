@@ -183,22 +183,25 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     }
   }
 
-  function edgeAt(
-    clientX: number,
-    clientY: number,
-    bounds: DOMRect,
-  ): DockEdge | null {
+  function edgeAt(rect: FloatingRect, bounds: DOMRect): DockEdge | null {
     const distances: [DockEdge, number][] = [
-      ["left", clientX - bounds.left],
-      ["right", bounds.right - clientX],
-      ["top", clientY - bounds.top],
-      ["bottom", bounds.bottom - clientY],
+      ["left", -rect.x],
+      ["right", rect.x + rect.width - bounds.width],
+      ["top", -rect.y],
+      ["bottom", rect.y + rect.height - bounds.height],
     ];
-    if (distances.some(([, distance]) => distance < 0)) {
-      return null;
-    }
-    distances.sort((a, b) => a[1] - b[1]);
-    return distances[0][1] <= 32 ? distances[0][0] : null;
+    const reached = distances.filter(
+      ([edge, distance]) =>
+        distance >= 0 &&
+        !(
+          distance === 0 &&
+          (edge === "left" || edge === "right"
+            ? rect.width === bounds.width
+            : rect.height === bounds.height)
+        ),
+    );
+    reached.sort((a, b) => b[1] - a[1]);
+    return reached[0]?.[0] ?? null;
   }
 
   function movePanelDrag(event: PointerEvent) {
@@ -217,16 +220,14 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
       zOrder[drag.panel] = ++nextZ;
     }
     const bounds = workspace.getBoundingClientRect();
-    floatingRects[drag.panel] = clampRect(
-      {
-        ...drag.rect,
-        x: event.clientX - bounds.left - drag.offsetX,
-        y: event.clientY - bounds.top - drag.offsetY,
-      },
-      bounds,
-    );
+    const rect = {
+      ...drag.rect,
+      x: event.clientX - bounds.left - drag.offsetX,
+      y: event.clientY - bounds.top - drag.offsetY,
+    };
+    floatingRects[drag.panel] = clampRect(rect, bounds);
     locations[drag.panel] = "floating";
-    snapEdge = edgeAt(event.clientX, event.clientY, bounds);
+    snapEdge = edgeAt(rect, bounds);
   }
 
   function releasePanelCapture(pointerId: number) {

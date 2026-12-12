@@ -722,26 +722,54 @@ test("panels float, preview and dock at every workspace edge without restarting"
     await page.mouse.down();
     await page.mouse.move(
       workspace.x + workspace.width / 2,
-      workspace.y + workspace.height / 2,
+      workspace.y + 150,
       { steps: 4 },
     );
     await expect(panel).toHaveAttribute("data-floating", "true");
     const floatingBorders = await panel.evaluate(borders);
     expect(floatingBorders).toEqual(Array(4).fill(floatingBorders[0]));
     expect(floatingBorders[0]).toMatch(/^1px solid /);
+    const floating = (await panel.boundingBox())!;
+    const offsetX = workspace.x + workspace.width / 2 - floating.x;
+    const offsetY = workspace.y + 150 - floating.y;
     const target = {
-      left: { x: workspace.x + 2, y: workspace.y + workspace.height / 2 },
+      left: { x: workspace.x + offsetX - 1, y: workspace.y + 150 },
       right: {
-        x: workspace.x + workspace.width - 2,
-        y: workspace.y + workspace.height / 2,
+        x: workspace.x + workspace.width - floating.width + offsetX + 1,
+        y: workspace.y + 150,
       },
-      top: { x: workspace.x + workspace.width / 2, y: workspace.y + 2 },
+      top: {
+        x: workspace.x + workspace.width / 2,
+        y: workspace.y + offsetY - 1,
+      },
       bottom: {
         x: workspace.x + workspace.width / 2,
-        y: workspace.y + workspace.height - 2,
+        y: workspace.y + workspace.height - floating.height + offsetY + 1,
       },
     }[edge];
+    const before = {
+      left: { x: target.x + 12, y: target.y },
+      right: { x: target.x - 12, y: target.y },
+      top: { x: target.x, y: target.y + 12 },
+      bottom: { x: target.x, y: target.y - 12 },
+    }[edge];
+    await page.mouse.move(before.x, before.y, { steps: 4 });
+    await expect(page.locator(".snap-preview")).toHaveCount(0);
     await page.mouse.move(target.x, target.y, { steps: 4 });
+    await expect(page.locator(".snap-preview")).toHaveAttribute(
+      "data-edge",
+      edge,
+    );
+    if (edge === "left") {
+      expect(target.x - workspace.x).toBeGreaterThan(32);
+    } else if (edge === "right") {
+      expect(workspace.x + workspace.width - target.x).toBeGreaterThan(32);
+    } else if (edge === "bottom") {
+      expect(workspace.y + workspace.height - target.y).toBeGreaterThan(32);
+    }
+    await page.mouse.move(before.x, before.y);
+    await expect(page.locator(".snap-preview")).toHaveCount(0);
+    await page.mouse.move(target.x, target.y);
     await expect(page.locator(".snap-preview")).toHaveAttribute(
       "data-edge",
       edge,
