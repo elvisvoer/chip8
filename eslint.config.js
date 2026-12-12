@@ -14,8 +14,8 @@ export default [
       "coverage/**",
       "playwright-report/**",
       "test-results/**",
-      "src/lib/asm/asm.js",
-      "src/lib/tinyc8/tinyc8.js",
+      "src/chip8/asm/asm.js",
+      "src/chip8/tinyc8/tinyc8.js",
     ],
   },
   {

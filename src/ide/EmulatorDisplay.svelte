@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import Emulator from "../lib/emulator.ts";
-  import { CanvasDisplay } from "../lib/display.ts";
+  import Emulator from "../chip8/emulator.ts";
+  import { CanvasDisplay } from "../chip8/display.ts";
   import { language, translate } from "./utils/language.ts";
 
   let { rom }: { rom: Uint8Array } = $props();
