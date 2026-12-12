@@ -51,9 +51,9 @@ test("the examples submenu opens a bundled program", async ({ page }) => {
 
 test("help lists each menu shortcut and opens by menu and keyboard", async ({ page }) => {
   const menuItems: { label: string; keys: string }[] = [];
-  for (const menu of ["File", "Edit", "Run", "Help"]) {
+  for (const menu of ["File", "Edit", "Run", "View", "Help"]) {
     await page.getByRole("button", { name: menu, exact: true }).click();
-    const items = page.getByRole("menuitem");
+    const items = page.locator('[role="menuitem"], [role="menuitemcheckbox"]');
     for (let i = 0; i < await items.count(); i++) {
       const item = items.nth(i);
       await expect(item).toHaveAttribute("aria-keyshortcuts", /Control\+.*Meta\+/);
@@ -80,6 +80,61 @@ test("help lists each menu shortcut and opens by menu and keyboard", async ({ pa
   await dialog.getByRole("button", { name: "Close" }).click();
   await page.keyboard.press("Control+Shift+Period");
   await expect(page.getByRole("dialog", { name: "TinyC8 IDE" })).toBeVisible();
+});
+
+test("View toggles panels and retains their contents", async ({ page }) => {
+  await expect(page.locator(".menu-bar > .menu-group > button")).toHaveText(["File", "Edit", "Run", "View", "Help"]);
+  const view = page.getByRole("button", { name: "View", exact: true });
+  const emulator = page.locator("#emulator-panel");
+  await expect(emulator).toBeHidden();
+  await view.click();
+  const emulatorItem = page.getByRole("menuitemcheckbox", { name: /Emulator/ });
+  const errorsItem = page.getByRole("menuitemcheckbox", { name: /Run errors/ });
+  await expect(emulatorItem).toHaveAttribute("aria-checked", "false");
+  await expect(errorsItem).toHaveAttribute("aria-checked", "false");
+  await emulatorItem.click();
+  await expect(emulator).toContainText("No program running.");
+  await view.click();
+  await expect(emulatorItem).toHaveAttribute("aria-checked", "true");
+  await errorsItem.click();
+  await expect(page.getByRole("region", { name: "Run errors" })).toContainText("No run errors.");
+  await page.keyboard.press("Control+Shift+F8");
+  await expect(page.getByRole("region", { name: "Run errors" })).toHaveCount(0);
+
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();\nfor (;;) {}");
+  await editor.press("Control+Enter");
+  const canvas = emulator.getByLabel("CHIP-8 display");
+  await expect(canvas).toBeVisible();
+  await canvas.evaluate((element) => { element.dataset.original = "yes"; });
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(emulator).toBeHidden();
+  await expect(page.getByRole("separator", { name: "Resize emulator" })).toHaveCount(0);
+  await view.click();
+  await expect(emulatorItem).toHaveAttribute("aria-checked", "false");
+  await emulatorItem.click();
+  await expect(canvas).toHaveAttribute("data-original", "yes");
+  await emulator.getByRole("button", { name: "Close emulator" }).click();
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(canvas).toHaveAttribute("data-original", "yes");
+
+  await editor.fill("V0 =");
+  await editor.press("Control+Enter");
+  const errors = page.getByRole("alert", { name: "Run errors" });
+  await expect(errors).toContainText("Incomplete TinyC8 program.");
+  await page.keyboard.press("Control+Shift+F8");
+  await expect(errors).toHaveCount(0);
+  await view.click();
+  await expect(errorsItem).toHaveAttribute("aria-checked", "false");
+  await errorsItem.click();
+  await expect(errors).toContainText("Incomplete TinyC8 program.");
+  await errors.getByRole("button", { name: "Close errors" }).click();
+  await page.keyboard.press("Control+Shift+F8");
+  await expect(errors).toContainText("Incomplete TinyC8 program.");
+
+  await editor.fill("clear();");
+  await editor.press("Control+Enter");
+  await expect(errors).toHaveCount(0);
 });
 
 test("editor shortcuts run the shared emulator in the panel and a new tab", async ({ page, context }) => {

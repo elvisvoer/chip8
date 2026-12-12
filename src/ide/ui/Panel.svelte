@@ -10,6 +10,7 @@
     children,
     id,
     style,
+    hidden = false,
   }: {
     variant: "editor" | "standard";
     label: string;
@@ -18,10 +19,11 @@
     children: Snippet;
     id?: string;
     style?: string;
+    hidden?: boolean;
   } = $props();
 </script>
 
-<section data-variant={variant} aria-label={label} {role} {id} {style}>
+<section data-variant={variant} aria-label={label} {role} {id} {style} {hidden}>
   {#if header}
     <div class="panel-heading">
       <span>{header.title}</span>
@@ -38,6 +40,10 @@
     flex-direction: column;
     min-width: 0;
     background: var(--theme-panel-background);
+  }
+
+  section[hidden] {
+    display: none;
   }
 
   section[data-variant="standard"] {

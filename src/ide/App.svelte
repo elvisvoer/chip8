@@ -11,7 +11,7 @@
   import Panel from "./ui/Panel.svelte";
   import ResizeHandle from "./ui/ResizeHandle.svelte";
 
-  type MenuName = "file" | "edit" | "run" | "help";
+  type MenuName = "file" | "edit" | "run" | "view" | "help";
 
   let source = $state("");
   let currentFile = $state("");
@@ -23,6 +23,8 @@
   let highlighted = $derived(highlightTinyC8(source));
   let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
+  let emulatorVisible = $state(false);
+  let errorsVisible = $state(false);
   let examplesOpen = $state(false);
   let emulatorWidth = $state(50);
   let errorHeight = $state(25);
@@ -86,6 +88,8 @@
       case "comment": closeMenus(); void applyToggleComment(); break;
       case "run": runProgram(false); break;
       case "run-tab": runProgram(true); break;
+      case "view-emulator": toggleEmulator(); break;
+      case "view-errors": toggleErrors(); break;
       case "keyboard-shortcuts": showShortcutsDialog(); break;
       case "about": showAboutDialog(); break;
     }
@@ -94,6 +98,16 @@
   function showExamplesMenu() {
     activeMenu = "file";
     examplesOpen = true;
+  }
+
+  function toggleEmulator() {
+    closeMenus();
+    emulatorVisible = !emulatorVisible;
+  }
+
+  function toggleErrors() {
+    closeMenus();
+    errorsVisible = !errorsVisible;
   }
 
   function toggleSubmenuForTouch() {
@@ -172,21 +186,27 @@
     } catch (error) {
       console.error(error);
       compileError = error instanceof Error ? error.message : String(error);
+      errorsVisible = true;
       return;
     }
 
-    compileError = "";
+    if (compileError) {
+      compileError = "";
+      errorsVisible = false;
+    }
     if (newTab) {
       const url = new URL(import.meta.env.BASE_URL, window.location.origin);
       url.hash = romToHash(rom);
       const tab = window.open(url.href, "_blank");
       if (!tab) {
         compileError = "Could not open a new tab. Check your browser's pop-up settings.";
+        errorsVisible = true;
       } else {
         tab.opener = null;
       }
     } else {
       runningRom = rom;
+      emulatorVisible = true;
     }
   }
 </script>
@@ -230,6 +250,14 @@
         <span>{shortcuts["run-tab"].label}</span><kbd>{shortcuts["run-tab"].keys}</kbd>
       </Button>
     </Menu>
+    <Menu label="View" id="view-menu" open={activeMenu === "view"} onToggle={() => toggleMenu("view")}>
+      <Button variant="menu-item" type="button" role="menuitemcheckbox" aria-checked={emulatorVisible} aria-keyshortcuts={shortcuts["view-emulator"].aria} onclick={toggleEmulator}>
+        <span>{shortcuts["view-emulator"].label}</span><kbd>{shortcuts["view-emulator"].keys}</kbd>
+      </Button>
+      <Button variant="menu-item" type="button" role="menuitemcheckbox" aria-checked={errorsVisible} aria-keyshortcuts={shortcuts["view-errors"].aria} onclick={toggleErrors}>
+        <span>{shortcuts["view-errors"].label}</span><kbd>{shortcuts["view-errors"].keys}</kbd>
+      </Button>
+    </Menu>
     <Menu label="Help" id="help-menu" open={activeMenu === "help"} onToggle={() => toggleMenu("help")}>
       <Button variant="menu-item" type="button" role="menuitem" aria-keyshortcuts={shortcuts["keyboard-shortcuts"].aria} onclick={showShortcutsDialog}>
         <span>{shortcuts["keyboard-shortcuts"].label}</span><kbd>{shortcuts["keyboard-shortcuts"].keys}</kbd>
@@ -241,8 +269,8 @@
   </header>
 
   <main class="workspace" bind:this={workspace}>
-    <div class="work-area" bind:this={workArea} style:flex={compileError ? `${100 - errorHeight} 1 0%` : undefined} style:min-height={compileError ? "min(100px, 50%)" : undefined}>
-    <Panel variant="editor" label="TinyC8 editor" style={runningRom ? `flex: ${100 - emulatorWidth} 1 0%; min-width: min(100px, 50%)` : undefined}>
+    <div class="work-area" bind:this={workArea} style:flex={errorsVisible ? `${100 - errorHeight} 1 0%` : undefined} style:min-height={errorsVisible ? "min(100px, 50%)" : undefined}>
+    <Panel variant="editor" label="TinyC8 editor" style={emulatorVisible ? `flex: ${100 - emulatorWidth} 1 0%; min-width: min(100px, 50%)` : undefined}>
       <div class="editor-container">
         <pre id="syntax-highlight" aria-hidden="true"><code
             id="highlighted-code"
@@ -271,20 +299,28 @@
         <span id="current-file">{currentFile || "No file open"}</span>
       </div>
     </Panel>
-    {#if runningRom}
+    {#if emulatorVisible}
       <ResizeHandle orientation="vertical" label="Resize emulator" controls="emulator-panel" container={workArea} bind:value={emulatorWidth} />
-      <Panel variant="standard" label="Emulator" id="emulator-panel" style={`flex: ${emulatorWidth} 1 0%; min-width: min(100px, 50%)`} header={{ title: "Emulator", closeLabel: "Close emulator", onClose: () => runningRom = null }}>
+    {/if}
+    <Panel variant="standard" label="Emulator" id="emulator-panel" hidden={!emulatorVisible} style={`flex: ${emulatorWidth} 1 0%; min-width: min(100px, 50%)`} header={{ title: "Emulator", closeLabel: "Close emulator", onClose: () => emulatorVisible = false }}>
+      {#if runningRom}
         {#key runningRom}
           <Standalone rom={runningRom} />
         {/key}
-      </Panel>
-    {/if}
+      {:else}
+        <p class="panel-empty">No program running.</p>
+      {/if}
+    </Panel>
     </div>
-    {#if compileError}
+    {#if errorsVisible}
       <ResizeHandle orientation="horizontal" label="Resize errors" controls="errors-panel" container={workspace} bind:value={errorHeight} />
       <div class="bottom-panel" style:flex={`${errorHeight} 1 0%`}>
-        <Panel variant="standard" label="Run errors" id="errors-panel" role="alert" header={{ title: "Run errors", closeLabel: "Close errors", onClose: () => compileError = "" }}>
-          <pre class="compile-error">{compileError}</pre>
+        <Panel variant="standard" label="Run errors" id="errors-panel" role={compileError ? "alert" : undefined} header={{ title: "Run errors", closeLabel: "Close errors", onClose: () => errorsVisible = false }}>
+          {#if compileError}
+            <pre class="compile-error">{compileError}</pre>
+          {:else}
+            <p class="panel-empty">No run errors.</p>
+          {/if}
         </Panel>
       </div>
     {/if}
@@ -342,5 +378,11 @@
     font-family: monospace;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .panel-empty {
+    margin: 0;
+    padding: 12px;
+    color: var(--theme-text-muted);
   }
 </style>

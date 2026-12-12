@@ -59,6 +59,17 @@
     border-radius: 3px;
   }
 
+  button[data-variant="menu-item"][role="menuitemcheckbox"] {
+    position: relative;
+    padding-left: 28px;
+  }
+
+  button[data-variant="menu-item"][role="menuitemcheckbox"][aria-checked="true"]::before {
+    position: absolute;
+    left: 10px;
+    content: "✓";
+  }
+
   button[data-variant="menu-item"] :global(kbd) {
     color: var(--theme-text-muted);
     font: inherit;

@@ -5,6 +5,8 @@ The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
 **Ctrl/Cmd+E** to open the examples submenu, **Ctrl/Cmd+/** to toggle comments,
 **Ctrl/Cmd+Enter** to run, **Ctrl/Cmd+Shift+Enter** to run in a new tab,
+**Ctrl/Cmd+Shift+F7** to toggle the emulator panel,
+**Ctrl/Cmd+Shift+F8** to toggle the run errors panel,
 **Ctrl/Cmd+Shift+.** to open About, and **Ctrl/Cmd+Shift+,** to open the
 keyboard shortcuts dialog. Bundled examples also have **Ctrl/Cmd+Alt+1**
 through **Ctrl/Cmd+Alt+9**, **Ctrl/Cmd+Alt+0**, and **Ctrl/Cmd+Alt+-**.
@@ -18,6 +20,9 @@ side panel, or **Run > Run in a new tab** to open the compiled program in a
 separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8
 display to give it keyboard focus; the keypad is mapped to `1 2 3 4`,
 `Q W E R`, `A S D F`, and `Z X C V`.
+
+Use **View > Emulator** and **View > Run errors** to show or hide the panels.
+Hiding a panel retains its contents; the emulator keeps running while hidden.
 
 Drag a panel divider to resize it, or focus the divider and use the arrow keys
 (Shift+arrow for larger steps). Home and End move it to its limits.

@@ -5,6 +5,8 @@ export const shortcuts = {
   comment: { label: "Toggle Comment", keys: "Ctrl/Cmd+/", aria: "Control+/ Meta+/" },
   run: { label: "Run", keys: "Ctrl/Cmd+Enter", aria: "Control+Enter Meta+Enter" },
   "run-tab": { label: "Run in a new tab", keys: "Ctrl/Cmd+Shift+Enter", aria: "Control+Shift+Enter Meta+Shift+Enter" },
+  "view-emulator": { label: "Emulator", keys: "Ctrl/Cmd+Shift+F7", aria: "Control+Shift+F7 Meta+Shift+F7" },
+  "view-errors": { label: "Run errors", keys: "Ctrl/Cmd+Shift+F8", aria: "Control+Shift+F8 Meta+Shift+F8" },
   "keyboard-shortcuts": { label: "Keyboard Shortcuts", keys: "Ctrl/Cmd+Shift+,", aria: "Control+Shift+, Meta+Shift+," },
   about: { label: "About", keys: "Ctrl/Cmd+Shift+.", aria: "Control+Shift+. Meta+Shift+." },
 } as const;
@@ -12,6 +14,8 @@ export const shortcuts = {
 export function shortcutAction(event: ShortcutEvent): keyof typeof shortcuts | undefined {
   if (!(event.ctrlKey || event.metaKey) || event.altKey) return undefined;
 
+  if (event.shiftKey && event.key === "F7") return "view-emulator";
+  if (event.shiftKey && event.key === "F8") return "view-errors";
   if (event.key.toLowerCase() === "e") return "examples";
   if (event.key === "/" || event.code === "Slash") return "comment";
   if (event.key === "Enter") return event.shiftKey ? "run-tab" : "run";
