@@ -49,7 +49,7 @@ const disassemblyRoundTripRoms = [
 
 describe("Disassembler", () => {
   test("disassembles instructions at odd jump targets", () => {
-    const buffer = Uint8Array.fromHex("120560e050610200ee");
+    const buffer = Uint8Array.from(Buffer.from("120560e050610200ee", "hex"));
     const asm = [
       "0x200 JUMP 0x205",
       "0x202 V0 := 0xe0",

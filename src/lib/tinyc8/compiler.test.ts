@@ -262,7 +262,7 @@ static const byte sprite[] = {
 };`;
 
       expect(compileTinyC8(source)).toEqual(
-        Uint8Array.fromHex("a204d01280f0ff"),
+        Uint8Array.from(Buffer.from("a204d01280f0ff", "hex")),
       );
     });
 
@@ -272,14 +272,18 @@ static const byte sprite[] = { 0x80 };
 main:
 I = sprite;`;
 
-      expect(compileTinyC8(source)).toEqual(Uint8Array.fromHex("120380a202"));
+      expect(compileTinyC8(source)).toEqual(
+        Uint8Array.from(Buffer.from("120380a202", "hex")),
+      );
     });
 
     test("resolves byte offsets within static arrays", () => {
       const source = `I = sprite + 0x01;
 static const byte sprite[] = { 0x80, 0x00 };`;
 
-      expect(compileTinyC8(source)).toEqual(Uint8Array.fromHex("a2038000"));
+      expect(compileTinyC8(source)).toEqual(
+        Uint8Array.from(Buffer.from("a2038000", "hex")),
+      );
     });
 
     test("rejects static array offsets past the end of the array", () => {

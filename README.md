@@ -1,5 +1,8 @@
 # Chip8 IDE
 
+Development requires Node.js 22.18 or later in the 22.x series, or 24.11 or
+later.
+
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
 **File > Examples** to choose a bundled program and **Edit > Toggle Comment** to
 comment or uncomment the current line or selected lines. Keyboard shortcuts are

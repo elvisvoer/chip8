@@ -27,7 +27,7 @@ export default [
     files: ["**/*.svelte"],
     languageOptions: {
       parser: svelteParser,
-      parserOptions: { ...parserOptions, parser: babelParser },
+      parserOptions: { ...parserOptions, parser: "@babel/eslint-parser" },
     },
     rules: { curly: ["error", "all"] },
   },
