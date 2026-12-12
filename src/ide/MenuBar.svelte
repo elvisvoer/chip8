@@ -12,13 +12,16 @@
   let {
     emulatorVisible,
     errorsVisible,
+    asmVisible,
     currentTheme,
     currentLanguage,
     onOpenProgram,
     onComment,
     onRun,
+    onCompileAsm,
     onToggleEmulator,
     onToggleErrors,
+    onToggleAsm,
     onShowShortcuts,
     onShowAbout,
     onSelectTheme,
@@ -26,13 +29,16 @@
   }: {
     emulatorVisible: boolean;
     errorsVisible: boolean;
+    asmVisible: boolean;
     currentTheme: Theme;
     currentLanguage: Language;
     onOpenProgram: (filename: string) => void;
     onComment: () => void;
     onRun: (newTab: boolean) => void;
+    onCompileAsm: () => void;
     onToggleEmulator: () => void;
     onToggleErrors: () => void;
+    onToggleAsm: () => void;
     onShowShortcuts: () => void;
     onShowAbout: () => void;
     onSelectTheme: (theme: Theme) => void;
@@ -124,8 +130,10 @@
       comment: "comment",
       run: "run",
       "run-tab": "runInNewTab",
+      "compile-asm": "compileAsm",
       "view-emulator": "emulator",
       "view-errors": "errors",
+      "view-asm": "assembly",
       "keyboard-shortcuts": "keyboardShortcuts",
       about: "about",
     };
@@ -188,6 +196,14 @@
         {shortcuts["run-tab"].keys}
       </kbd>
     </MenuItem>
+    <MenuItem
+      aria-keyshortcuts={shortcuts["compile-asm"].aria}
+      onclick={onCompileAsm}
+    >
+      <span>{shortcutLabel("compile-asm")}</span><kbd>
+        {shortcuts["compile-asm"].keys}
+      </kbd>
+    </MenuItem>
   </Menu>
   <Menu
     label={translate($language, "view")}
@@ -214,6 +230,16 @@
     >
       <span>{shortcutLabel("view-errors")}</span><kbd>
         {shortcuts["view-errors"].keys}
+      </kbd>
+    </MenuItem>
+    <MenuItem
+      role="menuitemcheckbox"
+      aria-checked={asmVisible}
+      aria-keyshortcuts={shortcuts["view-asm"].aria}
+      onclick={onToggleAsm}
+    >
+      <span>{shortcutLabel("view-asm")}</span><kbd>
+        {shortcuts["view-asm"].keys}
       </kbd>
     </MenuItem>
   </Menu>

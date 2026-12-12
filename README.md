@@ -8,8 +8,10 @@ The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
 **Ctrl/Cmd+E** to open the examples submenu, **Ctrl/Cmd+/** to toggle comments,
 **Ctrl/Cmd+Enter** to run, **Ctrl/Cmd+Shift+Enter** to run in a new tab,
+**Ctrl/Cmd+Shift+F9** to compile to Chip8 assembly,
 **Ctrl/Cmd+Shift+F7** to toggle the emulator panel,
 **Ctrl/Cmd+Shift+F8** to toggle the Errors panel,
+**Ctrl/Cmd+Alt+Shift+A** to toggle the Assembly panel,
 **Ctrl/Cmd+Shift+.** to open About, and **Ctrl/Cmd+Shift+,** to open the
 keyboard shortcuts dialog. Bundled examples also have **Ctrl/Cmd+Alt+1**
 through **Ctrl/Cmd+Alt+9**, **Ctrl/Cmd+Alt+0**, and **Ctrl/Cmd+Alt+-**.
@@ -37,10 +39,16 @@ separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8
 display to give it keyboard focus; the keypad is mapped to `1 2 3 4`,
 `Q W E R`, `A S D F`, and `Z X C V`.
 
-Use **View > Emulator** and **View > Errors** to show or hide the panels.
+Use **Run > Compile to Chip8 asm** to show the generated assembly in a
+read-only Assembly panel, docked on the right by default. Recompiling updates
+and reopens the same panel. Its dock position is remembered, but generated
+output is not saved across reloads.
+
+Use **View > Emulator**, **View > Errors**, and **View > Assembly** to show
+or hide the panels.
 Hiding a panel retains its contents; the emulator keeps running while hidden.
-Panel visibility, docking positions, tab selection, and sizes are restored
-when you reopen the IDE.
+Emulator and Errors visibility, docking positions, tab selection, and sizes
+are restored when you reopen the IDE.
 
 Drag a panel divider to resize it, or focus the divider and use the arrow keys
 (Shift+arrow for larger steps). Home and End move it to its limits.

@@ -1,6 +1,7 @@
 import type { DockEdge, FloatingRect } from "../dock-geometry.ts";
 
-export type PanelName = "emulator" | "errors";
+export const panels = ["emulator", "errors", "asm"] as const;
+export type PanelName = (typeof panels)[number];
 export type PanelLocation = DockEdge | "floating";
 
 export type WorkspaceState = {
@@ -13,17 +14,17 @@ export type WorkspaceState = {
 
 const storageKey = "tinyc8-workspace";
 const edges: DockEdge[] = ["top", "bottom", "left", "right"];
-const panels: PanelName[] = ["emulator", "errors"];
 const locations: PanelLocation[] = [...edges, "floating"];
 
 function defaultWorkspaceState(): WorkspaceState {
   return {
-    visible: { emulator: false, errors: false },
-    locations: { emulator: "right", errors: "bottom" },
+    visible: { emulator: false, errors: false, asm: false },
+    locations: { emulator: "right", errors: "bottom", asm: "right" },
     dockSizes: { left: 25, right: 25, top: 25, bottom: 25 },
     floatingRects: {
       emulator: { x: 0, y: 0, width: 480, height: 360 },
       errors: { x: 0, y: 0, width: 480, height: 240 },
+      asm: { x: 0, y: 0, width: 480, height: 360 },
     },
     activeTabs: {
       left: "emulator",
@@ -39,7 +40,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isPanelName(value: unknown): value is PanelName {
-  return panels.includes(value as PanelName);
+  return typeof value === "string" && panels.some((panel) => panel === value);
 }
 
 function isPanelLocation(value: unknown): value is PanelLocation {
@@ -75,6 +76,9 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
     fallback: T,
   ): T => {
     const item = record[panel];
+    if (panel === "asm" && item === undefined) {
+      return fallback;
+    }
     if (!isValid(item)) {
       invalid = true;
       return fallback;
@@ -91,6 +95,9 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
   };
   const readFloatingRect = (panel: PanelName): FloatingRect => {
     const rect = floatingRects[panel];
+    if (panel === "asm" && rect === undefined) {
+      return { ...defaults.floatingRects.asm };
+    }
     if (
       !isRecord(rect) ||
       typeof rect.x !== "number" ||
@@ -142,6 +149,12 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
         (item): item is boolean => typeof item === "boolean",
         defaults.visible.errors,
       ),
+      asm: readPanelValue(
+        visible,
+        "asm",
+        (item): item is boolean => typeof item === "boolean",
+        defaults.visible.asm,
+      ),
     },
     locations: {
       emulator: readPanelValue(
@@ -156,6 +169,12 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
         isPanelLocation,
         defaults.locations.errors,
       ),
+      asm: readPanelValue(
+        savedLocations,
+        "asm",
+        isPanelLocation,
+        defaults.locations.asm,
+      ),
     },
     dockSizes: {
       left: readDockSize("left"),
@@ -166,6 +185,7 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
     floatingRects: {
       emulator: readFloatingRect("emulator"),
       errors: readFloatingRect("errors"),
+      asm: readFloatingRect("asm"),
     },
     activeTabs: savedTabs,
   };

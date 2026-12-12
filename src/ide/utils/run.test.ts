@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { compileProgram, romFromHash, romToHash } from "./run.ts";
+import { compileAsm } from "../../chip8/asm/assembler.ts";
+import {
+  compileProgram,
+  compileProgramToAsm,
+  romFromHash,
+  romToHash,
+} from "./run.ts";
 
 describe("running TinyC8 programs", () => {
   it("compiles source into ROM bytes for the emulator", () => {
@@ -9,6 +15,28 @@ describe("running TinyC8 programs", () => {
   it("reports incomplete and empty programs", () => {
     expect(() => compileProgram("V0 =")).toThrow("Incomplete TinyC8 program.");
     expect(() => compileProgram("")).toThrow("no executable code");
+  });
+
+  it("returns generated assembly including static data, with the same ROM", () => {
+    const source =
+      "I = sprite;\nstatic const byte sprite[] = { 0x80, 0xf0, 0xff };";
+    const asm = compileProgramToAsm(source);
+    expect(asm).toContain("0x80\n0xf0\n0xff");
+    expect(compileAsm(asm)).toEqual(compileProgram(source));
+  });
+
+  it("rejects invalid and empty programs when compiling to assembly", () => {
+    expect(() => compileProgramToAsm("V0 =")).toThrow(
+      "Incomplete TinyC8 program.",
+    );
+    expect(() => compileProgramToAsm("")).toThrow("no executable code");
+  });
+
+  it("enforces the ROM size limit when compiling to assembly", () => {
+    const atLimit = `0x200 0x${"00".repeat(3584)};`;
+    const source = `0x200 0x${"00".repeat(3585)};`;
+    expect(compileAsm(compileProgramToAsm(atLimit))).toHaveLength(3584);
+    expect(() => compileProgramToAsm(source)).toThrow("too large");
   });
 
   it("round-trips a ROM through the standalone tab URL and rejects invalid data", () => {

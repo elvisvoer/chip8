@@ -57,8 +57,8 @@ test("panel visibility, docking, and size persist across reloads", async ({
   await expect(restoredErrors).toBeVisible();
   await expect(restoredEmulator).toBeHidden();
   await expect(
-    page.getByRole("separator", { name: /Resize docked panel Emulator/ }),
-  ).toBeVisible();
+    page.getByRole("separator", { name: /Resize docked panel Errors/ }),
+  ).toHaveAttribute("aria-controls", "errors-panel");
   expect((await restoredErrors.boundingBox())!.height).toBeCloseTo(
     resizedHeight,
     0,
@@ -140,6 +140,38 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await editor.fill("clear();");
   await editor.press("Control+Enter");
   await expect(errors).toHaveCount(0);
+});
+
+test("View toggles Assembly and preserves its output", async ({ page }) => {
+  const view = page.getByRole("button", { name: "View", exact: true });
+  const asm = page.locator("#asm-panel");
+  await view.click();
+  const item = page.getByRole("menuitemcheckbox", { name: /Assembly/ });
+  await expect(item).toHaveAttribute("aria-checked", "false");
+  await expect(item).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Control+Alt+Shift+A Meta+Alt+Shift+A",
+  );
+  await item.click();
+  await expect(asm).toContainText("No assembly generated.");
+  await view.click();
+  await expect(item).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Control+Alt+Shift+A");
+  await expect(asm).toBeHidden();
+
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 = 0x01;");
+  await editor.press("Control+Shift+F9");
+  await expect(asm).toContainText("V0 := 0x01");
+  await page.keyboard.press("Control+Alt+Shift+A");
+  await expect(asm).toBeHidden();
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(page.getByRole("region", { name: "Emulator" })).toBeVisible();
+  await view.click();
+  await item.click();
+  await expect(asm).toBeVisible();
+  await expect(asm).toContainText("V0 := 0x01");
+  await expect(asm.getByRole("tab")).toHaveCount(2);
 });
 
 test("emulator and error panels preserve their content and close actions", async ({

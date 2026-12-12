@@ -4,6 +4,55 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+test("three panels share a dock and recompiling selects and restores assembly", async ({
+  page,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 = 0x01;");
+  await editor.press("Control+Shift+F9");
+  const asm = page.getByRole("region", { name: "Assembly" });
+  await asm
+    .getByRole("button", { name: "Move Assembly panel" })
+    .press("Shift+ArrowDown");
+
+  await page.keyboard.press("Control+Shift+F8");
+  await page.keyboard.press("Control+Shift+F7");
+  const emulator = page.getByRole("region", { name: "Emulator" });
+  await emulator
+    .getByRole("button", { name: "Move Emulator panel" })
+    .press("Shift+ArrowDown");
+  await expect(emulator.getByRole("tab")).toHaveCount(3);
+  await emulator.getByRole("tab", { name: "Errors" }).click();
+  const errors = page.locator("#errors-panel");
+  await expect(errors).toBeVisible();
+  await expect(
+    page.getByRole("separator", { name: /Resize.*Errors/ }),
+  ).toHaveAttribute("aria-controls", "errors-panel");
+  await errors.getByRole("tab", { name: "Emulator" }).click();
+
+  await editor.fill("V0 =");
+  await editor.press("Control+Shift+F9");
+  await expect(errors).toBeVisible();
+  await expect(errors).toContainText("Incomplete TinyC8 program.");
+  await editor.fill("V0 = 0x02;");
+  await editor.press("Control+Shift+F9");
+  await expect(asm).toBeVisible();
+  await expect(asm.locator("pre")).toHaveText("V0 := 0x02");
+  await expect(asm.getByRole("tab")).toHaveCount(2);
+  await asm.getByRole("button", { name: "Close assembly" }).click();
+  await editor.press("Control+Shift+F9");
+  await expect(asm).toBeVisible();
+  await expect(asm.getByRole("tab")).toHaveCount(2);
+
+  await page.reload();
+  await expect(page.locator("#asm-panel")).toBeHidden();
+  await editor.fill("V0 = 0x03;");
+  await editor.press("Control+Shift+F9");
+  await expect(asm).toBeVisible();
+  await expect(asm.locator("pre")).toHaveText("V0 := 0x03");
+  await expect(asm.getByRole("tab")).toHaveCount(2);
+});
+
 test("panels float, preview and dock at every workspace edge without restarting", async ({
   page,
 }) => {

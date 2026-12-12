@@ -31,6 +31,29 @@ describe("menu shortcuts", () => {
     [{ key: "G", code: "KeyG", altKey: true, shiftKey: true }, "language"],
     [{ key: "E", code: "KeyE", altKey: true, shiftKey: true }, "language-en"],
     [{ key: "R", code: "KeyR", altKey: true, shiftKey: true }, "language-ro"],
+    [{ key: "A", code: "KeyA", altKey: true, shiftKey: true }, "view-asm"],
+    [
+      {
+        key: "A",
+        code: "KeyA",
+        altKey: true,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: true,
+      },
+      "view-asm",
+    ],
+    [{ key: "A", code: "KeyA", altKey: true }, undefined],
+    [
+      {
+        key: "A",
+        code: "KeyA",
+        altKey: true,
+        shiftKey: true,
+        getModifierState: () => true,
+      },
+      undefined,
+    ],
     [{ key: "P", code: "KeyP", altKey: true }, undefined],
     [
       { key: "P", code: "KeyP", altKey: true, shiftKey: true, ctrlKey: false },
@@ -55,6 +78,13 @@ describe("menu shortcuts", () => {
       "view-errors",
     ],
     [{ key: "F7", code: "F7" }, undefined],
+    [{ key: "F9", code: "F9", shiftKey: true }, "compile-asm"],
+    [
+      { key: "F9", code: "F9", shiftKey: true, ctrlKey: false, metaKey: true },
+      "compile-asm",
+    ],
+    [{ key: "F9", code: "F9" }, undefined],
+    [{ key: "F9", code: "F9", shiftKey: true, altKey: true }, undefined],
     [{ key: "F8", code: "F8", shiftKey: true, altKey: true }, undefined],
     [{ key: "<", code: "Comma", shiftKey: true }, "keyboard-shortcuts"],
     [{ key: ",", code: "Comma" }, undefined],

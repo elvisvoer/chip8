@@ -27,6 +27,10 @@ display to give it keyboard focus.
 Panels docked together on the same edge are tabbed in the shared title bar.
 Use `activeTab`, `selectTab`, and `panelHidden` from `dock-layout.svelte.ts`
 to switch and hide them; do not restore side-by-side pane split state.
+The assembly panel shows the compiler-generated assembly snapshot, not ROM
+disassembly. It defaults to the right dock and can be toggled from View.
+Recompiling selects and reuses it; its dock location persists, but its content
+and visibility do not persist across reloads.
 
 Keep UI component-specific CSS alongside the component in its Svelte file.
 Keep shared theme variables and application-wide styles in `src/style.css`.

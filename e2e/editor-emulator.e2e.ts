@@ -73,6 +73,49 @@ test("editor shortcuts run the shared emulator in the panel and a new tab", asyn
   );
 });
 
+test("assembly compilation shows a read-only snapshot and reuses its panel", async ({
+  page,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 = 0x01;\nstatic const byte data[] = { 0x80, 0xff };");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Compile to Chip8 asm/ }).click();
+
+  const panel = page.getByRole("region", { name: "Assembly" });
+  const output = panel.getByLabel("Assembly", { exact: true });
+  await expect(output).toHaveText("V0 := 0x01\n0x80\n0xff");
+  await expect(output).not.toHaveAttribute("contenteditable", "true");
+  expect((await panel.boundingBox())!.x).toBeGreaterThan(
+    (await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!
+      .x,
+  );
+
+  await editor.fill("V0 = 0x02;");
+  await expect(output).toContainText("0x01");
+  await editor.press("Control+Shift+F9");
+  await expect(output).toHaveText("V0 := 0x02");
+  await panel.getByRole("button", { name: "Close assembly" }).click();
+  await expect(panel).toBeHidden();
+  await editor.press("Control+Shift+F9");
+  await expect(panel).toBeVisible();
+  await expect(page.locator("#asm-panel")).toHaveCount(1);
+
+  await editor.fill("V0 =");
+  await editor.press("Control+Shift+F9");
+  await expect(page.getByRole("alert", { name: "Errors" })).toContainText(
+    "Incomplete TinyC8 program.",
+  );
+  await expect(output).toHaveText("V0 := 0x02");
+
+  await page.keyboard.press("Control+Alt+2");
+  await expect(editor).toHaveValue(/pictureData/);
+  await editor.press("Control+Shift+F9");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByLabel("Assembly", { exact: true })).not.toHaveText(
+    "V0 := 0x02",
+  );
+});
+
 test("standalone emulator maps the PC keyboard to CHIP-8 keys", async ({
   page,
 }) => {

@@ -1,17 +1,22 @@
 <script lang="ts">
   import { language, translate } from "./utils/language.ts";
   import ResizeHandle from "./ui/ResizeHandle.svelte";
+  import type { PanelName } from "./utils/workspace-state.ts";
 
   let {
     edge,
     members,
+    labels,
+    active,
     container,
     reserved,
     element = $bindable(),
     size = $bindable(),
   }: {
     edge: "top" | "bottom" | "left" | "right";
-    members: ("emulator" | "errors")[];
+    members: PanelName[];
+    labels: Record<PanelName, string>;
+    active: PanelName | undefined;
     container: HTMLElement | undefined;
     reserved: number;
     element: HTMLElement | undefined;
@@ -22,12 +27,12 @@
 </script>
 
 {#snippet divider()}
-  {#if members.length}
+  {#if active}
     <ResizeHandle
       orientation={horizontal ? "horizontal" : "vertical"}
       {edge}
-      label={`${translate($language, "resizeDock")} ${translate($language, members[0] === "emulator" ? "emulator" : "errors")}`}
-      controls={`${members[0]}-panel`}
+      label={`${translate($language, "resizeDock")} ${labels[active]}`}
+      controls={`${active}-panel`}
       {container}
       {reserved}
       bind:value={size}

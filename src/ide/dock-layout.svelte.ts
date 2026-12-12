@@ -5,10 +5,11 @@ import {
   type DockEdge,
   type FloatingRect,
 } from "./dock-geometry.ts";
-import type {
-  PanelLocation,
-  PanelName,
-  WorkspaceState,
+import {
+  panels,
+  type PanelLocation,
+  type PanelName,
+  type WorkspaceState,
 } from "./utils/workspace-state.ts";
 
 export function createDockLayout(
@@ -26,8 +27,13 @@ export function createDockLayout(
   let floatingRects = $state({
     emulator: { ...initialState.floatingRects.emulator },
     errors: { ...initialState.floatingRects.errors },
+    asm: { ...initialState.floatingRects.asm },
   });
-  let zOrder = $state<Record<PanelName, number>>({ emulator: 2, errors: 2 });
+  let zOrder = $state<Record<PanelName, number>>({
+    emulator: 2,
+    errors: 2,
+    asm: 2,
+  });
   let activeTabs = $state({ ...initialState.activeTabs });
   let nextZ = 2;
   let floatingLayer = $state<HTMLElement>();
@@ -51,7 +57,7 @@ export function createDockLayout(
     | undefined;
 
   function panelsAt(edge: DockEdge): PanelName[] {
-    return (["emulator", "errors"] as const).filter(
+    return panels.filter(
       (panel) => isVisible(panel) && locations[panel] === edge,
     );
   }
@@ -86,7 +92,7 @@ export function createDockLayout(
     const location = locations[panel];
     return (
       location !== "floating" &&
-      panelsAt(location).length === 2 &&
+      panelsAt(location).length > 1 &&
       activeTab(location) !== panel
     );
   }
@@ -335,7 +341,7 @@ export function createDockLayout(
         return;
       }
       const bounds = workspace.getBoundingClientRect();
-      for (const panel of ["emulator", "errors"] as const) {
+      for (const panel of panels) {
         if (locations[panel] === "floating") {
           floatingRects[panel] = clampRect(floatingRects[panel], bounds);
         }

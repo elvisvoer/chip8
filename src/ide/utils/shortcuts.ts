@@ -61,6 +61,11 @@ export const shortcuts = {
     keys: "Ctrl/Cmd+Shift+Enter",
     aria: "Control+Shift+Enter Meta+Shift+Enter",
   },
+  "compile-asm": {
+    label: "Compile to Chip8 asm",
+    keys: "Ctrl/Cmd+Shift+F9",
+    aria: "Control+Shift+F9 Meta+Shift+F9",
+  },
   "view-emulator": {
     label: "Emulator",
     keys: "Ctrl/Cmd+Shift+F7",
@@ -70,6 +75,11 @@ export const shortcuts = {
     label: "Errors",
     keys: "Ctrl/Cmd+Shift+F8",
     aria: "Control+Shift+F8 Meta+Shift+F8",
+  },
+  "view-asm": {
+    label: "Assembly",
+    keys: "Ctrl/Cmd+Alt+Shift+A",
+    aria: "Control+Alt+Shift+A Meta+Alt+Shift+A",
   },
   "keyboard-shortcuts": {
     label: "Keyboard Shortcuts",
@@ -109,6 +119,8 @@ export function shortcutAction(
           return "language-en";
         case "KeyR":
           return "language-ro";
+        case "KeyA":
+          return "view-asm";
       }
     }
     return undefined;
@@ -119,6 +131,9 @@ export function shortcutAction(
   }
   if (event.shiftKey && event.key === "F8") {
     return "view-errors";
+  }
+  if (event.shiftKey && event.key === "F9") {
+    return "compile-asm";
   }
   if (event.key.toLowerCase() === "e") {
     return "examples";

@@ -4,6 +4,7 @@
   import { language, translate } from "./utils/language.ts";
   import {
     saveWorkspaceState,
+    type PanelName,
     type WorkspaceState,
   } from "./utils/workspace-state.ts";
   import Standalone from "./Standalone.svelte";
@@ -19,6 +20,8 @@
     currentFile,
     runningRom,
     compileError,
+    asm,
+    asmVisible = $bindable(),
     emulatorVisible = $bindable(),
     errorsVisible = $bindable(),
     initialState,
@@ -31,6 +34,8 @@
     currentFile: string;
     runningRom: Uint8Array | null;
     compileError: string;
+    asm: string;
+    asmVisible: boolean;
     emulatorVisible: boolean;
     errorsVisible: boolean;
     initialState: WorkspaceState;
@@ -38,7 +43,12 @@
   } = $props();
 
   const dock = createDockLayout(
-    (panel) => (panel === "emulator" ? emulatorVisible : errorsVisible),
+    (panel) =>
+      panel === "emulator"
+        ? emulatorVisible
+        : panel === "errors"
+          ? errorsVisible
+          : asmVisible,
     untrack(() => initialState),
   );
   const {
@@ -63,18 +73,42 @@
     handlePanelMoveKey,
   } = dock;
 
+  const panelLabels = $derived({
+    emulator: translate($language, "emulator"),
+    errors: translate($language, "errors"),
+    asm: translate($language, "assembly"),
+  });
+
+  function panelTabs(panel: PanelName) {
+    const edge = locations[panel];
+    if (edge === "floating" || panelsAt(edge).length < 2) {
+      return undefined;
+    }
+    return panelsAt(edge).map((member) => ({
+      label: panelLabels[member],
+      active: activeTab(edge) === member,
+      onSelect: () => selectTab(edge, member),
+      onMoveStart: (event: PointerEvent) => startPanelDrag(member, event),
+    }));
+  }
+
   export function cancelDrag() {
     return dock.cancelDrag();
   }
 
+  export function showPanel(panel: PanelName) {
+    activatePanel(panel);
+  }
+
   $effect(() => {
     saveWorkspaceState({
-      visible: { emulator: emulatorVisible, errors: errorsVisible },
+      visible: { emulator: emulatorVisible, errors: errorsVisible, asm: false },
       locations: { ...locations },
       dockSizes: { ...dockSizes },
       floatingRects: {
         emulator: { ...floatingRects.emulator },
         errors: { ...floatingRects.errors },
+        asm: { ...floatingRects.asm },
       },
       activeTabs: { ...activeTabs },
     });
@@ -96,6 +130,8 @@
   <DockArea
     edge="top"
     members={panelsAt("top")}
+    labels={panelLabels}
+    active={panelsAt("top").length ? activeTab("top") : undefined}
     container={dock.workspace}
     reserved={panelsAt("bottom").length ? dockSizes.bottom : 0}
     bind:element={dockElements.top}
@@ -112,6 +148,8 @@
     <DockArea
       edge="left"
       members={panelsAt("left")}
+      labels={panelLabels}
+      active={panelsAt("left").length ? activeTab("left") : undefined}
       container={dock.workArea}
       reserved={panelsAt("right").length ? dockSizes.right : 0}
       bind:element={dockElements.left}
@@ -129,6 +167,8 @@
     <DockArea
       edge="right"
       members={panelsAt("right")}
+      labels={panelLabels}
+      active={panelsAt("right").length ? activeTab("right") : undefined}
       container={dock.workArea}
       reserved={panelsAt("left").length ? dockSizes.left : 0}
       bind:element={dockElements.right}
@@ -138,6 +178,8 @@
   <DockArea
     edge="bottom"
     members={panelsAt("bottom")}
+    labels={panelLabels}
+    active={panelsAt("bottom").length ? activeTab("bottom") : undefined}
     container={dock.workspace}
     reserved={panelsAt("top").length ? dockSizes.top : 0}
     bind:element={dockElements.bottom}
@@ -170,26 +212,7 @@
       title: translate($language, "emulator"),
       closeLabel: translate($language, "closeEmulator"),
       onClose: () => (emulatorVisible = false),
-      tabs:
-        locations.emulator !== "floating" &&
-        panelsAt(locations.emulator).length === 2
-          ? panelsAt(locations.emulator).map((panel) => ({
-              label: translate(
-                $language,
-                panel === "emulator" ? "emulator" : "errors",
-              ),
-              active:
-                activeTab(
-                  locations.emulator as "top" | "bottom" | "left" | "right",
-                ) === panel,
-              onSelect: () =>
-                selectTab(
-                  locations.emulator as "top" | "bottom" | "left" | "right",
-                  panel,
-                ),
-              onMoveStart: (event) => startPanelDrag(panel, event),
-            }))
-          : undefined,
+      tabs: panelTabs("emulator"),
     }}
   >
     {#if runningRom}
@@ -218,32 +241,41 @@
       title: translate($language, "errors"),
       closeLabel: translate($language, "closeErrors"),
       onClose: () => (errorsVisible = false),
-      tabs:
-        locations.errors !== "floating" &&
-        panelsAt(locations.errors).length === 2
-          ? panelsAt(locations.errors).map((panel) => ({
-              label: translate(
-                $language,
-                panel === "emulator" ? "emulator" : "errors",
-              ),
-              active:
-                activeTab(
-                  locations.errors as "top" | "bottom" | "left" | "right",
-                ) === panel,
-              onSelect: () =>
-                selectTab(
-                  locations.errors as "top" | "bottom" | "left" | "right",
-                  panel,
-                ),
-              onMoveStart: (event) => startPanelDrag(panel, event),
-            }))
-          : undefined,
+      tabs: panelTabs("errors"),
     }}
   >
     {#if compileError}
       <pre class="compile-error">{compileError}</pre>
     {:else}
       <p class="panel-empty">{translate($language, "noRunErrors")}</p>
+    {/if}
+  </Panel>
+  <Panel
+    variant="standard"
+    label={panelLabels.asm}
+    id="asm-panel"
+    hidden={panelHidden("asm")}
+    target={dockTarget("asm")}
+    floating={locations.asm === "floating"}
+    style={panelStyle("asm")}
+    onMoveStart={(event) => startPanelDrag("asm", event)}
+    onMoveKey={(event) => handlePanelMoveKey("asm", event)}
+    onActivate={() => activatePanel("asm")}
+    onFloatingResize={(width, height) =>
+      resizeFloatingPanel("asm", width, height)}
+    header={{
+      title: panelLabels.asm,
+      closeLabel: translate($language, "closeAsm"),
+      onClose: () => (asmVisible = false),
+      tabs: panelTabs("asm"),
+    }}
+  >
+    {#if asm}
+      <pre
+        class="assembly-output"
+        aria-label={translate($language, "assembly")}>{asm}</pre>
+    {:else}
+      <p class="panel-empty">{translate($language, "noAssembly")}</p>
     {/if}
   </Panel>
 </main>
@@ -288,6 +320,13 @@
     font-family: monospace;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .assembly-output {
+    margin: 0;
+    padding: 12px;
+    font-family: monospace;
+    white-space: pre;
   }
 
   .panel-empty {

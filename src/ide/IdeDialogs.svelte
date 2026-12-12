@@ -28,8 +28,10 @@
       comment: "comment",
       run: "run",
       "run-tab": "runInNewTab",
+      "compile-asm": "compileAsm",
       "view-emulator": "emulator",
       "view-errors": "errors",
+      "view-asm": "assembly",
       "keyboard-shortcuts": "keyboardShortcuts",
       about: "about",
     };

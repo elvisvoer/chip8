@@ -43,6 +43,14 @@ test("language preferences apply and persist", async ({ page, context }) => {
   await expect(
     page.getByRole("button", { name: "Fișier", exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Editor sursă TinyC8" })
+    .fill("clear();");
+  await page.getByRole("button", { name: "Rulează", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Compilează în asm Chip8/ }).click();
+  await expect(
+    page.getByRole("region", { name: "Cod de asamblare" }),
+  ).toContainText("CLEAR");
   await page.getByRole("button", { name: "Fișier", exact: true }).click();
   await page.locator('[aria-controls="preferences-menu"]').hover();
   await expect(

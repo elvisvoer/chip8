@@ -2,11 +2,18 @@
   import { tick } from "svelte";
   import { programs } from "./utils/programs.ts";
   import { toggleComment } from "./utils/comments.ts";
-  import { compileProgram, romToHash } from "./utils/run.ts";
+  import {
+    compileProgram,
+    compileProgramToAsm,
+    romToHash,
+  } from "./utils/run.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
   import { language, translate, type Language } from "./utils/language.ts";
-  import { loadWorkspaceState } from "./utils/workspace-state.ts";
+  import {
+    loadWorkspaceState,
+    type PanelName,
+  } from "./utils/workspace-state.ts";
   import MenuBar from "./MenuBar.svelte";
   import IdeDialogs from "./IdeDialogs.svelte";
   import Workspace from "./Workspace.svelte";
@@ -17,6 +24,8 @@
   let isError = $state(false);
   let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
+  let asm = $state("");
+  let asmVisible = $state(false);
   const workspaceState = loadWorkspaceState();
   let emulatorVisible = $state(workspaceState.visible.emulator);
   let errorsVisible = $state(workspaceState.visible.errors);
@@ -30,7 +39,10 @@
     showThemeMenu: () => void;
     showLanguageMenu: () => void;
   };
-  let workspaceView: { cancelDrag: () => boolean };
+  let workspaceView: {
+    cancelDrag: () => boolean;
+    showPanel: (panel: PanelName) => void;
+  };
 
   function closeMenus() {
     menuBar.closeMenus();
@@ -109,11 +121,17 @@
       case "run-tab":
         runProgram(true);
         break;
+      case "compile-asm":
+        compileAsm();
+        break;
       case "view-emulator":
         toggleEmulator();
         break;
       case "view-errors":
         toggleErrors();
+        break;
+      case "view-asm":
+        toggleAsm();
         break;
       case "keyboard-shortcuts":
         showShortcutsDialog();
@@ -143,6 +161,14 @@
   function toggleErrors() {
     closeMenus();
     errorsVisible = !errorsVisible;
+  }
+
+  function toggleAsm() {
+    closeMenus();
+    asmVisible = !asmVisible;
+    if (asmVisible) {
+      workspaceView.showPanel("asm");
+    }
   }
 
   function showAboutDialog() {
@@ -201,22 +227,44 @@
     isError = false;
   }
 
+  function showCompileError(error: unknown) {
+    console.error(error);
+    compileError = error instanceof Error ? error.message : String(error);
+    errorsVisible = true;
+    workspaceView.showPanel("errors");
+  }
+
+  function clearCompileError() {
+    if (compileError) {
+      compileError = "";
+      errorsVisible = false;
+    }
+  }
+
+  function compileAsm() {
+    closeMenus();
+    try {
+      const output = compileProgramToAsm(source);
+      clearCompileError();
+      asm = output;
+      asmVisible = true;
+      workspaceView.showPanel("asm");
+    } catch (error) {
+      showCompileError(error);
+    }
+  }
+
   function runProgram(newTab: boolean) {
     closeMenus();
     let rom: Uint8Array;
     try {
       rom = compileProgram(source);
     } catch (error) {
-      console.error(error);
-      compileError = error instanceof Error ? error.message : String(error);
-      errorsVisible = true;
+      showCompileError(error);
       return;
     }
 
-    if (compileError) {
-      compileError = "";
-      errorsVisible = false;
-    }
+    clearCompileError();
     if (newTab) {
       const url = new URL(import.meta.env.BASE_URL, window.location.origin);
       url.hash = romToHash(rom);
@@ -224,12 +272,14 @@
       if (!tab) {
         compileError = translate($language, "popupBlocked");
         errorsVisible = true;
+        workspaceView.showPanel("errors");
       } else {
         tab.opener = null;
       }
     } else {
       runningRom = rom;
       emulatorVisible = true;
+      workspaceView.showPanel("emulator");
     }
   }
 </script>
@@ -241,13 +291,16 @@
     bind:this={menuBar}
     {emulatorVisible}
     {errorsVisible}
+    {asmVisible}
     currentTheme={$theme}
     currentLanguage={$language}
     onOpenProgram={openProgram}
     onComment={applyToggleComment}
     onRun={runProgram}
+    onCompileAsm={compileAsm}
     onToggleEmulator={toggleEmulator}
     onToggleErrors={toggleErrors}
+    onToggleAsm={toggleAsm}
     onShowShortcuts={showShortcutsDialog}
     onShowAbout={showAboutDialog}
     onSelectTheme={selectTheme}
@@ -259,11 +312,13 @@
     bind:editor
     bind:emulatorVisible
     bind:errorsVisible
+    bind:asmVisible
     {status}
     {isError}
     {currentFile}
     {runningRom}
     {compileError}
+    {asm}
     initialState={workspaceState}
     onEditorActivity={editorActivity}
   />

@@ -820,7 +820,7 @@ function astToAsm(astNodes: any[]): string {
   return result.join("\n");
 }
 
-export function compileTinyC8(data: string): Uint8Array {
+export function compileTinyC8ToAsm(data: string): string {
   const parser = new nearley.Parser(
     nearley.Grammar.fromCompiled(tinyC8Grammar),
   );
@@ -831,8 +831,9 @@ export function compileTinyC8(data: string): Uint8Array {
   }
 
   const results = parser.results[0].flat(3);
-  const asmString = astToAsm(results);
-  const buffer = compileAsm(asmString);
+  return astToAsm(results);
+}
 
-  return buffer;
+export function compileTinyC8(data: string): Uint8Array {
+  return compileAsm(compileTinyC8ToAsm(data));
 }
