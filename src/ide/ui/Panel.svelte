@@ -213,8 +213,8 @@
     justify-content: space-between;
     gap: 12px;
     padding: 8px 12px;
-    color: var(--theme-accent-bright);
-    background: var(--theme-panel-background);
+    color: var(--theme-panel-heading-text);
+    background: var(--theme-panel-heading-background);
     border-bottom: 1px solid var(--theme-border);
     font-size: 0.85rem;
     cursor: grab;
@@ -242,11 +242,16 @@
     min-height: 24px;
     border: 0;
     border-bottom: 2px solid transparent;
-    color: var(--theme-text-muted);
+    color: var(--theme-panel-tab-text);
     background: transparent;
     font: inherit;
     user-select: none;
     cursor: pointer;
+  }
+
+  .panel-tabs button:hover {
+    color: var(--theme-panel-tab-hover-text);
+    background: var(--theme-panel-tab-hover-background);
   }
 
   .panel-tabs button.active,

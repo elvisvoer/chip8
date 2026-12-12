@@ -79,6 +79,81 @@ test("System theme follows the operating system color scheme", async ({
     .toBe("system");
 });
 
+test("light panel headers use the main menu colors", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.keyboard.press("Control+Shift+F7");
+  await page.keyboard.press("Control+Shift+F8");
+
+  const emulator = page.locator("#emulator-panel");
+  const errors = page.locator("#errors-panel");
+  const heading = (panel: typeof emulator) => panel.locator(".panel-heading");
+  const colors = (element: HTMLElement) => {
+    const style = getComputedStyle(element);
+    return {
+      color: style.color,
+      background: style.backgroundColor,
+      border: style.borderBottomColor,
+    };
+  };
+  await expect(emulator).toBeVisible();
+  await expect(errors).toBeVisible();
+  const darkColors = await heading(errors).evaluate(colors);
+
+  await page.keyboard.press("Control+Alt+Shift+L");
+  const menu = page.locator(".menu-bar");
+  const file = page.getByRole("button", { name: "File", exact: true });
+  await page.mouse.move(0, 0);
+  const menuColors = await menu.evaluate(colors);
+  const menuText = await file.evaluate(
+    (element) => getComputedStyle(element).color,
+  );
+  for (const panel of [emulator, errors]) {
+    await expect(heading(panel)).toHaveCSS(
+      "background-color",
+      menuColors.background,
+    );
+    await expect(heading(panel)).toHaveCSS(
+      "border-bottom-color",
+      menuColors.border,
+    );
+    await expect(panel.locator(".panel-title")).toHaveCSS("color", menuText);
+    await expect(panel.locator(".panel-heading button")).toHaveCSS(
+      "color",
+      menuText,
+    );
+  }
+
+  await page.keyboard.press("Control+Alt+Shift+A");
+  const assembly = page.locator("#asm-panel");
+  await expect(assembly).toBeVisible();
+  await expect(heading(assembly)).toHaveCSS(
+    "background-color",
+    menuColors.background,
+  );
+  const emulatorTab = assembly.getByRole("tab", { name: "Emulator" });
+  await expect(emulatorTab).toHaveCSS("color", menuText);
+
+  await file.hover();
+  const hoveredMenu = await file.evaluate(colors);
+  await expect(
+    assembly.getByRole("tab", { name: "Move Assembly panel" }),
+  ).toHaveCSS("color", hoveredMenu.color);
+  await emulatorTab.hover();
+  await expect(emulatorTab).toHaveCSS("color", hoveredMenu.color);
+  await expect(emulatorTab).toHaveCSS(
+    "background-color",
+    hoveredMenu.background,
+  );
+  const close = assembly.getByRole("button", { name: "Close assembly" });
+  await close.hover();
+  await expect(close).toHaveCSS("color", hoveredMenu.color);
+  await expect(close).toHaveCSS("background-color", hoveredMenu.background);
+
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Control+Alt+Shift+D");
+  expect(await heading(errors).evaluate(colors)).toEqual(darkColors);
+});
+
 test("theme preferences apply, persist, and synchronize across emulator tabs", async ({
   page,
   context,

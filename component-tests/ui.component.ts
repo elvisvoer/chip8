@@ -116,6 +116,23 @@ for (const [theme, hoverColor] of [
   });
 }
 
+for (const [theme, hoverBackground] of [
+  ["dark", "rgba(0, 0, 0, 0)"],
+  ["light", "rgb(198, 218, 236)"],
+] as const) {
+  test(`icon button uses the ${theme} hover background`, async ({ page }) => {
+    await page.goto("iframe.html?id=ide-ui-button--icon-button&viewMode=story");
+    await page.locator("html").evaluate((element, value) => {
+      element.dataset.theme = value;
+    }, theme);
+    const button = page.getByRole("button", { name: "Close panel" });
+    await page.mouse.move(0, 0);
+    await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await button.hover();
+    await expect(button).toHaveCSS("background-color", hoverBackground);
+  });
+}
+
 test("panel switches tabs and can be closed and restored", async ({ page }) => {
   await page.goto("iframe.html?id=ide-ui-panel--tabbed&viewMode=story");
   await expect(page.getByText("First panel content")).toBeVisible();
@@ -128,6 +145,25 @@ test("panel switches tabs and can be closed and restored", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Second" })).toHaveCount(0);
   await page.getByRole("button", { name: "Restore panel" }).click();
   await expect(page.getByText("Second panel content")).toBeVisible();
+});
+
+test("dark panel tabs retain their colors on hover", async ({ page }) => {
+  await page.goto("iframe.html?id=ide-ui-panel--tabbed&viewMode=story");
+  await page.locator("html").evaluate((element) => {
+    element.dataset.theme = "dark";
+  });
+  const active = page.getByRole("tab", { name: "Move First panel" });
+  const inactive = page.getByRole("tab", { name: "Second" });
+  await page.mouse.move(0, 0);
+  for (const tab of [active, inactive]) {
+    const color = await tab.evaluate(
+      (element) => getComputedStyle(element).color,
+    );
+    await tab.hover();
+    await expect(tab).toHaveCSS("color", color);
+    await expect(tab).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await page.mouse.move(0, 0);
+  }
 });
 
 for (const [story, name] of [

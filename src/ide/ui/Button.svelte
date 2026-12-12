@@ -61,6 +61,10 @@
     line-height: 1;
   }
 
+  button[data-variant="icon-button"]:hover {
+    background: var(--theme-icon-button-hover-background);
+  }
+
   button[data-variant="inverted"] {
     padding: 7px 12px;
     border: 1px solid currentColor;
