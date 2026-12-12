@@ -4,35 +4,12 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("the program dialog supports keyboard navigation, cancel, and opening", async ({ page }) => {
+test("the examples submenu opens a bundled program", async ({ page }) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();");
-  await page.keyboard.press("Control+o");
-
-  const dialog = page.getByRole("dialog", { name: "Open TinyC8 program" });
-  const picker = dialog.getByRole("combobox", { name: "Program" });
-  const cancel = dialog.getByRole("button", { name: "Cancel" });
-  const open = dialog.getByRole("button", { name: "Open", exact: true });
-
-  await expect(picker).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(cancel).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(open).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(picker).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(open).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(editor).toHaveValue("clear();");
-
   await page.getByRole("button", { name: "File" }).click();
-  await page.getByRole("menuitem", { name: /Open\.\.\./ }).click();
-  await page.keyboard.press("ArrowDown");
-  await expect(picker).toHaveValue("chip8-picture.tc8");
-  await page.keyboard.press("Enter");
-  await expect(dialog).toBeHidden();
+  await page.getByRole("menuitem", { name: /Examples/ }).click();
+  await page.getByRole("menuitem", { name: /chip8-picture\.tc8/ }).click();
   await expect(page.getByRole("status")).toContainText("chip8-picture.tc8");
   await expect(editor).toHaveValue(/pictureData/);
   await expect(editor).toBeFocused();

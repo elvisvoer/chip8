@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { shortcutAction } from "./shortcuts.ts";
+import { exampleProgramAction, shortcutAction } from "./shortcuts.ts";
 import { highlightTinyC8, toggleComment } from "./tinyc8.ts";
 
 describe("menu shortcuts", () => {
   const base = { ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, key: "", code: "" };
 
   it.each([
-    [{ key: "o", code: "KeyO" }, "open"],
+    [{ key: "e", code: "KeyE" }, "examples"],
     [{ key: "/", code: "Slash" }, "comment"],
     [{ key: "Enter", code: "Enter" }, "run"],
     [{ key: "Enter", code: "Enter", shiftKey: true }, "run-tab"],
@@ -20,6 +20,17 @@ describe("menu shortcuts", () => {
     [{ key: "Enter", code: "Enter", ctrlKey: false, metaKey: true }, "run"],
   ] as const)("maps %o to %s", (event, expected) => {
     expect(shortcutAction({ ...base, ...event })).toBe(expected);
+  });
+
+  describe("example shortcuts", () => {
+    const base = { ctrlKey: true, metaKey: false, altKey: true, shiftKey: false, key: "", code: "" };
+
+    it("maps numbered example shortcuts and ignores indexes outside the list", () => {
+      expect(exampleProgramAction({ ...base, key: "1", code: "Digit1" }, 11)).toBe(0);
+      expect(exampleProgramAction({ ...base, key: "0", code: "Digit0" }, 11)).toBe(9);
+      expect(exampleProgramAction({ ...base, key: "-", code: "Minus" }, 11)).toBe(10);
+      expect(exampleProgramAction({ ...base, key: "2", code: "Digit2" }, 1)).toBeUndefined();
+    });
   });
 });
 

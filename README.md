@@ -1,12 +1,14 @@
 # Chip8 IDE
 
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
-**File > Open** to choose a program and **Edit > Toggle Comment** to comment or
-uncomment the current line or selected lines. Keyboard shortcuts are
-**Ctrl/Cmd+O** to open a program, **Ctrl/Cmd+/** to toggle comments,
+**File > Examples** to choose a bundled program and **Edit > Toggle Comment** to
+comment or uncomment the current line or selected lines. Keyboard shortcuts are
+**Ctrl/Cmd+E** to open the examples submenu, **Ctrl/Cmd+/** to toggle comments,
 **Ctrl/Cmd+Enter** to run, **Ctrl/Cmd+Shift+Enter** to run in a new tab,
 **Ctrl/Cmd+Shift+.** to open About, and **Ctrl/Cmd+Shift+,** to open the
-keyboard shortcuts dialog. Shortcuts are also shown in the menus and under
+keyboard shortcuts dialog. Bundled examples also have **Ctrl/Cmd+Alt+1**
+through **Ctrl/Cmd+Alt+9**, **Ctrl/Cmd+Alt+0**, and **Ctrl/Cmd+Alt+-**.
+Shortcuts are also shown in the menus and under
 **Help > Keyboard Shortcuts**.
 In the program selection dialog, use Tab to move between controls, Enter to
 open the selected program, and Escape to cancel.

@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { highlightTinyC8, programs, toggleComment } from "./tinyc8.ts";
   import { compileProgram, romToHash } from "./run.ts";
-  import { shortcutAction, shortcuts } from "./shortcuts.ts";
+  import { exampleProgramAction, exampleProgramShortcut, shortcutAction, shortcuts } from "./shortcuts.ts";
   import Standalone from "./Standalone.svelte";
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
@@ -15,26 +15,30 @@
   let status = $state("Ready");
   let isError = $state(false);
   let activeMenu = $state<MenuName | null>(null);
-  let selectedProgram = $state(programs[0]);
   let scrollTop = $state(0);
   let scrollLeft = $state(0);
   let highlighted = $derived(highlightTinyC8(source));
   let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
+  let examplesOpen = $state(false);
 
   let editor: HTMLTextAreaElement;
-  let programPicker: HTMLSelectElement;
-  let openForm: HTMLFormElement;
-  let openDialog = $state<HTMLDialogElement>(undefined!);
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
 
   function toggleMenu(menu: MenuName) {
-    activeMenu = activeMenu === menu ? null : menu;
+    if (activeMenu === menu) {
+      activeMenu = null;
+      examplesOpen = false;
+    } else {
+      activeMenu = menu;
+      examplesOpen = false;
+    }
   }
 
   function closeMenus() {
     activeMenu = null;
+    examplesOpen = false;
   }
 
   function handleDocumentClick(event: MouseEvent) {
@@ -44,22 +48,11 @@
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key === "Tab" && openDialog.open && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const submit = openForm.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (submit && event.shiftKey && event.target === programPicker) {
-        event.preventDefault();
-        submit.focus();
-      } else if (submit && !event.shiftKey && event.target === submit) {
-        event.preventDefault();
-        programPicker.focus();
-      }
-    }
-
     if (event.key === "Escape") {
       closeMenus();
       const target = event.target;
       if (target instanceof Node) {
-        const dialog = [openDialog, shortcutsDialog].find(
+        const dialog = [shortcutsDialog, aboutDialog].find(
           (element) => element.open && element.contains(target),
         );
         if (dialog) {
@@ -70,12 +63,19 @@
       return;
     }
 
+    const exampleIndex = exampleProgramAction(event, programs.length);
+    if (exampleIndex !== undefined) {
+      event.preventDefault();
+      void openProgram(programs[exampleIndex]);
+      return;
+    }
+
     const action = shortcutAction(event);
     if (!action) return;
     event.preventDefault();
 
     switch (action) {
-      case "open": showOpenDialog(); break;
+      case "examples": showExamplesMenu(); break;
       case "comment": closeMenus(); void applyToggleComment(); break;
       case "run": runProgram(false); break;
       case "run-tab": runProgram(true); break;
@@ -84,10 +84,13 @@
     }
   }
 
-  function showOpenDialog() {
-    closeMenus();
-    if (!openDialog.open) openDialog.showModal();
-    programPicker.focus();
+  function showExamplesMenu() {
+    activeMenu = "file";
+    examplesOpen = true;
+  }
+
+  function toggleExamples() {
+    examplesOpen = !examplesOpen;
   }
 
   function showAboutDialog() {
@@ -110,10 +113,8 @@
     editor.focus();
   }
 
-  async function openProgram(event: SubmitEvent) {
-    event.preventDefault();
-    const filename = selectedProgram;
-
+  async function openProgram(filename: string) {
+    closeMenus();
     try {
       const response = await fetch(
         `${import.meta.env.BASE_URL}${encodeURIComponent(filename)}`,
@@ -126,7 +127,6 @@
       currentFile = filename;
       isError = false;
       status = "Opened";
-      openDialog.close();
       await tick();
       editor.focus();
     } catch (error) {
@@ -173,9 +173,19 @@
 <div class="page">
   <header class="menu-bar" aria-label="Main menu">
     <Menu label="File" id="file-menu" open={activeMenu === "file"} onToggle={() => toggleMenu("file")}>
-      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.open.aria} onclick={showOpenDialog}>
-        <span>{shortcuts.open.label}</span><kbd>{shortcuts.open.keys}</kbd>
+      <Button type="button" role="menuitem" aria-haspopup="menu" aria-expanded={examplesOpen} aria-controls="examples-menu" aria-keyshortcuts={shortcuts.examples.aria} onclick={toggleExamples}>
+        <span>{shortcuts.examples.label}</span><kbd>{shortcuts.examples.keys}</kbd>
       </Button>
+      {#if examplesOpen}
+        <div class="submenu-dropdown" id="examples-menu" role="menu">
+          {#each programs as program, index}
+            {@const shortcut = exampleProgramShortcut(index)}
+            <Button type="button" role="menuitem" aria-keyshortcuts={shortcut.aria} onclick={() => void openProgram(program)}>
+              <span>{program}</span><kbd>{shortcut.keys}</kbd>
+            </Button>
+          {/each}
+        </div>
+      {/if}
     </Menu>
     <Menu label="Edit" id="edit-menu" open={activeMenu === "edit"} onToggle={() => toggleMenu("edit")}>
       <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.comment.aria} onclick={() => void applyToggleComment()}>
@@ -255,28 +265,6 @@
   </main>
 </div>
 
-<Dialog className="open-dialog" labelledBy="open-dialog-title" bind:element={openDialog}>
-  <form bind:this={openForm} onsubmit={openProgram}>
-    <h2 id="open-dialog-title">Open TinyC8 program</h2>
-    <label for="program-picker">Program</label>
-    <select bind:this={programPicker} bind:value={selectedProgram} id="program-picker" name="program" onkeydown={(event) => {
-      if (event.key === "Enter" && !event.ctrlKey && !event.metaKey && !event.altKey &&
-          !event.shiftKey && !event.repeat && !event.isComposing) {
-        event.preventDefault();
-        openForm.requestSubmit();
-      }
-    }}>
-      {#each programs as program}
-        <option value={program}>{program}</option>
-      {/each}
-    </select>
-    <div class="dialog-actions">
-      <Button type="button" onclick={() => openDialog.close()}>Cancel</Button>
-      <Button type="submit">Open</Button>
-    </div>
-  </form>
-</Dialog>
-
 <Dialog className="about-dialog" labelledBy="about-dialog-title" bind:element={aboutDialog}>
   <div>
     <h2 id="about-dialog-title">TinyC8 IDE</h2>
@@ -291,6 +279,10 @@
   <dl>
     {#each Object.values(shortcuts) as shortcut}
       <div><dt>{shortcut.label}</dt><dd><kbd>{shortcut.keys}</kbd></dd></div>
+    {/each}
+    {#each programs as program, index}
+      {@const shortcut = exampleProgramShortcut(index)}
+      <div><dt>{program}</dt><dd><kbd>{shortcut.keys}</kbd></dd></div>
     {/each}
     <div><dt>Close menus or this dialog</dt><dd><kbd>Esc</kbd></dd></div>
   </dl>

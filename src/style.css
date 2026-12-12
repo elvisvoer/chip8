@@ -101,6 +101,38 @@ select {
   border-radius: 3px;
 }
 
+.submenu-dropdown {
+  position: absolute;
+  top: 0;
+  left: calc(100% - 4px);
+  min-width: 190px;
+  width: max-content;
+  padding: 4px;
+  background: #1a1a1a;
+  border: 1px solid #383838;
+  border-radius: 4px;
+  box-shadow: 8px 8px 20px #0009;
+}
+
+.submenu-dropdown button {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 7px 10px;
+  color: #e6e6e6;
+  text-align: left;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.submenu-dropdown button:hover {
+  color: #ffd700;
+  background: #242b24;
+}
+
 .menu-dropdown kbd {
   color: #b8b8b8;
   font: inherit;
