@@ -42,27 +42,6 @@
     width: min(320px, calc(100vw - 48px));
   }
 
-  dialog:global(.shortcuts-dialog) :global(dl) {
-    margin: 0;
-  }
-
-  dialog:global(.shortcuts-dialog) :global(dl div) {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    padding: 4px 0;
-  }
-
-  dialog:global(.shortcuts-dialog) :global(dd) {
-    margin: 0;
-    color: var(--theme-text-muted);
-  }
-
-  dialog:global(.shortcuts-dialog) :global(kbd) {
-    font: inherit;
-  }
-
   dialog:global(.open-dialog) :global(label) {
     display: block;
     margin-bottom: 6px;

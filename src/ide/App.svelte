@@ -6,6 +6,7 @@
   import Standalone from "./Standalone.svelte";
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
+  import ListBox from "./ui/ListBox.svelte";
   import Menu from "./ui/Menu.svelte";
 
   type MenuName = "file" | "edit" | "run" | "help";
@@ -299,7 +300,7 @@
 
 <Dialog className="shortcuts-dialog" labelledBy="shortcuts-dialog-title" bind:element={shortcutsDialog}>
   <h2 id="shortcuts-dialog-title">Keyboard Shortcuts</h2>
-  <dl>
+  <ListBox>
     {#each Object.values(shortcuts) as shortcut}
       <div><dt>{shortcut.label}</dt><dd><kbd>{shortcut.keys}</kbd></dd></div>
     {/each}
@@ -308,7 +309,7 @@
       <div><dt>{program}</dt><dd><kbd>{shortcut.keys}</kbd></dd></div>
     {/each}
     <div><dt>Close menus or this dialog</dt><dd><kbd>Esc</kbd></dd></div>
-  </dl>
+  </ListBox>
   <div class="dialog-actions">
     <Button variant="inverted" type="button" onclick={() => shortcutsDialog.close()}>Close</Button>
   </div>
