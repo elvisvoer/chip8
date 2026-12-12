@@ -7,9 +7,13 @@ description: Work on the browser-based TinyC8 IDE, its menus, editor, and emulat
 
 `src/ide/App.svelte` coordinates the IDE. `Editor.svelte`, `MenuBar.svelte`,
 `IdeDialogs.svelte`, and `Workspace.svelte` contain its main UI sections;
-`dock-layout.svelte.ts` manages workspace docking. The editor uses bundled TinyC8
-programs from `public/`. `tinyc8.ts` handles highlighting and comment toggling;
-`run.ts` compiles source and encodes ROMs for the standalone tab.
+`dock-layout.svelte.ts` manages workspace docking. Keep reusable IDE logic in
+`src/ide/utils/`: `tinyc8.ts` handles highlighting and comment toggling,
+`run.ts` compiles source and encodes ROMs for the standalone tab,
+`shortcuts.ts` owns keyboard shortcut metadata and matching, `theme.ts` owns
+theme persistence and synchronization, and `language.ts` owns language
+persistence and UI translations. The editor uses bundled TinyC8 programs from
+`public/`.
 
 Run opens the shared `Standalone.svelte` emulator view in a side panel. Run in
 a new tab opens the same view from a ROM encoded in the URL hash.
@@ -18,6 +22,12 @@ display to give it keyboard focus.
 
 Keep UI component-specific CSS alongside the component in its Svelte file.
 Keep shared theme variables and application-wide styles in `src/style.css`.
+
+English and Romanian are the supported IDE languages. When adding or changing
+visible UI text, provide both translations through `language.ts` and use
+`translate(...)` instead of hard-coded labels. Keep the persisted language in
+sync across tabs and set `document.documentElement.lang` and
+`document.documentElement.dataset.language` through the language store.
 
 Every menu item must have a keyboard shortcut. When adding or changing a menu
 action, wire its shortcut to the same behavior as the menu item, show it in the
