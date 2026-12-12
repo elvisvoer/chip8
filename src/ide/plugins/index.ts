@@ -1,4 +1,4 @@
-import { assemblyPlugin } from "./assembly.svelte.ts";
+import { assemblyPlugin } from "./assembly/assembly.svelte.ts";
 import type { ShortcutDefinition } from "../utils/shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "./types.ts";
 

@@ -1,7 +1,7 @@
-import { compileSource } from "../utils/run.ts";
-import { altShift, functionKey } from "../utils/shortcut-definitions.ts";
+import { compileSource } from "../../utils/run.ts";
+import { altShift, functionKey } from "../../utils/shortcut-definitions.ts";
 import AssemblyPanel from "./AssemblyPanel.svelte";
-import type { IdePlugin, PluginContext } from "./types.ts";
+import type { IdePlugin, PluginContext } from "../types.ts";
 
 const panel = {
   id: "asm",

@@ -1,4 +1,4 @@
-import type { SyntaxToken } from "./types.ts";
+import type { SyntaxToken } from "../types.ts";
 
 const opcodes = new Set([
   "NOOP",

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPlugins, pluginShortcuts } from "./index.ts";
+import { createPlugins, pluginShortcuts } from "../index.ts";
 
 describe("assembly plugin", () => {
   it("registers commands that compile, show, hide and preserve the panel", () => {
