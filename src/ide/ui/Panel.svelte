@@ -65,6 +65,25 @@
     observer.observe(node);
     return { destroy: () => observer.disconnect() };
   }
+
+  function handleMoveKey(
+    event: KeyboardEvent,
+    target: HTMLElement,
+    selector: string,
+  ) {
+    onMoveKey?.(event);
+    const panelId = target.closest("section")?.id;
+    void tick().then(() => {
+      requestAnimationFrame(() => {
+        const replacement = panelId
+          ? document.querySelector<HTMLElement>(
+              `#${CSS.escape(panelId)} ${selector}`,
+            )
+          : null;
+        (replacement ?? (target.isConnected ? target : null))?.focus();
+      });
+    });
+  }
 </script>
 
 <section
@@ -98,23 +117,12 @@
                 : undefined}
               tabindex={tab.active ? 0 : -1}
               onkeydown={tab.active
-                ? (event) => {
-                    onMoveKey?.(event);
-                    const target = event.currentTarget;
-                    const panelId = target.closest("section")?.id;
-                    void tick().then(() => {
-                      requestAnimationFrame(() => {
-                        const replacement = panelId
-                          ? document.querySelector<HTMLElement>(
-                              `#${CSS.escape(panelId)} [role="tab"][aria-selected="true"]`,
-                            )
-                          : null;
-                        (
-                          replacement ?? (target.isConnected ? target : null)
-                        )?.focus();
-                      });
-                    });
-                  }
+                ? (event) =>
+                    handleMoveKey(
+                      event,
+                      event.currentTarget,
+                      '[role="tab"][aria-selected="true"]',
+                    )
                 : undefined}
               onpointerdown={(event) => {
                 event.stopPropagation();
@@ -137,21 +145,8 @@
           tabindex="0"
           aria-label={`${translate($language, "movePanel")} ${header.title} ${translate($language, "panel")}`}
           title={translate($language, "dragToMove")}
-          onkeydown={(event) => {
-            onMoveKey?.(event);
-            const target = event.currentTarget;
-            const panelId = target.closest("section")?.id;
-            void tick().then(() => {
-              requestAnimationFrame(() => {
-                const replacement = panelId
-                  ? document.querySelector<HTMLElement>(
-                      `#${CSS.escape(panelId)} .panel-title`,
-                    )
-                  : null;
-                (replacement ?? (target.isConnected ? target : null))?.focus();
-              });
-            });
-          }}
+          onkeydown={(event) =>
+            handleMoveKey(event, event.currentTarget, ".panel-title")}
         >
           {header.title}
         </span>

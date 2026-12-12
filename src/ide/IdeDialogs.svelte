@@ -38,27 +38,19 @@
 </script>
 
 {#snippet aboutFooter()}
-  <div class="dialog-actions">
-    <Button
-      variant="inverted"
-      type="button"
-      onclick={() => aboutDialog.close()}
-    >
-      {translate($language, "close")}
-    </Button>
-  </div>
+  <Button variant="inverted" type="button" onclick={() => aboutDialog.close()}>
+    {translate($language, "close")}
+  </Button>
 {/snippet}
 
 {#snippet shortcutsFooter()}
-  <div class="dialog-actions">
-    <Button
-      variant="inverted"
-      type="button"
-      onclick={() => shortcutsDialog.close()}
-    >
-      {translate($language, "close")}
-    </Button>
-  </div>
+  <Button
+    variant="inverted"
+    type="button"
+    onclick={() => shortcutsDialog.close()}
+  >
+    {translate($language, "close")}
+  </Button>
 {/snippet}
 
 <Dialog

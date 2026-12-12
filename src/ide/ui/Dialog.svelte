@@ -16,14 +16,9 @@
     children?: Snippet;
     footer?: Snippet;
   } = $props();
-
 </script>
 
-<dialog
-  class={className}
-  aria-labelledby={labelledBy}
-  bind:this={element}
->
+<dialog class={className} aria-labelledby={labelledBy} bind:this={element}>
   <header class="dialog-header">
     <h2 id={labelledBy}>{title}</h2>
   </header>
@@ -63,17 +58,17 @@
     background: var(--theme-dialog-backdrop);
   }
 
-  dialog :global(.dialog-header h2) {
+  .dialog-header h2 {
     margin: 0;
     color: var(--theme-accent-bright);
     font-size: 1.1rem;
   }
 
-  dialog :global(.dialog-header) {
+  .dialog-header {
     flex: none;
   }
 
-  dialog :global(.dialog-body) {
+  .dialog-body {
     flex: 1 1 auto;
     min-height: 0;
     margin-top: 18px;
@@ -82,35 +77,15 @@
     overscroll-behavior: contain;
   }
 
-  dialog :global(.dialog-footer) {
+  .dialog-footer {
+    display: flex;
     flex: none;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
   }
 
   dialog:global(.about-dialog) {
     width: min(320px, calc(100vw - 48px));
-  }
-
-  dialog:global(.open-dialog) :global(label) {
-    display: block;
-    margin-bottom: 6px;
-    color: var(--theme-status);
-    font-size: 0.9rem;
-  }
-
-  dialog:global(.open-dialog) :global(select) {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 8px;
-    color: inherit;
-    background: var(--theme-background);
-    border: 1px solid var(--theme-control-border);
-    border-radius: 4px;
-  }
-
-  dialog :global(.dialog-actions) {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 20px;
   }
 </style>
