@@ -703,6 +703,15 @@ test("panels float, preview and dock at every workspace edge without restarting"
   });
   const title = panel.getByRole("button", { name: "Move Emulator panel" });
   const workspace = (await page.locator(".workspace").boundingBox())!;
+  const borders = (element: HTMLElement) => {
+    const style = getComputedStyle(element);
+    return [
+      style.borderTop,
+      style.borderRight,
+      style.borderBottom,
+      style.borderLeft,
+    ];
+  };
 
   for (const edge of ["left", "top", "right", "bottom"] as const) {
     const heading = (await title.boundingBox())!;
@@ -717,6 +726,9 @@ test("panels float, preview and dock at every workspace edge without restarting"
       { steps: 4 },
     );
     await expect(panel).toHaveAttribute("data-floating", "true");
+    const floatingBorders = await panel.evaluate(borders);
+    expect(floatingBorders).toEqual(Array(4).fill(floatingBorders[0]));
+    expect(floatingBorders[0]).toMatch(/^1px solid /);
     const target = {
       left: { x: workspace.x + 2, y: workspace.y + workspace.height / 2 },
       right: {
@@ -738,6 +750,7 @@ test("panels float, preview and dock at every workspace edge without restarting"
     await page.mouse.up();
     await expect(page.locator(".snap-preview")).toHaveCount(0);
     await expect(panel).toHaveAttribute("data-floating", "false");
+    expect(await panel.evaluate(borders)).toEqual(floatingBorders);
     const box = (await panel.boundingBox())!;
     expect(box.x).toBeCloseTo(preview.x, 0);
     expect(box.y).toBeCloseTo(preview.y, 0);

@@ -184,8 +184,7 @@
 
   section[data-variant="standard"] {
     overflow: auto;
-    border-left: 1px solid var(--theme-border);
-    border-top: 1px solid var(--theme-border);
+    border: 1px solid var(--theme-border);
   }
 
   section[data-floating="true"] {
