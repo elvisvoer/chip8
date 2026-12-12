@@ -163,6 +163,10 @@ test("View toggles Assembly and preserves its output", async ({ page }) => {
   await editor.fill("V0 = 0x01;");
   await editor.press("Control+Shift+F9");
   await expect(asm).toContainText("V0 := 0x01");
+  const output = asm.locator(".assembly-output");
+  await expect(output.locator(".syntax-register")).toHaveText(["V0"]);
+  await expect(output.locator(".syntax-operator")).toHaveText([":="]);
+  await expect(output.locator(".syntax-number")).toHaveText(["0x01"]);
   await page.keyboard.press("Control+Alt+Shift+A");
   await expect(asm).toBeHidden();
   await page.keyboard.press("Control+Shift+F7");
@@ -171,7 +175,12 @@ test("View toggles Assembly and preserves its output", async ({ page }) => {
   await item.click();
   await expect(asm).toBeVisible();
   await expect(asm).toContainText("V0 := 0x01");
+  await expect(output.locator(".syntax-register")).toHaveText(["V0"]);
   await expect(asm.getByRole("tab")).toHaveCount(2);
+  await editor.fill("clear();");
+  await editor.press("Control+Shift+F9");
+  await expect(output.locator(".syntax-opcode")).toHaveText(["CLEAR"]);
+  await expect(output.locator(".syntax-register")).toHaveCount(0);
 });
 
 test("emulator and error panels preserve their content and close actions", async ({

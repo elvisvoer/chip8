@@ -43,6 +43,8 @@ Use **Run > Compile to Chip8 asm** to show the generated assembly in a
 read-only Assembly panel, docked on the right by default. Recompiling updates
 and reopens the same panel. Its dock position is remembered, but generated
 output is not saved across reloads.
+The Assembly panel uses syntax highlighting for instructions, registers, values,
+and operators.
 
 Use **View > Emulator**, **View > Errors**, and **View > Assembly** to show
 or hide the panels.
@@ -65,6 +67,13 @@ The IDE is composed in `src/ide/App.svelte`; its menu, dialogs, editor, and
 workspace live in separate components. Workspace docking behavior is in
 `src/ide/dock-layout.svelte.ts`. Menus use the shared `Menu` and `MenuItem`
 components in `src/ide/ui/`.
+
+Panel syntax highlighting plugins live in `src/ide/plugins/`. To add one,
+implement `SyntaxHighlightPlugin` and register it in `plugins/index.ts` for its
+target panel. A panel must call `highlightPanel` and render the returned tokens
+using appropriate theme styles. Plugins return text tokens rather than HTML;
+panels without a registered highlighter retain plain text. Plugins are bundled
+with the IDE, not loaded dynamically.
 
 Run `npm run storybook` to explore the shared IDE UI components, or
 `npm run build-storybook` to build the static component catalog.
