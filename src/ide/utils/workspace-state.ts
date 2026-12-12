@@ -2,12 +2,13 @@ import type { DockEdge, FloatingRect } from "../dock-geometry.ts";
 import { pluginPanels, type PluginPanelName } from "../plugins/index.ts";
 import type { PluginPanel } from "../plugins/types.ts";
 
-export type PanelName = "emulator" | "errors" | PluginPanelName;
+export type PanelName = "errors" | PluginPanelName;
 export const panels: PanelName[] = [
-  "emulator",
-  "errors",
-  ...pluginPanels.map((panel) => panel.id),
-];
+  { id: "errors", order: 0 },
+  ...pluginPanels.map((panel) => ({ id: panel.id, order: panel.order ?? 0 })),
+]
+  .sort((a, b) => a.order - b.order)
+  .map((panel) => panel.id);
 export type PanelLocation = DockEdge | "floating";
 
 export type WorkspaceState = {
@@ -33,26 +34,23 @@ function pluginPanelRecord<T>(
 function defaultWorkspaceState(): WorkspaceState {
   return {
     visible: {
-      emulator: false,
       errors: false,
       ...pluginPanelRecord(() => false),
     },
     locations: {
-      emulator: "right",
       errors: "bottom",
       ...pluginPanelRecord((panel) => panel.defaultLocation),
     },
     dockSizes: { left: 25, right: 25, top: 25, bottom: 25 },
     floatingRects: {
-      emulator: { x: 0, y: 0, width: 480, height: 360 },
       errors: { x: 0, y: 0, width: 480, height: 240 },
       ...pluginPanelRecord((panel) => ({ ...panel.defaultRect })),
     },
     activeTabs: {
-      left: "emulator",
-      right: "emulator",
-      top: "emulator",
-      bottom: "emulator",
+      left: panels[0],
+      right: panels[0],
+      top: panels[0],
+      bottom: panels[0],
     },
   };
 }
@@ -165,12 +163,6 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
 
   const state: WorkspaceState = {
     visible: {
-      emulator: readPanelValue(
-        savedVisibility,
-        "emulator",
-        (item): item is boolean => typeof item === "boolean",
-        defaults.visible.emulator,
-      ),
       errors: readPanelValue(
         savedVisibility,
         "errors",
@@ -187,12 +179,6 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
       ),
     },
     locations: {
-      emulator: readPanelValue(
-        savedLocations,
-        "emulator",
-        isPanelLocation,
-        defaults.locations.emulator,
-      ),
       errors: readPanelValue(
         savedLocations,
         "errors",
@@ -215,7 +201,6 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
       bottom: readDockSize("bottom"),
     },
     floatingRects: {
-      emulator: readFloatingRect("emulator"),
       errors: readFloatingRect("errors"),
       ...pluginPanelRecord((panel) => readFloatingRect(panel.id)),
     },

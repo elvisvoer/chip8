@@ -9,7 +9,6 @@
     type PanelName,
     type WorkspaceState,
   } from "./utils/workspace-state.ts";
-  import EmulatorView from "./EmulatorView.svelte";
   import Editor from "./Editor.svelte";
   import DockArea from "./DockArea.svelte";
   import DockPanel from "./DockPanel.svelte";
@@ -20,10 +19,8 @@
     status,
     isError,
     currentFile,
-    runningRom,
     compileError,
     plugins,
-    emulatorVisible = $bindable(),
     errorsVisible = $bindable(),
     initialState,
     onEditorActivity,
@@ -33,10 +30,8 @@
     status: string;
     isError: boolean;
     currentFile: string;
-    runningRom: Uint8Array | null;
     compileError: string;
     plugins: PanelPluginInstance<PluginPanelName>[];
-    emulatorVisible: boolean;
     errorsVisible: boolean;
     initialState: WorkspaceState;
     onEditorActivity: () => void;
@@ -44,12 +39,10 @@
 
   const dock = createDockLayout(
     (panel) =>
-      panel === "emulator"
-        ? emulatorVisible
-        : panel === "errors"
-          ? errorsVisible
-          : (plugins.find((plugin) => plugin.panel.id === panel)?.visible ??
-            false),
+      panel === "errors"
+        ? errorsVisible
+        : (plugins.find((plugin) => plugin.panel.id === panel)?.visible ??
+          false),
     untrack(() => initialState),
   );
   const {
@@ -70,7 +63,6 @@
   } = dock;
 
   const panelLabels: Record<PanelName, string> = $derived({
-    emulator: translate($language, "emulator"),
     errors: translate($language, "errors"),
     ...Object.fromEntries(
       plugins.map(({ panel }) => [
@@ -104,7 +96,6 @@
   $effect(() => {
     saveWorkspaceState({
       visible: {
-        emulator: emulatorVisible,
         errors: errorsVisible,
         ...Object.fromEntries(
           plugins.map((plugin) => [
@@ -206,22 +197,6 @@
       aria-hidden="true"
     ></div>
   {/if}
-  <DockPanel
-    panel="emulator"
-    {dock}
-    label={panelLabels.emulator}
-    closeLabel={translate($language, "closeEmulator")}
-    onClose={() => (emulatorVisible = false)}
-    tabs={panelTabs("emulator")}
-  >
-    {#if runningRom}
-      {#key runningRom}
-        <EmulatorView rom={runningRom} />
-      {/key}
-    {:else}
-      <p class="panel-empty">{translate($language, "noProgramRunning")}</p>
-    {/if}
-  </DockPanel>
   <DockPanel
     panel="errors"
     {dock}

@@ -74,7 +74,7 @@ export function createDockLayout(
       const { x, y, width, height } = floatingRects[panel];
       return `left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; z-index: ${zOrder[panel]}`;
     }
-    return `order: ${panel === "emulator" ? 0 : 2}; flex: 100 1 0%; min-width: 0; min-height: 0`;
+    return `order: ${panels.indexOf(panel)}; flex: 100 1 0%; min-width: 0; min-height: 0`;
   }
 
   function activeTab(edge: DockEdge): PanelName {

@@ -129,6 +129,19 @@ test("help lists each menu shortcut and opens by menu and keyboard", async ({
       const renderedMenuItems = page.locator(
         '[role="menuitem"], [role="menuitemcheckbox"]',
       );
+      if (menuName === "Run") {
+        await expect(renderedMenuItems.locator("span")).toHaveText([
+          "Run",
+          "Run in a new tab",
+          "Compile to Chip8 asm",
+        ]);
+      } else if (menuName === "View") {
+        await expect(renderedMenuItems.locator("span")).toHaveText([
+          "Emulator",
+          "Errors",
+          "Assembly",
+        ]);
+      }
       for (let index = 0; index < (await renderedMenuItems.count()); index++) {
         const menuItem = renderedMenuItems.nth(index);
         await expect(menuItem).toHaveAttribute(

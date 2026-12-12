@@ -11,7 +11,8 @@ export type PluginPanel<Id extends string = string> = {
   defaultLocation: DockEdge | "floating";
   defaultRect: FloatingRect;
   persistVisibility: boolean;
-  component: Component<{ content: string; label: string; emptyLabel: string }>;
+  order?: number;
+  component: Component<{ content: unknown; label: string; emptyLabel: string }>;
 };
 
 export type PluginContext = {
@@ -30,12 +31,13 @@ export type PluginCommand = {
   shortcut: ShortcutDefinition;
   execute: () => void;
   checked?: () => boolean;
+  beforeCore?: boolean;
 };
 
 export type PanelPluginInstance<Id extends string = string> = {
   panel: PluginPanel<Id>;
   readonly visible: boolean;
-  readonly content: string;
+  readonly content: unknown;
   close: () => void;
   commands: PluginCommand[];
 };

@@ -5,11 +5,17 @@
     content,
     label,
     emptyLabel,
-  }: { content: string; label: string; emptyLabel: string } = $props();
-  let highlighted = $derived(highlightAssembly(content));
+  }: { content: unknown; label: string; emptyLabel: string } = $props();
+  let assemblySource = $derived.by(() => {
+    if (typeof content !== "string") {
+      throw new Error("Assembly panel content must be a string.");
+    }
+    return content;
+  });
+  let highlighted = $derived(highlightAssembly(assemblySource));
 </script>
 
-{#if content}
+{#if assemblySource}
   <pre
     class="assembly-output"
     aria-label={label}>{#each highlighted as token}<span

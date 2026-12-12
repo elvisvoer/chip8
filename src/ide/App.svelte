@@ -2,7 +2,6 @@
   import { tick } from "svelte";
   import { programs } from "./utils/programs.ts";
   import { toggleComment } from "./utils/comments.ts";
-  import { compileProgram } from "./utils/run.ts";
   import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
@@ -25,10 +24,8 @@
   let currentFile = $state("");
   let status = $state(translate($language, "ready"));
   let isError = $state(false);
-  let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
   const workspaceState = loadWorkspaceState();
-  let emulatorVisible = $state(workspaceState.visible.emulator);
   let errorsVisible = $state(workspaceState.visible.errors);
   let editor = $state<HTMLTextAreaElement>(undefined!);
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
@@ -142,12 +139,6 @@
         closeMenus();
         void applyToggleComment();
         break;
-      case "run":
-        runProgram();
-        break;
-      case "view-emulator":
-        toggleEmulator();
-        break;
       case "view-errors":
         toggleErrors();
         break;
@@ -169,11 +160,6 @@
     closeMenus();
     language.set(value);
     status = translate(value, "ready");
-  }
-
-  function toggleEmulator() {
-    closeMenus();
-    emulatorVisible = !emulatorVisible;
   }
 
   function toggleErrors() {
@@ -259,22 +245,6 @@
     errorsVisible = true;
     workspaceView.showPanel("errors");
   }
-
-  function runProgram() {
-    closeMenus();
-    let rom: Uint8Array;
-    try {
-      rom = compileProgram(source);
-    } catch (error) {
-      showCompileError(error);
-      return;
-    }
-
-    clearCompileError();
-    runningRom = rom;
-    emulatorVisible = true;
-    workspaceView.showPanel("emulator");
-  }
 </script>
 
 <svelte:document onkeydown={handleKeydown} />
@@ -282,15 +252,12 @@
 <div class="page">
   <MenuBar
     bind:this={menuBar}
-    {emulatorVisible}
     {errorsVisible}
     {pluginCommands}
     currentTheme={$theme}
     currentLanguage={$language}
     onOpenProgram={openProgram}
     onComment={applyToggleComment}
-    onRun={runProgram}
-    onToggleEmulator={toggleEmulator}
     onToggleErrors={toggleErrors}
     onShowShortcuts={showShortcutsDialog}
     onShowAbout={showAboutDialog}
@@ -301,13 +268,11 @@
     bind:this={workspaceView}
     bind:source
     bind:editor
-    bind:emulatorVisible
     bind:errorsVisible
     plugins={panelPlugins}
     {status}
     {isError}
     {currentFile}
-    {runningRom}
     {compileError}
     initialState={workspaceState}
     onEditorActivity={editorActivity}

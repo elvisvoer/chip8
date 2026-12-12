@@ -1,4 +1,5 @@
 import { assemblyPlugin } from "./assembly/assembly.svelte.ts";
+import { emulatorPlugin } from "./emulator/emulator.svelte.ts";
 import { runInNewTabPlugin } from "./run-in-new-tab/run-in-new-tab.ts";
 import type { ShortcutDefinition } from "../utils/shortcut-definitions.ts";
 import type {
@@ -9,6 +10,7 @@ import type {
 } from "./types.ts";
 
 export const plugins: readonly IdePlugin[] = [
+  emulatorPlugin,
   runInNewTabPlugin,
   assemblyPlugin,
 ];
@@ -17,7 +19,7 @@ export const pluginPanels = plugins.flatMap((pluginDefinition) =>
   pluginDefinition.panel ? [pluginDefinition.panel] : [],
 );
 const registeredShortcuts: Record<string, ShortcutDefinition> = {};
-const registeredPanelIds = new Set<string>(["emulator", "errors"]);
+const registeredPanelIds = new Set<string>(["errors"]);
 for (const pluginDefinition of plugins) {
   if (pluginDefinition.panel) {
     if (registeredPanelIds.has(pluginDefinition.panel.id)) {

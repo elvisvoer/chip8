@@ -11,30 +11,24 @@
   type MenuName = "file" | "edit" | "run" | "view" | "help";
 
   let {
-    emulatorVisible,
     errorsVisible,
     pluginCommands,
     currentTheme,
     currentLanguage,
     onOpenProgram,
     onComment,
-    onRun,
-    onToggleEmulator,
     onToggleErrors,
     onShowShortcuts,
     onShowAbout,
     onSelectTheme,
     onSelectLanguage,
   }: {
-    emulatorVisible: boolean;
     errorsVisible: boolean;
     pluginCommands: PluginCommand[];
     currentTheme: Theme;
     currentLanguage: Language;
     onOpenProgram: (filename: string) => void;
     onComment: () => void;
-    onRun: () => void;
-    onToggleEmulator: () => void;
     onToggleErrors: () => void;
     onShowShortcuts: () => void;
     onShowAbout: () => void;
@@ -120,6 +114,21 @@
 
 <svelte:document onclick={handleDocumentClick} />
 
+{#snippet pluginViewItems(commands: PluginCommand[])}
+  {#each commands as command}
+    <MenuItem
+      role={command.checked ? "menuitemcheckbox" : "menuitem"}
+      aria-checked={command.checked?.()}
+      aria-keyshortcuts={command.shortcut.aria}
+      onclick={command.execute}
+    >
+      <span>{translate($language, command.shortcut.labelKey)}</span><kbd>
+        {command.shortcut.keys}
+      </kbd>
+    </MenuItem>
+  {/each}
+{/snippet}
+
 <header class="menu-bar" aria-label={translate($language, "mainMenu")}>
   <FileMenu
     bind:this={fileMenu}
@@ -157,9 +166,6 @@
     onToggle={() => toggleMenu("run")}
     onHover={(event) => hoverMenu("run", event)}
   >
-    <MenuItem aria-keyshortcuts={shortcuts.run.aria} onclick={onRun}>
-      <span>{shortcutLabel("run")}</span><kbd>{shortcuts.run.keys}</kbd>
-    </MenuItem>
     {#each pluginCommands.filter((command) => command.menu === "run") as command}
       <MenuItem
         aria-keyshortcuts={command.shortcut.aria}
@@ -178,16 +184,11 @@
     onToggle={() => toggleMenu("view")}
     onHover={(event) => hoverMenu("view", event)}
   >
-    <MenuItem
-      role="menuitemcheckbox"
-      aria-checked={emulatorVisible}
-      aria-keyshortcuts={shortcuts["view-emulator"].aria}
-      onclick={onToggleEmulator}
-    >
-      <span>{shortcutLabel("view-emulator")}</span><kbd>
-        {shortcuts["view-emulator"].keys}
-      </kbd>
-    </MenuItem>
+    {@render pluginViewItems(
+      pluginCommands.filter(
+        (command) => command.menu === "view" && command.beforeCore,
+      ),
+    )}
     <MenuItem
       role="menuitemcheckbox"
       aria-checked={errorsVisible}
@@ -198,18 +199,11 @@
         {shortcuts["view-errors"].keys}
       </kbd>
     </MenuItem>
-    {#each pluginCommands.filter((command) => command.menu === "view") as command}
-      <MenuItem
-        role={command.checked ? "menuitemcheckbox" : "menuitem"}
-        aria-checked={command.checked?.()}
-        aria-keyshortcuts={command.shortcut.aria}
-        onclick={command.execute}
-      >
-        <span>{translate($language, command.shortcut.labelKey)}</span><kbd>
-          {command.shortcut.keys}
-        </kbd>
-      </MenuItem>
-    {/each}
+    {@render pluginViewItems(
+      pluginCommands.filter(
+        (command) => command.menu === "view" && !command.beforeCore,
+      ),
+    )}
   </Menu>
   <Menu
     label={translate($language, "help")}

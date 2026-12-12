@@ -105,6 +105,25 @@ test("editor shortcuts run the shared emulator in the panel and a new tab", asyn
   );
 });
 
+test("running the same program again restarts the emulator panel", async ({
+  page,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();\nfor (;;) {}");
+  await editor.press("Control+Enter");
+  const canvas = page
+    .getByRole("region", { name: "Emulator" })
+    .getByLabel("CHIP-8 display");
+  await expect(canvas).toBeVisible();
+  await canvas.evaluate((element) => {
+    element.dataset.previousRun = "true";
+  });
+
+  await editor.press("Control+Enter");
+  await expect(canvas).toBeVisible();
+  await expect(canvas).not.toHaveAttribute("data-previous-run", "true");
+});
+
 test("the Run menu opens a new emulator tab", async ({ page, context }) => {
   await page
     .getByRole("textbox", { name: "TinyC8 source editor" })
