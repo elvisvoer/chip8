@@ -7,7 +7,7 @@
     type PanelName,
     type WorkspaceState,
   } from "./utils/workspace-state.ts";
-  import Standalone from "./Standalone.svelte";
+  import EmulatorView from "./EmulatorView.svelte";
   import Editor from "./Editor.svelte";
   import DockArea from "./DockArea.svelte";
   import Panel from "./ui/Panel.svelte";
@@ -217,7 +217,7 @@
   >
     {#if runningRom}
       {#key runningRom}
-        <Standalone rom={runningRom} />
+        <EmulatorView rom={runningRom} />
       {/key}
     {:else}
       <p class="panel-empty">{translate($language, "noProgramRunning")}</p>

@@ -19,7 +19,7 @@
   });
 </script>
 
-<svelte:element this={providedRom ? "div" : "main"} class="standalone-display">
+<svelte:element this={providedRom ? "div" : "main"} class="emulator-view">
   {#if result.rom}
     <EmulatorDisplay rom={result.rom} />
   {:else}
@@ -28,7 +28,7 @@
 </svelte:element>
 
 <style>
-  .standalone-display {
+  .emulator-view {
     display: flex;
     flex: 1;
     height: 100%;
@@ -38,12 +38,12 @@
     background: var(--theme-background);
   }
 
-  .standalone-display :global(.emulator-display) {
+  .emulator-view :global(.emulator-display) {
     max-width: 1024px;
     margin: auto;
   }
 
-  .standalone-display :global(canvas:focus) {
+  .emulator-view :global(canvas:focus) {
     outline: none;
   }
 </style>

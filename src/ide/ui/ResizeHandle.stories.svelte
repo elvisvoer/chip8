@@ -9,52 +9,52 @@
 </script>
 
 <script lang="ts">
-  let container = $state<HTMLDivElement>();
-  let value = $state(35);
   let verticalContainer = $state<HTMLDivElement>();
-  let height = $state(35);
+  let horizontalContainer = $state<HTMLDivElement>();
+  let verticalSize = $state(35);
+  let horizontalSize = $state(35);
 </script>
 
 <Story name="Vertical" asChild>
   <div
-    bind:this={container}
+    bind:this={verticalContainer}
     style="display: flex; width: min(100%, 700px); height: 200px; border: 1px solid var(--theme-border)"
   >
-    <div style={`flex: 1; padding: 12px`}>Editor</div>
+    <div style={`flex: 1; padding: 12px`}>Main content</div>
     <ResizeHandle
       orientation="vertical"
-      label="Resize emulator"
-      controls="storybook-resize-panel"
-      {container}
-      bind:value
+      label="Resize panel"
+      controls="storybook-panel"
+      container={verticalContainer}
+      bind:value={verticalSize}
     />
     <div
-      id="storybook-resize-panel"
-      style={`box-sizing: border-box; width: ${value}%; padding: 12px; background: var(--theme-panel-background)`}
+      id="storybook-panel"
+      style={`box-sizing: border-box; width: ${verticalSize}%; padding: 12px; background: var(--theme-panel-background)`}
     >
-      Emulator
+      Panel content
     </div>
   </div>
 </Story>
 
 <Story name="Horizontal" asChild>
   <div
-    bind:this={verticalContainer}
+    bind:this={horizontalContainer}
     style="display: flex; flex-direction: column; width: min(100%, 700px); height: 400px; border: 1px solid var(--theme-border)"
   >
-    <div style="flex: 1; padding: 12px">Editor</div>
+    <div style="flex: 1; padding: 12px">Main content</div>
     <ResizeHandle
       orientation="horizontal"
-      label="Resize errors"
-      controls="storybook-errors-panel"
-      container={verticalContainer}
-      bind:value={height}
+      label="Resize panel"
+      controls="storybook-panel"
+      container={horizontalContainer}
+      bind:value={horizontalSize}
     />
     <div
-      id="storybook-errors-panel"
-      style={`box-sizing: border-box; height: ${height}%; padding: 12px; background: var(--theme-panel-background)`}
+      id="storybook-panel"
+      style={`box-sizing: border-box; height: ${horizontalSize}%; padding: 12px; background: var(--theme-panel-background)`}
     >
-      Errors
+      Panel content
     </div>
   </div>
 </Story>

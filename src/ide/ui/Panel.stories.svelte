@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  let activeTab = $state("Emulator");
+  let activeTab = $state("First");
   let visible = $state(true);
 </script>
 
@@ -22,7 +22,7 @@
         title: activeTab,
         closeLabel: "Close panel",
         onClose: () => (visible = false),
-        tabs: ["Emulator", "Errors"].map((label) => ({
+        tabs: ["First", "Second"].map((label) => ({
           label,
           active: label === activeTab,
           onSelect: () => (activeTab = label),
@@ -30,7 +30,7 @@
       }}
     >
       <div style="padding: 12px">
-        {activeTab === "Emulator" ? "No program running." : "No run errors."}
+        {activeTab === "First" ? "First panel content" : "Second panel content"}
       </div>
     </Panel>
   {:else}

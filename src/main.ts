@@ -3,11 +3,11 @@ import "./ide/utils/theme.ts";
 import "./ide/utils/language.ts";
 import { mount } from "svelte";
 import App from "./ide/App.svelte";
-import Standalone from "./ide/Standalone.svelte";
+import EmulatorView from "./ide/EmulatorView.svelte";
 
 const target = document.getElementById("app")!;
 if (window.location.hash.startsWith("#rom=")) {
-  mount(Standalone, { target });
+  mount(EmulatorView, { target });
 } else {
   mount(App, { target });
 }

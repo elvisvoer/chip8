@@ -72,17 +72,15 @@ test("editor shortcuts run the shared emulator in the panel and a new tab", asyn
   await expect(panel).toContainText("A 0 B F | z x c v");
 
   await page.setViewportSize({ width: 1200, height: 400 });
-  const bounds = await panel
-    .locator(".standalone-display")
-    .evaluate((element) => {
-      const canvas = element.querySelector("canvas")!;
-      return {
-        viewportHeight: element.clientHeight,
-        scrollHeight: element.scrollHeight,
-        width: canvas.clientWidth,
-        height: canvas.clientHeight,
-      };
-    });
+  const bounds = await panel.locator(".emulator-view").evaluate((element) => {
+    const canvas = element.querySelector("canvas")!;
+    return {
+      viewportHeight: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+      width: canvas.clientWidth,
+      height: canvas.clientHeight,
+    };
+  });
   expect(bounds.scrollHeight).toBeLessThanOrEqual(bounds.viewportHeight);
   expect(bounds.width / bounds.height).toBeCloseTo(2, 1);
 

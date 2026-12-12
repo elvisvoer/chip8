@@ -118,20 +118,20 @@ for (const [theme, hoverColor] of [
 
 test("panel switches tabs and can be closed and restored", async ({ page }) => {
   await page.goto("iframe.html?id=ide-ui-panel--tabbed&viewMode=story");
-  await expect(page.getByText("No program running.")).toBeVisible();
-  await page.getByRole("tab", { name: "Errors" }).click();
+  await expect(page.getByText("First panel content")).toBeVisible();
+  await page.getByRole("tab", { name: "Second" }).click();
   await expect(
-    page.getByRole("tab", { name: "Move Errors panel" }),
+    page.getByRole("tab", { name: "Move Second panel" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("No run errors.")).toBeVisible();
+  await expect(page.getByText("Second panel content")).toBeVisible();
   await page.getByRole("button", { name: "Close panel" }).click();
-  await expect(page.getByRole("region", { name: "Errors" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Second" })).toHaveCount(0);
   await page.getByRole("button", { name: "Restore panel" }).click();
-  await expect(page.getByText("No run errors.")).toBeVisible();
+  await expect(page.getByText("Second panel content")).toBeVisible();
 });
 
 for (const [story, name] of [
-  ["tabbed", "Emulator"],
+  ["tabbed", "First"],
   ["editor", "Editor"],
 ] as const) {
   test(`${story} panel title and controls stay fixed when content scrolls`, async ({
@@ -167,17 +167,17 @@ for (const [story, name] of [
       panel.getByRole("button", { name: "Close panel" }),
     ).toBeVisible();
     if (story === "tabbed") {
-      await panel.getByRole("tab", { name: "Errors" }).click();
-      await expect(page.getByText("No run errors.")).toBeVisible();
+      await panel.getByRole("tab", { name: "Second" }).click();
+      await expect(page.getByText("Second panel content")).toBeVisible();
     }
     await page.getByRole("button", { name: "Close panel" }).click();
     await expect(panel).toBeHidden();
   });
 }
 
-for (const [orientation, label, increase, decrease] of [
-  ["vertical", "Resize emulator", "ArrowLeft", "ArrowRight"],
-  ["horizontal", "Resize errors", "ArrowUp", "ArrowDown"],
+for (const [orientation, increase, decrease] of [
+  ["vertical", "ArrowLeft", "ArrowRight"],
+  ["horizontal", "ArrowUp", "ArrowDown"],
 ] as const) {
   test(`${orientation} resize handle supports keyboard and pointer input`, async ({
     page,
@@ -185,15 +185,10 @@ for (const [orientation, label, increase, decrease] of [
     await page.goto(
       `iframe.html?id=ide-ui-resizehandle--${orientation}&viewMode=story`,
     );
-    const handle = page.getByRole("separator", { name: label });
+    const handle = page.getByRole("separator", { name: "Resize panel" });
     await expect(handle).toHaveAttribute("aria-orientation", orientation);
     await expect(handle).toHaveAttribute("aria-valuenow", "35");
-    await expect(handle).toHaveAttribute(
-      "aria-controls",
-      orientation === "vertical"
-        ? "storybook-resize-panel"
-        : "storybook-errors-panel",
-    );
+    await expect(handle).toHaveAttribute("aria-controls", "storybook-panel");
     await expect(handle).toHaveCSS("transition-timing-function", "ease-in");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(handle).toHaveCSS("transition-duration", "0s");
@@ -222,11 +217,7 @@ for (const [orientation, label, increase, decrease] of [
       await handle.getAttribute("aria-valuemax"),
     );
 
-    const panel = page.locator(
-      orientation === "vertical"
-        ? "#storybook-resize-panel"
-        : "#storybook-errors-panel",
-    );
+    const panel = page.locator("#storybook-panel");
     const before = (await panel.boundingBox())!;
     const bounds = (await handle.boundingBox())!;
     await page.mouse.move(
