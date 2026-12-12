@@ -1,65 +1,14 @@
-import type { TranslationKey } from "./language.ts";
+import { pluginShortcuts } from "../plugins/index.ts";
+import {
+  altShift,
+  defineShortcut,
+  formatShortcut,
+  functionKey,
+  withoutAlt,
+  type ShortcutDefinition,
+} from "./shortcut-definitions.ts";
 
-type ShortcutEvent = Pick<
-  KeyboardEvent,
-  "key" | "code" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey"
-> &
-  Partial<Pick<KeyboardEvent, "getModifierState">>;
-
-type ShortcutDefinition = {
-  label: string;
-  labelKey: TranslationKey;
-  keys: string;
-  aria: string;
-  matches: (event: ShortcutEvent) => boolean;
-  priority: number;
-};
-
-function formatShortcut(keys: string) {
-  return {
-    keys: `Ctrl/Cmd+${keys}`,
-    aria: `Control+${keys} Meta+${keys}`,
-  };
-}
-
-function defineShortcut(
-  labelKey: TranslationKey,
-  label: string,
-  keys: string,
-  matches: ShortcutDefinition["matches"],
-  priority = 0,
-): ShortcutDefinition {
-  return { labelKey, label, ...formatShortcut(keys), matches, priority };
-}
-
-function altShift(labelKey: TranslationKey, label: string, key: string) {
-  return defineShortcut(
-    labelKey,
-    label,
-    `Alt+Shift+${key}`,
-    (event) =>
-      event.altKey &&
-      event.shiftKey &&
-      !event.getModifierState?.("AltGraph") &&
-      event.code === `Key${key}`,
-  );
-}
-
-function withoutAlt(match: (event: ShortcutEvent) => boolean) {
-  return (event: ShortcutEvent) => !event.altKey && match(event);
-}
-
-function functionKey(labelKey: TranslationKey, label: string, key: string) {
-  return defineShortcut(
-    labelKey,
-    label,
-    `Shift+${key}`,
-    withoutAlt((event) => event.shiftKey && event.key === key),
-    1,
-  );
-}
-
-export const shortcuts = {
+const coreShortcuts = {
   examples: defineShortcut(
     "examples",
     "Examples",
@@ -92,10 +41,8 @@ export const shortcuts = {
     "Shift+Enter",
     withoutAlt((event) => event.key === "Enter" && event.shiftKey),
   ),
-  "compile-asm": functionKey("compileAsm", "Compile to Chip8 asm", "F9"),
   "view-emulator": functionKey("emulator", "Emulator", "F7"),
   "view-errors": functionKey("errors", "Errors", "F8"),
-  "view-asm": altShift("assembly", "Assembly", "A"),
   "keyboard-shortcuts": defineShortcut(
     "keyboardShortcuts",
     "Keyboard Shortcuts",
@@ -116,6 +63,18 @@ export const shortcuts = {
   ),
 } as const satisfies Record<string, ShortcutDefinition>;
 
+for (const id of Object.keys(pluginShortcuts)) {
+  if (Object.hasOwn(coreShortcuts, id)) {
+    throw new Error(`Plugin command conflicts with a core shortcut: ${id}`);
+  }
+}
+
+export const shortcuts: typeof coreShortcuts &
+  Record<string, ShortcutDefinition> = {
+  ...coreShortcuts,
+  ...pluginShortcuts,
+};
+
 export type ShortcutName = keyof typeof shortcuts;
 
 // Function keys take precedence over physical-code matches on remapped keyboards.
@@ -123,7 +82,9 @@ const matchingShortcuts = (
   Object.entries(shortcuts) as [ShortcutName, ShortcutDefinition][]
 ).sort(([, a], [, b]) => b.priority - a.priority);
 
-export function shortcutAction(event: ShortcutEvent): ShortcutName | undefined {
+export function shortcutAction(
+  event: Parameters<ShortcutDefinition["matches"]>[0],
+): ShortcutName | undefined {
   if (!(event.ctrlKey || event.metaKey)) {
     return undefined;
   }
@@ -137,7 +98,7 @@ export function exampleProgramShortcut(index: number) {
 }
 
 export function exampleProgramAction(
-  event: ShortcutEvent,
+  event: Parameters<ShortcutDefinition["matches"]>[0],
   programCount: number,
 ): number | undefined {
   if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) {

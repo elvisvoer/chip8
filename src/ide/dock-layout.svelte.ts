@@ -24,16 +24,17 @@ export function createDockLayout(
     top: undefined,
     bottom: undefined,
   });
-  let floatingRects = $state({
-    emulator: { ...initialState.floatingRects.emulator },
-    errors: { ...initialState.floatingRects.errors },
-    asm: { ...initialState.floatingRects.asm },
-  });
-  let zOrder = $state<Record<PanelName, number>>({
-    emulator: 2,
-    errors: 2,
-    asm: 2,
-  });
+  let floatingRects = $state(
+    Object.fromEntries(
+      panels.map((panel) => [panel, { ...initialState.floatingRects[panel] }]),
+    ) as Record<PanelName, FloatingRect>,
+  );
+  let zOrder = $state(
+    Object.fromEntries(panels.map((panel) => [panel, 2])) as Record<
+      PanelName,
+      number
+    >,
+  );
   let activeTabs = $state({ ...initialState.activeTabs });
   let nextZ = 2;
   let floatingLayer = $state<HTMLElement>();

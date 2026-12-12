@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { highlightPanel } from "./index.ts";
+import { highlightAssembly } from "./assembly-highlight.ts";
 
 describe("panel syntax highlighting", () => {
   it("highlights assembly instructions, registers, values, and operators", () => {
     const source =
       "0x200 JUMP IF VF != 0xff\n0x202 I := 0x20a\nSKIP IF KEY == V0";
-    const tokens = highlightPanel("asm", source);
+    const tokens = highlightAssembly(source);
 
     expect(tokens.map((token) => token.text).join("")).toBe(source);
     expect(tokens).toContainEqual({ text: "JUMP", kind: "opcode" });
@@ -20,13 +20,9 @@ describe("panel syntax highlighting", () => {
 
   it("preserves unrecognized text without interpreting it as HTML", () => {
     const source = '<img src="x"> & unknown\n';
-    const tokens = highlightPanel("asm", source);
+    const tokens = highlightAssembly(source);
     expect(tokens.map((token) => token.text).join("")).toBe(source);
     expect(tokens).toContainEqual({ text: "unknown", kind: undefined });
-    expect(highlightPanel("asm", "")).toEqual([]);
-  });
-
-  it("leaves panels without a plugin as plain text", () => {
-    expect(highlightPanel("errors", "<error>")).toEqual([{ text: "<error>" }]);
+    expect(highlightAssembly("")).toEqual([]);
   });
 });

@@ -6,22 +6,21 @@
   import MenuItem from "./ui/MenuItem.svelte";
   import Menu from "./ui/Menu.svelte";
   import FileMenu from "./FileMenu.svelte";
+  import type { PluginCommand } from "./plugins/types.ts";
 
   type MenuName = "file" | "edit" | "run" | "view" | "help";
 
   let {
     emulatorVisible,
     errorsVisible,
-    asmVisible,
+    pluginCommands,
     currentTheme,
     currentLanguage,
     onOpenProgram,
     onComment,
     onRun,
-    onCompileAsm,
     onToggleEmulator,
     onToggleErrors,
-    onToggleAsm,
     onShowShortcuts,
     onShowAbout,
     onSelectTheme,
@@ -29,16 +28,14 @@
   }: {
     emulatorVisible: boolean;
     errorsVisible: boolean;
-    asmVisible: boolean;
+    pluginCommands: PluginCommand[];
     currentTheme: Theme;
     currentLanguage: Language;
     onOpenProgram: (filename: string) => void;
     onComment: () => void;
     onRun: (newTab: boolean) => void;
-    onCompileAsm: () => void;
     onToggleEmulator: () => void;
     onToggleErrors: () => void;
-    onToggleAsm: () => void;
     onShowShortcuts: () => void;
     onShowAbout: () => void;
     onSelectTheme: (theme: Theme) => void;
@@ -174,14 +171,16 @@
         {shortcuts["run-tab"].keys}
       </kbd>
     </MenuItem>
-    <MenuItem
-      aria-keyshortcuts={shortcuts["compile-asm"].aria}
-      onclick={onCompileAsm}
-    >
-      <span>{shortcutLabel("compile-asm")}</span><kbd>
-        {shortcuts["compile-asm"].keys}
-      </kbd>
-    </MenuItem>
+    {#each pluginCommands.filter((command) => command.menu === "run") as command}
+      <MenuItem
+        aria-keyshortcuts={command.shortcut.aria}
+        onclick={command.execute}
+      >
+        <span>{translate($language, command.shortcut.labelKey)}</span><kbd>
+          {command.shortcut.keys}
+        </kbd>
+      </MenuItem>
+    {/each}
   </Menu>
   <Menu
     label={translate($language, "view")}
@@ -210,16 +209,18 @@
         {shortcuts["view-errors"].keys}
       </kbd>
     </MenuItem>
-    <MenuItem
-      role="menuitemcheckbox"
-      aria-checked={asmVisible}
-      aria-keyshortcuts={shortcuts["view-asm"].aria}
-      onclick={onToggleAsm}
-    >
-      <span>{shortcutLabel("view-asm")}</span><kbd>
-        {shortcuts["view-asm"].keys}
-      </kbd>
-    </MenuItem>
+    {#each pluginCommands.filter((command) => command.menu === "view") as command}
+      <MenuItem
+        role={command.checked ? "menuitemcheckbox" : "menuitem"}
+        aria-checked={command.checked?.()}
+        aria-keyshortcuts={command.shortcut.aria}
+        onclick={command.execute}
+      >
+        <span>{translate($language, command.shortcut.labelKey)}</span><kbd>
+          {command.shortcut.keys}
+        </kbd>
+      </MenuItem>
+    {/each}
   </Menu>
   <Menu
     label={translate($language, "help")}

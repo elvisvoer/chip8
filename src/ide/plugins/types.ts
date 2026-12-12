@@ -1,0 +1,51 @@
+import type { Component } from "svelte";
+import type { DockEdge, FloatingRect } from "../dock-geometry.ts";
+import type { TranslationKey } from "../utils/language.ts";
+import type { ShortcutDefinition } from "../utils/shortcut-definitions.ts";
+
+export type PluginPanel<Id extends string = string> = {
+  id: Id;
+  labelKey: TranslationKey;
+  closeLabelKey: TranslationKey;
+  emptyLabelKey: TranslationKey;
+  defaultLocation: DockEdge | "floating";
+  defaultRect: FloatingRect;
+  persistVisibility: boolean;
+  component: Component<{ content: string; label: string; emptyLabel: string }>;
+};
+
+export type PluginContext = {
+  source: () => string;
+  closeMenus: () => void;
+  showPanel: (panel: string) => void;
+  clearCompileError: () => void;
+  showCompileError: (error: unknown) => void;
+  initialVisibility: (panel: string) => boolean;
+};
+
+export type PluginCommand = {
+  id: string;
+  menu: "run" | "view";
+  shortcut: ShortcutDefinition;
+  execute: () => void;
+  checked?: () => boolean;
+};
+
+export type PluginInstance<Id extends string = string> = {
+  panel: PluginPanel<Id>;
+  readonly visible: boolean;
+  readonly content: string;
+  close: () => void;
+  commands: PluginCommand[];
+};
+
+export type IdePlugin = {
+  panel: PluginPanel;
+  shortcuts: Record<string, ShortcutDefinition>;
+  create: (context: PluginContext) => PluginInstance;
+};
+
+export type SyntaxToken = {
+  text: string;
+  kind?: "opcode" | "keyword" | "register" | "number" | "operator";
+};

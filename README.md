@@ -68,12 +68,13 @@ workspace live in separate components. Workspace docking behavior is in
 `src/ide/dock-layout.svelte.ts`. Menus use the shared `Menu` and `MenuItem`
 components in `src/ide/ui/`.
 
-Panel syntax highlighting plugins live in `src/ide/plugins/`. To add one,
-implement `SyntaxHighlightPlugin` and register it in `plugins/index.ts` for its
-target panel. A panel must call `highlightPanel` and render the returned tokens
-using appropriate theme styles. Plugins return text tokens rather than HTML;
-panels without a registered highlighter retain plain text. Plugins are bundled
-with the IDE, not loaded dynamically.
+IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
+A plugin contributes a dockable panel, its Run or View menu commands and
+shortcuts, and its own state and behavior. The Assembly plugin compiles the
+editor source and renders the highlighted output in its panel; highlighting
+uses text tokens rather than HTML. Plugins are bundled with the IDE, not loaded
+dynamically. Panel layout is persisted; plugins choose whether their panel's
+visibility is persisted.
 
 Run `npm run storybook` to explore the shared IDE UI components, or
 `npm run build-storybook` to build the static component catalog.

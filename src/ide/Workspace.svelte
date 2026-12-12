@@ -1,7 +1,8 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createDockLayout } from "./dock-layout.svelte.ts";
-  import { highlightPanel } from "./plugins/index.ts";
+  import type { PluginInstance } from "./plugins/types.ts";
+  import type { PluginPanelName } from "./plugins/index.ts";
   import { language, translate } from "./utils/language.ts";
   import {
     saveWorkspaceState,
@@ -21,8 +22,7 @@
     currentFile,
     runningRom,
     compileError,
-    asm,
-    asmVisible = $bindable(),
+    plugins,
     emulatorVisible = $bindable(),
     errorsVisible = $bindable(),
     initialState,
@@ -35,8 +35,7 @@
     currentFile: string;
     runningRom: Uint8Array | null;
     compileError: string;
-    asm: string;
-    asmVisible: boolean;
+    plugins: PluginInstance<PluginPanelName>[];
     emulatorVisible: boolean;
     errorsVisible: boolean;
     initialState: WorkspaceState;
@@ -49,7 +48,8 @@
         ? emulatorVisible
         : panel === "errors"
           ? errorsVisible
-          : asmVisible,
+          : (plugins.find((plugin) => plugin.panel.id === panel)?.visible ??
+            false),
     untrack(() => initialState),
   );
   const {
@@ -69,12 +69,16 @@
     snapPreviewStyle,
   } = dock;
 
-  const panelLabels = $derived({
+  const panelLabels: Record<PanelName, string> = $derived({
     emulator: translate($language, "emulator"),
     errors: translate($language, "errors"),
-    asm: translate($language, "assembly"),
-  });
-  let highlightedAsm = $derived(highlightPanel("asm", asm));
+    ...Object.fromEntries(
+      plugins.map(({ panel }) => [
+        panel.id,
+        translate($language, panel.labelKey),
+      ]),
+    ),
+  } as Record<PanelName, string>);
 
   function panelTabs(panel: PanelName) {
     const edge = locations[panel];
@@ -99,14 +103,24 @@
 
   $effect(() => {
     saveWorkspaceState({
-      visible: { emulator: emulatorVisible, errors: errorsVisible, asm: false },
+      visible: {
+        emulator: emulatorVisible,
+        errors: errorsVisible,
+        ...Object.fromEntries(
+          plugins.map((plugin) => [
+            plugin.panel.id,
+            plugin.panel.persistVisibility && plugin.visible,
+          ]),
+        ),
+      } as Record<PanelName, boolean>,
       locations: { ...locations },
       dockSizes: { ...dockSizes },
-      floatingRects: {
-        emulator: { ...floatingRects.emulator },
-        errors: { ...floatingRects.errors },
-        asm: { ...floatingRects.asm },
-      },
+      floatingRects: Object.fromEntries(
+        Object.entries(floatingRects).map(([panel, rect]) => [
+          panel,
+          { ...rect },
+        ]),
+      ) as WorkspaceState["floatingRects"],
       activeTabs: { ...activeTabs },
     });
   });
@@ -223,28 +237,22 @@
       <p class="panel-empty">{translate($language, "noRunErrors")}</p>
     {/if}
   </DockPanel>
-  <DockPanel
-    panel="asm"
-    {dock}
-    label={panelLabels.asm}
-    closeLabel={translate($language, "closeAsm")}
-    onClose={() => (asmVisible = false)}
-    tabs={panelTabs("asm")}
-  >
-    {#if asm}
-      <pre
-        class="assembly-output"
-        aria-label={translate(
-          $language,
-          "assembly",
-        )}>{#each highlightedAsm as token}<span
-            class={token.kind ? `syntax-${token.kind}` : undefined}
-            >{token.text}</span
-          >{/each}</pre>
-    {:else}
-      <p class="panel-empty">{translate($language, "noAssembly")}</p>
-    {/if}
-  </DockPanel>
+  {#each plugins as plugin (plugin.panel.id)}
+    <DockPanel
+      panel={plugin.panel.id}
+      {dock}
+      label={panelLabels[plugin.panel.id]}
+      closeLabel={translate($language, plugin.panel.closeLabelKey)}
+      onClose={plugin.close}
+      tabs={panelTabs(plugin.panel.id)}
+    >
+      <plugin.panel.component
+        content={plugin.content}
+        label={panelLabels[plugin.panel.id]}
+        emptyLabel={translate($language, plugin.panel.emptyLabelKey)}
+      />
+    </DockPanel>
+  {/each}
 </main>
 
 <style>
@@ -287,31 +295,6 @@
     font-family: monospace;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-
-  .assembly-output {
-    margin: 0;
-    padding: 12px;
-    color: var(--theme-syntax-text);
-    font-family: monospace;
-    white-space: pre;
-  }
-
-  .assembly-output :global(.syntax-opcode),
-  .assembly-output :global(.syntax-register) {
-    color: var(--theme-syntax-register);
-  }
-
-  .assembly-output :global(.syntax-keyword) {
-    color: var(--theme-syntax-keyword);
-  }
-
-  .assembly-output :global(.syntax-number) {
-    color: var(--theme-syntax-number);
-  }
-
-  .assembly-output :global(.syntax-operator) {
-    color: var(--theme-syntax-operator);
   }
 
   .panel-empty {

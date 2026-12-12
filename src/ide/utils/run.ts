@@ -3,7 +3,10 @@ import { compileTinyC8ToAsm } from "../../chip8/tinyc8/compiler.ts";
 
 const maxRomSize = 4096 - 0x200;
 
-function compile(source: string): { asm: string; rom: Uint8Array } {
+export function compileSource(source: string): {
+  asm: string;
+  rom: Uint8Array;
+} {
   const asm = compileTinyC8ToAsm(source);
   const rom = compileAsm(asm);
   if (rom.length === 0) {
@@ -16,11 +19,7 @@ function compile(source: string): { asm: string; rom: Uint8Array } {
 }
 
 export function compileProgram(source: string): Uint8Array {
-  return compile(source).rom;
-}
-
-export function compileProgramToAsm(source: string): string {
-  return compile(source).asm;
+  return compileSource(source).rom;
 }
 
 export function romToHash(rom: Uint8Array): string {

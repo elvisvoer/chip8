@@ -1,23 +1,49 @@
-import type { PanelName } from "../utils/workspace-state.ts";
-import { assemblyHighlightPlugin } from "./assembly-highlight.ts";
+import { assemblyPlugin } from "./assembly.svelte.ts";
+import type { ShortcutDefinition } from "../utils/shortcut-definitions.ts";
+import type { IdePlugin, PluginContext } from "./types.ts";
 
-export type SyntaxToken = {
-  text: string;
-  kind?: "opcode" | "keyword" | "register" | "number" | "operator";
-};
+export const plugins: readonly IdePlugin[] = [assemblyPlugin];
+export type PluginPanelName = string;
+const registeredShortcuts: Record<string, ShortcutDefinition> = {};
+const panelIds = new Set<string>(["emulator", "errors"]);
+for (const plugin of plugins) {
+  if (panelIds.has(plugin.panel.id)) {
+    throw new Error(`Duplicate plugin panel: ${plugin.panel.id}`);
+  }
+  panelIds.add(plugin.panel.id);
+  for (const [id, shortcut] of Object.entries(plugin.shortcuts)) {
+    if (Object.hasOwn(registeredShortcuts, id)) {
+      throw new Error(`Duplicate plugin command: ${id}`);
+    }
+    registeredShortcuts[id] = shortcut;
+  }
+}
+export const pluginShortcuts = registeredShortcuts;
 
-export type SyntaxHighlightPlugin = {
-  kind: "syntax-highlight";
-  panel: PanelName | "editor";
-  highlight: (source: string) => SyntaxToken[];
-};
-
-const plugins: SyntaxHighlightPlugin[] = [assemblyHighlightPlugin];
-
-export function highlightPanel(panel: PanelName | "editor", source: string) {
-  const plugin = plugins.find(
-    (candidate) =>
-      candidate.kind === "syntax-highlight" && candidate.panel === panel,
-  );
-  return plugin ? plugin.highlight(source) : [{ text: source }];
+export function createPlugins(context: PluginContext) {
+  return plugins.map((plugin) => {
+    const instance = plugin.create(context);
+    if (instance.panel.id !== plugin.panel.id) {
+      throw new Error(
+        `Plugin returned a different panel: ${instance.panel.id}`,
+      );
+    }
+    const commands = new Set<string>();
+    for (const command of instance.commands) {
+      if (
+        commands.has(command.id) ||
+        !Object.hasOwn(plugin.shortcuts, command.id) ||
+        plugin.shortcuts[command.id] !== command.shortcut
+      ) {
+        throw new Error(`Invalid plugin command: ${command.id}`);
+      }
+      commands.add(command.id);
+    }
+    for (const id of Object.keys(plugin.shortcuts)) {
+      if (!commands.has(id)) {
+        throw new Error(`Missing plugin command: ${id}`);
+      }
+    }
+    return instance;
+  });
 }

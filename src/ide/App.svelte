@@ -2,15 +2,13 @@
   import { tick } from "svelte";
   import { programs } from "./utils/programs.ts";
   import { toggleComment } from "./utils/comments.ts";
-  import {
-    compileProgram,
-    compileProgramToAsm,
-    romToHash,
-  } from "./utils/run.ts";
+  import { compileProgram, romToHash } from "./utils/run.ts";
+  import { createPlugins } from "./plugins/index.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
   import { language, translate, type Language } from "./utils/language.ts";
   import {
+    isPanelName,
     loadWorkspaceState,
     type PanelName,
   } from "./utils/workspace-state.ts";
@@ -24,8 +22,6 @@
   let isError = $state(false);
   let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
-  let asm = $state("");
-  let asmVisible = $state(false);
   const workspaceState = loadWorkspaceState();
   let emulatorVisible = $state(workspaceState.visible.emulator);
   let errorsVisible = $state(workspaceState.visible.errors);
@@ -43,6 +39,22 @@
     cancelDrag: () => boolean;
     showPanel: (panel: PanelName) => void;
   };
+  function registeredPanel(panel: string): PanelName {
+    if (!isPanelName(panel)) {
+      throw new Error(`Unknown plugin panel: ${panel}`);
+    }
+    return panel;
+  }
+  const plugins = createPlugins({
+    source: () => source,
+    closeMenus: () => closeMenus(),
+    showPanel: (panel) => workspaceView.showPanel(registeredPanel(panel)),
+    clearCompileError: () => clearCompileError(),
+    showCompileError: (error) => showCompileError(error),
+    initialVisibility: (panel) =>
+      workspaceState.visible[registeredPanel(panel)],
+  });
+  const pluginCommands = plugins.flatMap((plugin) => plugin.commands);
 
   function closeMenus() {
     menuBar.closeMenus();
@@ -83,6 +95,14 @@
     }
     event.preventDefault();
 
+    const pluginCommand = pluginCommands.find(
+      (command) => command.id === action,
+    );
+    if (pluginCommand) {
+      pluginCommand.execute();
+      return;
+    }
+
     switch (action) {
       case "examples":
         showExamplesMenu();
@@ -121,17 +141,11 @@
       case "run-tab":
         runProgram(true);
         break;
-      case "compile-asm":
-        compileAsm();
-        break;
       case "view-emulator":
         toggleEmulator();
         break;
       case "view-errors":
         toggleErrors();
-        break;
-      case "view-asm":
-        toggleAsm();
         break;
       case "keyboard-shortcuts":
         showShortcutsDialog();
@@ -161,14 +175,6 @@
   function toggleErrors() {
     closeMenus();
     errorsVisible = !errorsVisible;
-  }
-
-  function toggleAsm() {
-    closeMenus();
-    asmVisible = !asmVisible;
-    if (asmVisible) {
-      workspaceView.showPanel("asm");
-    }
   }
 
   function showAboutDialog() {
@@ -241,19 +247,6 @@
     }
   }
 
-  function compileAsm() {
-    closeMenus();
-    try {
-      const output = compileProgramToAsm(source);
-      clearCompileError();
-      asm = output;
-      asmVisible = true;
-      workspaceView.showPanel("asm");
-    } catch (error) {
-      showCompileError(error);
-    }
-  }
-
   function runProgram(newTab: boolean) {
     closeMenus();
     let rom: Uint8Array;
@@ -291,16 +284,14 @@
     bind:this={menuBar}
     {emulatorVisible}
     {errorsVisible}
-    {asmVisible}
+    {pluginCommands}
     currentTheme={$theme}
     currentLanguage={$language}
     onOpenProgram={openProgram}
     onComment={applyToggleComment}
     onRun={runProgram}
-    onCompileAsm={compileAsm}
     onToggleEmulator={toggleEmulator}
     onToggleErrors={toggleErrors}
-    onToggleAsm={toggleAsm}
     onShowShortcuts={showShortcutsDialog}
     onShowAbout={showAboutDialog}
     onSelectTheme={selectTheme}
@@ -312,13 +303,12 @@
     bind:editor
     bind:emulatorVisible
     bind:errorsVisible
-    bind:asmVisible
+    {plugins}
     {status}
     {isError}
     {currentFile}
     {runningRom}
     {compileError}
-    {asm}
     initialState={workspaceState}
     onEditorActivity={editorActivity}
   />
