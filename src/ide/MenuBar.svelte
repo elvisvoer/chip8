@@ -3,7 +3,7 @@
   import type { Theme } from "./utils/theme.ts";
   import type { Language } from "./utils/language.ts";
   import { language, translate } from "./utils/language.ts";
-  import Button from "./ui/Button.svelte";
+  import MenuItem from "./ui/MenuItem.svelte";
   import Menu from "./ui/Menu.svelte";
   import FileMenu from "./FileMenu.svelte";
 
@@ -158,17 +158,14 @@
     onToggle={() => toggleMenu("edit")}
     onHover={(event) => hoverMenu("edit", event)}
   >
-    <Button
-      variant="menu-item"
-      type="button"
-      role="menuitem"
+    <MenuItem
       aria-keyshortcuts={shortcuts.comment.aria}
       onclick={() => void onComment()}
     >
       <span>{shortcutLabel("comment")}</span><kbd>
         {shortcuts.comment.keys}
       </kbd>
-    </Button>
+    </MenuItem>
   </Menu>
   <Menu
     label={translate($language, "run")}
@@ -177,26 +174,20 @@
     onToggle={() => toggleMenu("run")}
     onHover={(event) => hoverMenu("run", event)}
   >
-    <Button
-      variant="menu-item"
-      type="button"
-      role="menuitem"
+    <MenuItem
       aria-keyshortcuts={shortcuts.run.aria}
       onclick={() => onRun(false)}
     >
       <span>{shortcutLabel("run")}</span><kbd>{shortcuts.run.keys}</kbd>
-    </Button>
-    <Button
-      variant="menu-item"
-      type="button"
-      role="menuitem"
+    </MenuItem>
+    <MenuItem
       aria-keyshortcuts={shortcuts["run-tab"].aria}
       onclick={() => onRun(true)}
     >
       <span>{shortcutLabel("run-tab")}</span><kbd>
         {shortcuts["run-tab"].keys}
       </kbd>
-    </Button>
+    </MenuItem>
   </Menu>
   <Menu
     label={translate($language, "view")}
@@ -205,9 +196,7 @@
     onToggle={() => toggleMenu("view")}
     onHover={(event) => hoverMenu("view", event)}
   >
-    <Button
-      variant="menu-item"
-      type="button"
+    <MenuItem
       role="menuitemcheckbox"
       aria-checked={emulatorVisible}
       aria-keyshortcuts={shortcuts["view-emulator"].aria}
@@ -216,10 +205,8 @@
       <span>{shortcutLabel("view-emulator")}</span><kbd>
         {shortcuts["view-emulator"].keys}
       </kbd>
-    </Button>
-    <Button
-      variant="menu-item"
-      type="button"
+    </MenuItem>
+    <MenuItem
       role="menuitemcheckbox"
       aria-checked={errorsVisible}
       aria-keyshortcuts={shortcuts["view-errors"].aria}
@@ -228,7 +215,7 @@
       <span>{shortcutLabel("view-errors")}</span><kbd>
         {shortcuts["view-errors"].keys}
       </kbd>
-    </Button>
+    </MenuItem>
   </Menu>
   <Menu
     label={translate($language, "help")}
@@ -237,26 +224,17 @@
     onToggle={() => toggleMenu("help")}
     onHover={(event) => hoverMenu("help", event)}
   >
-    <Button
-      variant="menu-item"
-      type="button"
-      role="menuitem"
+    <MenuItem
       aria-keyshortcuts={shortcuts["keyboard-shortcuts"].aria}
       onclick={onShowShortcuts}
     >
       <span>{shortcutLabel("keyboard-shortcuts")}</span><kbd>
         {shortcuts["keyboard-shortcuts"].keys}
       </kbd>
-    </Button>
-    <Button
-      variant="menu-item"
-      type="button"
-      role="menuitem"
-      aria-keyshortcuts={shortcuts.about.aria}
-      onclick={onShowAbout}
-    >
+    </MenuItem>
+    <MenuItem aria-keyshortcuts={shortcuts.about.aria} onclick={onShowAbout}>
       <span>{shortcutLabel("about")}</span><kbd>{shortcuts.about.keys}</kbd>
-    </Button>
+    </MenuItem>
   </Menu>
 </header>
 

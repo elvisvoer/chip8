@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
 
-  type Variant =
-    "default" | "menu-trigger" | "menu-item" | "inverted" | "panel-close";
+  type Variant = "default" | "menu-trigger" | "inverted" | "panel-close";
 
   let {
     children,
@@ -29,11 +28,7 @@
     cursor: pointer;
   }
 
-  button:is(
-    [data-variant="menu-trigger"],
-    [data-variant="menu-item"],
-    [data-variant="inverted"]
-  ) {
+  button:is([data-variant="menu-trigger"], [data-variant="inverted"]) {
     color: var(--theme-accent);
   }
 
@@ -51,48 +46,13 @@
   }
 
   button[data-variant="menu-trigger"]:hover,
-  button[data-variant="menu-trigger"][aria-expanded="true"],
-  button[data-variant="menu-item"]:hover {
+  button[data-variant="menu-trigger"][aria-expanded="true"] {
     background: var(--theme-hover-background);
   }
 
   button[data-variant="menu-trigger"]:disabled {
     color: var(--theme-disabled-text);
     cursor: default;
-  }
-
-  button[data-variant="menu-item"] {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-    width: 100%;
-    padding: 7px 10px;
-    text-align: left;
-  }
-
-  button[data-variant="menu-item"]:is(
-      [role="menuitemcheckbox"],
-      [role="menuitemradio"]
-    ) {
-    position: relative;
-    padding-left: 28px;
-  }
-
-  button[data-variant="menu-item"]:is(
-      [role="menuitemcheckbox"],
-      [role="menuitemradio"]
-    )[aria-checked="true"]::before {
-    position: absolute;
-    left: 10px;
-    content: "✓";
-  }
-
-  button[data-variant="menu-item"] :global(kbd) {
-    color: var(--theme-text-muted);
-    font: inherit;
-    font-size: 0.75em;
-    white-space: nowrap;
   }
 
   button[data-variant="panel-close"] {

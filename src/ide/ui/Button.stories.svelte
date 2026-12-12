@@ -18,23 +18,6 @@
   </Button>
 </Story>
 
-<Story name="Menu item" asChild>
-  <Button type="button" variant="menu-item" role="menuitem">
-    <span>Run</span><kbd>Ctrl/Cmd+Enter</kbd>
-  </Button>
-</Story>
-
-<Story name="Checked menu item" asChild>
-  <Button
-    type="button"
-    variant="menu-item"
-    role="menuitemcheckbox"
-    aria-checked="true"
-  >
-    <span>Emulator</span><kbd>Ctrl/Cmd+Shift+F7</kbd>
-  </Button>
-</Story>
-
 <Story name="Inverted" asChild>
   <Button type="button" variant="inverted">Close</Button>
 </Story>

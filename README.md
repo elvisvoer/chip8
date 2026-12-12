@@ -55,7 +55,8 @@ it.
 
 The IDE is composed in `src/ide/App.svelte`; its menu, dialogs, editor, and
 workspace live in separate components. Workspace docking behavior is in
-`src/ide/dock-layout.svelte.ts`.
+`src/ide/dock-layout.svelte.ts`. Menus use the shared `Menu` and `MenuItem`
+components in `src/ide/ui/`.
 
 Run `npm run storybook` to explore the shared IDE UI components, or
 `npm run build-storybook` to build the static component catalog.

@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/svelte";
   import Menu from "./Menu.svelte";
-  import Button from "./Button.svelte";
+  import MenuItem from "./MenuItem.svelte";
 
   const { Story } = defineMeta({
     title: "IDE UI/Menu",
@@ -21,13 +21,8 @@
     onToggle={() => (open = !open)}
     onHover={() => {}}
   >
-    <Button
-      type="button"
-      variant="menu-item"
-      role="menuitem"
-      onclick={() => (open = false)}
-    >
+    <MenuItem onclick={() => (open = false)}>
       <span>Examples</span><kbd>Ctrl/Cmd+E</kbd>
-    </Button>
+    </MenuItem>
   </Menu>
 </Story>
