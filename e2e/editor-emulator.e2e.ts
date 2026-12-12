@@ -29,6 +29,30 @@ test("the editor keeps syntax highlighting and comment shortcuts in sync", async
     "color",
     "rgb(44, 55, 66)",
   );
+  await editor.fill(
+    Array(60)
+      .fill(`// ${"long line ".repeat(30)}`)
+      .join("\n"),
+  );
+  const status = page.getByRole("status");
+  const statusBefore = await status.boundingBox();
+  await editor.evaluate((element: HTMLTextAreaElement) => {
+    element.scrollTop = element.scrollHeight;
+    element.scrollLeft = element.scrollWidth;
+  });
+  await expect
+    .poll(() =>
+      editor.evaluate((element: HTMLTextAreaElement) => element.scrollTop),
+    )
+    .toBeGreaterThan(0);
+  expect(
+    await editor.evaluate((element: HTMLTextAreaElement) => element.scrollLeft),
+  ).toBeGreaterThan(0);
+  expect(await status.boundingBox()).toEqual(statusBefore);
+  await expect(page.locator("#highlighted-code")).not.toHaveCSS(
+    "transform",
+    "matrix(1, 0, 0, 1, 0, 0)",
+  );
 });
 
 test("editor shortcuts run the shared emulator in the panel and a new tab", async ({
@@ -114,6 +138,41 @@ test("assembly compilation shows a read-only snapshot and reuses its panel", asy
   await expect(panel.getByLabel("Assembly", { exact: true })).not.toHaveText(
     "V0 := 0x02",
   );
+});
+
+test("assembly content scrolls without moving the title when docked or floating", async ({
+  page,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill(
+    `${Array(40).fill("V0 = 0x01;").join("\n")}\n0x200 0x${"ff".repeat(150)};`,
+  );
+  await editor.press("Control+Shift+F9");
+
+  const panel = page.getByRole("region", { name: "Assembly" });
+  const title = panel.getByRole("button", { name: "Move Assembly panel" });
+  const body = panel.locator(".panel-content");
+  for (const floating of [false, true]) {
+    if (floating) {
+      await title.press("ArrowUp");
+      await expect(panel).toHaveAttribute("data-floating", "true");
+    }
+    const before = await title.boundingBox();
+    await body.evaluate((element: HTMLElement) => {
+      element.scrollTop = element.scrollHeight;
+      element.scrollLeft = element.scrollWidth;
+    });
+    expect(
+      await body.evaluate((element: HTMLElement) => element.scrollTop),
+    ).toBeGreaterThan(0);
+    expect(
+      await body.evaluate((element: HTMLElement) => element.scrollLeft),
+    ).toBeGreaterThan(0);
+    expect(await title.boundingBox()).toEqual(before);
+    await expect(
+      panel.getByRole("button", { name: "Close assembly" }),
+    ).toBeVisible();
+  }
 });
 
 test("standalone emulator maps the PC keyboard to CHIP-8 keys", async ({

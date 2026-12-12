@@ -161,7 +161,9 @@
       </Button>
     </div>
   {/if}
-  {@render children()}
+  <div class="panel-content">
+    {@render children()}
+  </div>
 </section>
 
 <style>
@@ -170,6 +172,8 @@
     flex: 1;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     background: var(--theme-panel-background);
   }
 
@@ -178,8 +182,16 @@
   }
 
   section[data-variant="standard"] {
-    overflow: auto;
     border: 1px solid var(--theme-border);
+  }
+
+  .panel-content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
   }
 
   section[data-floating="true"] {
@@ -197,6 +209,7 @@
 
   .panel-heading {
     display: flex;
+    flex: none;
     justify-content: space-between;
     gap: 12px;
     padding: 8px 12px;

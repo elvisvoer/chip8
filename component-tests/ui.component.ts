@@ -130,6 +130,51 @@ test("panel switches tabs and can be closed and restored", async ({ page }) => {
   await expect(page.getByText("No run errors.")).toBeVisible();
 });
 
+for (const [story, name] of [
+  ["tabbed", "Emulator"],
+  ["editor", "Editor"],
+] as const) {
+  test(`${story} panel title and controls stay fixed when content scrolls`, async ({
+    page,
+  }) => {
+    await page.goto(`iframe.html?id=ide-ui-panel--${story}&viewMode=story`);
+    const panel = page.getByRole("region", { name });
+    const body = panel.locator(".panel-content");
+    await panel.evaluate((element: HTMLElement) => {
+      element.style.flex = "none";
+      element.style.width = "280px";
+      element.style.height = "160px";
+    });
+    await body.locator("div").evaluate((element: HTMLElement) => {
+      element.style.minWidth = "1200px";
+      element.style.minHeight = "1200px";
+    });
+
+    const heading = panel.locator(".panel-heading");
+    const before = await heading.boundingBox();
+    await body.evaluate((element: HTMLElement) => {
+      element.scrollTop = element.scrollHeight;
+      element.scrollLeft = element.scrollWidth;
+    });
+    const scroll = await body.evaluate((element: HTMLElement) => ({
+      top: element.scrollTop,
+      left: element.scrollLeft,
+    }));
+    expect(scroll.top).toBeGreaterThan(0);
+    expect(scroll.left).toBeGreaterThan(0);
+    expect(await heading.boundingBox()).toEqual(before);
+    await expect(
+      panel.getByRole("button", { name: "Close panel" }),
+    ).toBeVisible();
+    if (story === "tabbed") {
+      await panel.getByRole("tab", { name: "Errors" }).click();
+      await expect(page.getByText("No run errors.")).toBeVisible();
+    }
+    await page.getByRole("button", { name: "Close panel" }).click();
+    await expect(panel).toBeHidden();
+  });
+}
+
 for (const [orientation, label, increase, decrease] of [
   ["vertical", "Resize emulator", "ArrowLeft", "ArrowRight"],
   ["horizontal", "Resize errors", "ArrowUp", "ArrowDown"],

@@ -39,3 +39,23 @@
     </button>
   {/if}
 </Story>
+
+<Story name="Editor" asChild>
+  {#if visible}
+    <Panel
+      variant="editor"
+      label="Editor"
+      header={{
+        title: "Editor",
+        closeLabel: "Close panel",
+        onClose: () => (visible = false),
+      }}
+    >
+      <div style="padding: 12px">Editor content</div>
+    </Panel>
+  {:else}
+    <button type="button" onclick={() => (visible = true)}>
+      Restore panel
+    </button>
+  {/if}
+</Story>
