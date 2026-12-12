@@ -25,7 +25,9 @@ for (const pluginDefinition of plugins) {
     }
     registeredPanelIds.add(pluginDefinition.panel.id);
   }
-  for (const [commandId, shortcut] of Object.entries(pluginDefinition.shortcuts)) {
+  for (const [commandId, shortcut] of Object.entries(
+    pluginDefinition.shortcuts,
+  )) {
     if (Object.hasOwn(registeredShortcuts, commandId)) {
       throw new Error(`Duplicate plugin command: ${commandId}`);
     }

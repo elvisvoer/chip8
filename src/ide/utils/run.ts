@@ -34,5 +34,7 @@ export function romFromHash(hash: string): Uint8Array {
   if (encodedRom.length / 2 > maxRomSize) {
     throw new Error("The ROM is too large for CHIP-8 memory.");
   }
-  return Uint8Array.from(encodedRom.match(/../g)!, (byte) => parseInt(byte, 16));
+  return Uint8Array.from(encodedRom.match(/../g)!, (byte) =>
+    parseInt(byte, 16),
+  );
 }

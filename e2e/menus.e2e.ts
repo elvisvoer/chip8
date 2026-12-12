@@ -122,55 +122,63 @@ test("desktop menus switch on hover only while a menu is open", async ({
 test("help lists each menu shortcut and opens by menu and keyboard", async ({
   page,
 }) => {
-  const menuItems: { label: string; keys: string }[] = [];
-  for (const menu of ["File", "Edit", "Run", "View", "Help"]) {
-    await page.getByRole("button", { name: menu, exact: true }).click();
-    const items = page.locator('[role="menuitem"], [role="menuitemcheckbox"]');
-    for (let i = 0; i < (await items.count()); i++) {
-      const item = items.nth(i);
-      await expect(item).toHaveAttribute(
-        "aria-keyshortcuts",
-        /Control\+.*Meta\+/,
+  const menuShortcuts: { label: string; keys: string }[] = [];
+  await test.step("Collect accessible shortcuts from each menu", async () => {
+    for (const menuName of ["File", "Edit", "Run", "View", "Help"]) {
+      await page.getByRole("button", { name: menuName, exact: true }).click();
+      const renderedMenuItems = page.locator(
+        '[role="menuitem"], [role="menuitemcheckbox"]',
       );
-      menuItems.push({
-        label: await item.locator("span").innerText(),
-        keys: await item.locator("kbd").innerText(),
-      });
+      for (let index = 0; index < (await renderedMenuItems.count()); index++) {
+        const menuItem = renderedMenuItems.nth(index);
+        await expect(menuItem).toHaveAttribute(
+          "aria-keyshortcuts",
+          /Control\+.*Meta\+/,
+        );
+        menuShortcuts.push({
+          label: await menuItem.locator("span").innerText(),
+          keys: await menuItem.locator("kbd").innerText(),
+        });
+      }
+      if (menuName !== "Help") {
+        await page.keyboard.press("Escape");
+      }
     }
-    if (menu !== "Help") {
-      await page.keyboard.press("Escape");
-    }
-  }
+  });
 
   await page.getByRole("menuitem", { name: /Keyboard Shortcuts/ }).click();
-  const dialog = page.getByRole("dialog", { name: "Keyboard Shortcuts" });
-  await expect(dialog).toBeVisible();
-  for (const item of menuItems) {
-    const row = dialog
-      .locator("dl > div")
-      .filter({ has: page.getByText(item.label, { exact: true }) });
-    await expect(row.locator("kbd")).toHaveText(item.keys);
-  }
-  for (const [label, keys] of [
-    ["Preferences", "Ctrl/Cmd+Alt+Shift+P"],
-    ["Theme", "Ctrl/Cmd+Alt+Shift+T"],
-    ["Dark", "Ctrl/Cmd+Alt+Shift+D"],
-    ["Light", "Ctrl/Cmd+Alt+Shift+L"],
-    ["Language", "Ctrl/Cmd+Alt+Shift+G"],
-    ["English", "Ctrl/Cmd+Alt+Shift+E"],
-    ["Romanian", "Ctrl/Cmd+Alt+Shift+R"],
-  ]) {
-    const row = dialog
-      .locator("dl > div")
-      .filter({ has: page.getByText(label, { exact: true }) });
-    await expect(row.locator("kbd")).toHaveText(keys);
-  }
-  await expect(dialog).toContainText("Esc");
+  const shortcutsDialog = page.getByRole("dialog", {
+    name: "Keyboard Shortcuts",
+  });
+  await expect(shortcutsDialog).toBeVisible();
+  await test.step("Compare menu shortcuts with the help dialog", async () => {
+    for (const { label, keys } of menuShortcuts) {
+      const shortcutRow = shortcutsDialog
+        .locator("dl > div")
+        .filter({ has: page.getByText(label, { exact: true }) });
+      await expect(shortcutRow.locator("kbd")).toHaveText(keys);
+    }
+    for (const [label, keys] of [
+      ["Preferences", "Ctrl/Cmd+Alt+Shift+P"],
+      ["Theme", "Ctrl/Cmd+Alt+Shift+T"],
+      ["Dark", "Ctrl/Cmd+Alt+Shift+D"],
+      ["Light", "Ctrl/Cmd+Alt+Shift+L"],
+      ["Language", "Ctrl/Cmd+Alt+Shift+G"],
+      ["English", "Ctrl/Cmd+Alt+Shift+E"],
+      ["Romanian", "Ctrl/Cmd+Alt+Shift+R"],
+    ]) {
+      const shortcutRow = shortcutsDialog
+        .locator("dl > div")
+        .filter({ has: page.getByText(label, { exact: true }) });
+      await expect(shortcutRow.locator("kbd")).toHaveText(keys);
+    }
+    await expect(shortcutsDialog).toContainText("Esc");
+  });
   await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  await expect(shortcutsDialog).toBeHidden();
   await page.keyboard.press("Control+Shift+Comma");
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(shortcutsDialog).toBeVisible();
+  await shortcutsDialog.getByRole("button", { name: "Close" }).click();
   await page.keyboard.press("Control+Shift+Period");
   await expect(page.getByRole("dialog", { name: "TinyC8 IDE" })).toBeVisible();
 });

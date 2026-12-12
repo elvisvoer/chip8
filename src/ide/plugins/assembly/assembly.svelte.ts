@@ -24,7 +24,8 @@ export const assemblyPlugin = {
   shortcuts,
   create(context: PluginContext) {
     let isPanelVisible = $state<boolean>(
-      assemblyPanel.persistVisibility && context.initialVisibility(assemblyPanel.id),
+      assemblyPanel.persistVisibility &&
+        context.initialVisibility(assemblyPanel.id),
     );
     let assemblyOutput = $state("");
 

@@ -181,7 +181,10 @@ export function createDockLayout(
     }
     if (
       !panelDrag.moved &&
-      Math.hypot(event.clientX - panelDrag.startX, event.clientY - panelDrag.startY) < 5
+      Math.hypot(
+        event.clientX - panelDrag.startX,
+        event.clientY - panelDrag.startY,
+      ) < 5
     ) {
       return;
     }
