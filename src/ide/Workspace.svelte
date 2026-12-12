@@ -10,7 +10,7 @@
   import EmulatorView from "./EmulatorView.svelte";
   import Editor from "./Editor.svelte";
   import DockArea from "./DockArea.svelte";
-  import Panel from "./ui/Panel.svelte";
+  import DockPanel from "./DockPanel.svelte";
 
   let {
     source = $bindable(),
@@ -58,19 +58,14 @@
     activeTabs,
     dockElements,
     panelsAt,
-    dockTarget,
-    panelStyle,
     activeTab,
     selectTab,
-    panelHidden,
     activatePanel,
-    resizeFloatingPanel,
     startPanelDrag,
     movePanelDrag,
     finishPanelDrag,
     cancelPanelDrag,
     snapPreviewStyle,
-    handlePanelMoveKey,
   } = dock;
 
   const panelLabels = $derived({
@@ -195,25 +190,13 @@
       aria-hidden="true"
     ></div>
   {/if}
-  <Panel
-    variant="standard"
-    label={translate($language, "emulator")}
-    id="emulator-panel"
-    hidden={panelHidden("emulator")}
-    target={dockTarget("emulator")}
-    floating={locations.emulator === "floating"}
-    style={panelStyle("emulator")}
-    onMoveStart={(event) => startPanelDrag("emulator", event)}
-    onMoveKey={(event) => handlePanelMoveKey("emulator", event)}
-    onActivate={() => activatePanel("emulator")}
-    onFloatingResize={(width, height) =>
-      resizeFloatingPanel("emulator", width, height)}
-    header={{
-      title: translate($language, "emulator"),
-      closeLabel: translate($language, "closeEmulator"),
-      onClose: () => (emulatorVisible = false),
-      tabs: panelTabs("emulator"),
-    }}
+  <DockPanel
+    panel="emulator"
+    {dock}
+    label={panelLabels.emulator}
+    closeLabel={translate($language, "closeEmulator")}
+    onClose={() => (emulatorVisible = false)}
+    tabs={panelTabs("emulator")}
   >
     {#if runningRom}
       {#key runningRom}
@@ -222,53 +205,29 @@
     {:else}
       <p class="panel-empty">{translate($language, "noProgramRunning")}</p>
     {/if}
-  </Panel>
-  <Panel
-    variant="standard"
-    label={translate($language, "errors")}
-    id="errors-panel"
-    hidden={panelHidden("errors")}
-    target={dockTarget("errors")}
-    floating={locations.errors === "floating"}
-    style={panelStyle("errors")}
+  </DockPanel>
+  <DockPanel
+    panel="errors"
+    {dock}
+    label={panelLabels.errors}
+    closeLabel={translate($language, "closeErrors")}
+    onClose={() => (errorsVisible = false)}
+    tabs={panelTabs("errors")}
     role={compileError ? "alert" : undefined}
-    onMoveStart={(event) => startPanelDrag("errors", event)}
-    onMoveKey={(event) => handlePanelMoveKey("errors", event)}
-    onActivate={() => activatePanel("errors")}
-    onFloatingResize={(width, height) =>
-      resizeFloatingPanel("errors", width, height)}
-    header={{
-      title: translate($language, "errors"),
-      closeLabel: translate($language, "closeErrors"),
-      onClose: () => (errorsVisible = false),
-      tabs: panelTabs("errors"),
-    }}
   >
     {#if compileError}
       <pre class="compile-error">{compileError}</pre>
     {:else}
       <p class="panel-empty">{translate($language, "noRunErrors")}</p>
     {/if}
-  </Panel>
-  <Panel
-    variant="standard"
+  </DockPanel>
+  <DockPanel
+    panel="asm"
+    {dock}
     label={panelLabels.asm}
-    id="asm-panel"
-    hidden={panelHidden("asm")}
-    target={dockTarget("asm")}
-    floating={locations.asm === "floating"}
-    style={panelStyle("asm")}
-    onMoveStart={(event) => startPanelDrag("asm", event)}
-    onMoveKey={(event) => handlePanelMoveKey("asm", event)}
-    onActivate={() => activatePanel("asm")}
-    onFloatingResize={(width, height) =>
-      resizeFloatingPanel("asm", width, height)}
-    header={{
-      title: panelLabels.asm,
-      closeLabel: translate($language, "closeAsm"),
-      onClose: () => (asmVisible = false),
-      tabs: panelTabs("asm"),
-    }}
+    closeLabel={translate($language, "closeAsm")}
+    onClose={() => (asmVisible = false)}
+    tabs={panelTabs("asm")}
   >
     {#if asm}
       <pre
@@ -277,7 +236,7 @@
     {:else}
       <p class="panel-empty">{translate($language, "noAssembly")}</p>
     {/if}
-  </Panel>
+  </DockPanel>
 </main>
 
 <style>

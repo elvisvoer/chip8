@@ -51,6 +51,13 @@ test("language preferences apply and persist", async ({ page, context }) => {
   await expect(
     page.getByRole("region", { name: "Cod de asamblare" }),
   ).toContainText("CLEAR");
+  await page.keyboard.press("Control+Shift+Comma");
+  const shortcuts = page.getByRole("dialog", { name: "Comenzi rapide" });
+  const compileShortcut = shortcuts.locator("dl > div").filter({
+    has: page.getByText("Compilează în asm Chip8", { exact: true }),
+  });
+  await expect(compileShortcut.locator("kbd")).toHaveText("Ctrl/Cmd+Shift+F9");
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Fișier", exact: true }).click();
   await page.locator('[aria-controls="preferences-menu"]').hover();
   await expect(

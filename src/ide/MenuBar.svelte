@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { shortcuts } from "./utils/shortcuts.ts";
+  import { shortcuts, type ShortcutName } from "./utils/shortcuts.ts";
   import type { Theme } from "./utils/theme.ts";
   import type { Language } from "./utils/language.ts";
   import { language, translate } from "./utils/language.ts";
@@ -116,30 +116,8 @@
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   }
 
-  function shortcutLabel(key: string): string {
-    const labels: Record<string, Parameters<typeof translate>[1]> = {
-      examples: "examples",
-      preferences: "preferences",
-      theme: "theme",
-      "theme-system": "system",
-      "theme-dark": "dark",
-      "theme-light": "light",
-      language: "language",
-      "language-en": "english",
-      "language-ro": "romanian",
-      comment: "comment",
-      run: "run",
-      "run-tab": "runInNewTab",
-      "compile-asm": "compileAsm",
-      "view-emulator": "emulator",
-      "view-errors": "errors",
-      "view-asm": "assembly",
-      "keyboard-shortcuts": "keyboardShortcuts",
-      about: "about",
-    };
-    return labels[key]
-      ? translate($language, labels[key])
-      : shortcuts[key as keyof typeof shortcuts].label;
+  function shortcutLabel(key: ShortcutName): string {
+    return translate($language, shortcuts[key].labelKey);
   }
 </script>
 

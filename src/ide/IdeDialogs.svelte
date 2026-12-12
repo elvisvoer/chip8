@@ -13,30 +13,6 @@
     aboutDialog: HTMLDialogElement;
     shortcutsDialog: HTMLDialogElement;
   } = $props();
-
-  function shortcutLabel(key: string): string {
-    const labels: Record<string, Parameters<typeof translate>[1]> = {
-      examples: "examples",
-      preferences: "preferences",
-      theme: "theme",
-      "theme-system": "system",
-      "theme-dark": "dark",
-      "theme-light": "light",
-      language: "language",
-      "language-en": "english",
-      "language-ro": "romanian",
-      comment: "comment",
-      run: "run",
-      "run-tab": "runInNewTab",
-      "compile-asm": "compileAsm",
-      "view-emulator": "emulator",
-      "view-errors": "errors",
-      "view-asm": "assembly",
-      "keyboard-shortcuts": "keyboardShortcuts",
-      about: "about",
-    };
-    return labels[key] ? translate($language, labels[key]) : key;
-  }
 </script>
 
 {#snippet aboutFooter()}
@@ -71,9 +47,9 @@
   bind:element={shortcutsDialog}
 >
   <ListBox>
-    {#each Object.entries(shortcuts) as [key, shortcut]}
+    {#each Object.values(shortcuts) as shortcut}
       <div>
-        <dt>{shortcutLabel(key)}</dt>
+        <dt>{translate($language, shortcut.labelKey)}</dt>
         <dd><kbd>{shortcut.keys}</kbd></dd>
       </div>
     {/each}

@@ -1,6 +1,10 @@
 <script lang="ts">
   import { programs } from "./utils/programs.ts";
-  import { exampleProgramShortcut, shortcuts } from "./utils/shortcuts.ts";
+  import {
+    exampleProgramShortcut,
+    shortcuts,
+    type ShortcutName,
+  } from "./utils/shortcuts.ts";
   import { language, translate, type Language } from "./utils/language.ts";
   import type { Theme } from "./utils/theme.ts";
   import MenuItem from "./ui/MenuItem.svelte";
@@ -27,7 +31,7 @@
     onSelectTheme: (theme: Theme) => void;
     onSelectLanguage: (language: Language) => void;
     desktopPointer: () => boolean;
-    shortcutLabel: (key: string) => string;
+    shortcutLabel: (key: ShortcutName) => string;
   } = $props();
 
   let examplesOpen = $state(false);

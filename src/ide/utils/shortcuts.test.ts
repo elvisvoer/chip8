@@ -13,6 +13,7 @@ describe("menu shortcuts", () => {
 
   it.each([
     [{ key: "e", code: "KeyE" }, "examples"],
+    [{ key: "E", code: "KeyE", shiftKey: true }, "examples"],
     [{ key: "P", code: "KeyP", altKey: true, shiftKey: true }, "preferences"],
     [{ key: "T", code: "KeyT", altKey: true, shiftKey: true }, "theme"],
     [{ key: "D", code: "KeyD", altKey: true, shiftKey: true }, "theme-dark"],
@@ -73,6 +74,7 @@ describe("menu shortcuts", () => {
     [{ key: "Enter", code: "Enter" }, "run"],
     [{ key: "Enter", code: "Enter", shiftKey: true }, "run-tab"],
     [{ key: "F7", code: "F7", shiftKey: true }, "view-emulator"],
+    [{ key: "F7", code: "Slash", shiftKey: true }, "view-emulator"],
     [
       { key: "F8", code: "F8", shiftKey: true, ctrlKey: false, metaKey: true },
       "view-errors",
