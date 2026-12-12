@@ -115,6 +115,10 @@ select {
   box-shadow: 8px 8px 20px #0009;
 }
 
+.submenu-menu-group {
+  position: relative;
+}
+
 .submenu-dropdown button {
   display: flex;
   justify-content: space-between;

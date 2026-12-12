@@ -89,8 +89,24 @@
     examplesOpen = true;
   }
 
-  function toggleExamples() {
-    examplesOpen = !examplesOpen;
+  function toggleSubmenuForTouch() {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      examplesOpen = true;
+    } else {
+      examplesOpen = !examplesOpen;
+    }
+  }
+
+  function openSubmenuOnDesktop() {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      examplesOpen = true;
+    }
+  }
+
+  function closeSubmenuOnDesktop() {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      examplesOpen = false;
+    }
   }
 
   function showAboutDialog() {
@@ -173,19 +189,26 @@
 <div class="page">
   <header class="menu-bar" aria-label="Main menu">
     <Menu label="File" id="file-menu" open={activeMenu === "file"} onToggle={() => toggleMenu("file")}>
-      <Button type="button" role="menuitem" aria-haspopup="menu" aria-expanded={examplesOpen} aria-controls="examples-menu" aria-keyshortcuts={shortcuts.examples.aria} onclick={toggleExamples}>
-        <span>{shortcuts.examples.label}</span><kbd>{shortcuts.examples.keys}</kbd>
-      </Button>
-      {#if examplesOpen}
-        <div class="submenu-dropdown" id="examples-menu" role="menu">
-          {#each programs as program, index}
-            {@const shortcut = exampleProgramShortcut(index)}
-            <Button type="button" role="menuitem" aria-keyshortcuts={shortcut.aria} onclick={() => void openProgram(program)}>
-              <span>{program}</span><kbd>{shortcut.keys}</kbd>
-            </Button>
-          {/each}
-        </div>
-      {/if}
+      <div
+        class="submenu-menu-group"
+        role="presentation"
+        onpointerenter={openSubmenuOnDesktop}
+        onpointerleave={closeSubmenuOnDesktop}
+      >
+        <Button type="button" role="menuitem" aria-haspopup="menu" aria-expanded={examplesOpen} aria-controls="examples-menu" aria-keyshortcuts={shortcuts.examples.aria} onclick={toggleSubmenuForTouch}>
+          <span>{shortcuts.examples.label}</span><kbd>{shortcuts.examples.keys}</kbd>
+        </Button>
+        {#if examplesOpen}
+          <div class="submenu-dropdown" id="examples-menu" role="menu">
+            {#each programs as program, index}
+              {@const shortcut = exampleProgramShortcut(index)}
+              <Button type="button" role="menuitem" aria-keyshortcuts={shortcut.aria} onclick={() => void openProgram(program)}>
+                <span>{program}</span><kbd>{shortcut.keys}</kbd>
+              </Button>
+            {/each}
+          </div>
+        {/if}
+      </div>
     </Menu>
     <Menu label="Edit" id="edit-menu" open={activeMenu === "edit"} onToggle={() => toggleMenu("edit")}>
       <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.comment.aria} onclick={() => void applyToggleComment()}>
