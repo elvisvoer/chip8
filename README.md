@@ -3,6 +3,13 @@
 Development requires Node.js 22.18 or later in the 22.x series, or 24.11 or
 later.
 
+The Node-style in-memory filesystem module is in `src/lib/fs/`. Import its
+default `fs` instance or call `createFileSystem()` for an isolated filesystem
+in tests. Each instance starts with only `/`; relative paths resolve from `/`.
+The `FileSystem` frontend depends on the `FsBackend` interface, with
+`MemoryBackend` as the default storage implementation. File contents are
+returned as `Uint8Array` values in this browser-compatible implementation.
+
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
 **File > New file** to create a named file in the `tinyc8` directory of the
 browser's private storage,
