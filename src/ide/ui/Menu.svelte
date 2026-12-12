@@ -41,29 +41,24 @@
     display: flex;
   }
 
-  .menu-dropdown {
+  .menu-dropdown,
+  .menu-dropdown :global(.submenu-dropdown) {
     position: absolute;
-    top: 100%;
-    left: 0;
     min-width: 190px;
     width: max-content;
-    padding: 4px;
     background: var(--theme-panel-background);
     border: 1px solid var(--theme-border);
-    border-radius: 4px;
+  }
+
+  .menu-dropdown {
+    top: 100%;
+    left: 0;
     box-shadow: 0 8px 20px var(--theme-shadow);
   }
 
   .menu-dropdown :global(.submenu-dropdown) {
-    position: absolute;
     top: 0;
     left: calc(100% - 4px);
-    min-width: 190px;
-    width: max-content;
-    padding: 4px;
-    background: var(--theme-panel-background);
-    border: 1px solid var(--theme-border);
-    border-radius: 4px;
     box-shadow: 8px 8px 20px var(--theme-shadow);
   }
 
