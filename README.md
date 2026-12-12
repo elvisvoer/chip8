@@ -20,10 +20,11 @@ to switch between them.
 In the program selection dialog, use Tab to move between controls, Enter to
 open the selected program, and Escape to cancel.
 
-Use **File > Preferences > Theme** to choose Dark or Light. The choice is
-remembered across reloads and tabs. Shortcuts are **Ctrl/Cmd+Alt+Shift+P** for
-Preferences, **Ctrl/Cmd+Alt+Shift+T** for Theme, **Ctrl/Cmd+Alt+Shift+D** for
-Dark, and **Ctrl/Cmd+Alt+Shift+L** for Light.
+Use **File > Preferences > Theme** to choose System, Dark, or Light. System is
+the default and follows your operating system's color theme. The choice is
+remembered across reloads and tabs. Shortcuts are **Ctrl/Cmd+Alt+Shift+P** for Preferences,
+**Ctrl/Cmd+Alt+Shift+T** for Theme, **Ctrl/Cmd+Alt+Shift+S** for System,
+**Ctrl/Cmd+Alt+Shift+D** for Dark, and **Ctrl/Cmd+Alt+Shift+L** for Light.
 
 Use **File > Preferences > Language** to choose English or Romanian. The choice is
 remembered across reloads and tabs. Shortcuts are **Ctrl/Cmd+Alt+Shift+G** for

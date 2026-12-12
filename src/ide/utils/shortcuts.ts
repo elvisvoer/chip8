@@ -36,6 +36,11 @@ export const shortcuts = {
     keys: "Ctrl/Cmd+Alt+Shift+D",
     aria: "Control+Alt+Shift+D Meta+Alt+Shift+D",
   },
+  "theme-system": {
+    label: "System",
+    keys: "Ctrl/Cmd+Alt+Shift+S",
+    aria: "Control+Alt+Shift+S Meta+Alt+Shift+S",
+  },
   "theme-light": {
     label: "Light",
     keys: "Ctrl/Cmd+Alt+Shift+L",
@@ -94,6 +99,8 @@ export function shortcutAction(
           return "theme";
         case "KeyD":
           return "theme-dark";
+        case "KeyS":
+          return "theme-system";
         case "KeyL":
           return "theme-light";
         case "KeyG":

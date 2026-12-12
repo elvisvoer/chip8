@@ -34,7 +34,7 @@
   let preferencesOpen = $state(false);
   let themeOpen = $state(false);
   let languageOpen = $state(false);
-  const themes: Theme[] = ["dark", "light"];
+  const themes: Theme[] = ["system", "dark", "light"];
   const languages: Language[] = ["en", "ro"];
 
   export function reset() {
@@ -224,9 +224,11 @@
             <div class="submenu-dropdown" id="theme-menu" role="menu">
               {#each themes as option}
                 {@const shortcut =
-                  option === "dark"
-                    ? shortcuts["theme-dark"]
-                    : shortcuts["theme-light"]}
+                  option === "system"
+                    ? shortcuts["theme-system"]
+                    : option === "dark"
+                      ? shortcuts["theme-dark"]
+                      : shortcuts["theme-light"]}
                 <Button
                   variant="menu-item"
                   type="button"
@@ -237,9 +239,7 @@
                   onclick={() => onSelectTheme(option)}
                 >
                   <span>
-                    {shortcutLabel(
-                      option === "dark" ? "theme-dark" : "theme-light",
-                    )}
+                    {shortcutLabel(`theme-${option}`)}
                   </span><kbd>{shortcut.keys}</kbd>
                 </Button>
               {/each}

@@ -7,6 +7,7 @@ test.beforeEach(async ({ page }) => {
 test("menu and dialog button variants use the active theme", async ({
   page,
 }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.evaluate(() => {
     document.documentElement.style.setProperty(
       "--theme-accent",
@@ -108,11 +109,47 @@ test("inverted button hover changes text and border in both themes", async ({
   }
 });
 
+test("System theme follows the operating system color scheme", async ({
+  page,
+}) => {
+  const root = page.locator("html");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.keyboard.press("Control+Alt+Shift+S");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("tinyc8-theme")))
+    .toBe("system");
+
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  await page.locator('[aria-controls="preferences-menu"]').hover();
+  await page.locator('[aria-controls="theme-menu"]').hover();
+  const choices = page.locator("#theme-menu [role=menuitemradio]");
+  await expect(choices.first()).toContainText("System");
+  await expect(choices.first()).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.keyboard.press("Control+Alt+Shift+L");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveAttribute("data-theme", "light");
+
+  await page.keyboard.press("Control+Alt+Shift+S");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("tinyc8-theme")))
+    .toBe("system");
+});
+
 test("theme preferences apply, persist, and synchronize across emulator tabs", async ({
   page,
   context,
 }) => {
   const root = page.locator("html");
+  await page.emulateMedia({ colorScheme: "dark" });
   await expect(root).toHaveAttribute("data-theme", "dark");
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();\nfor (;;) {}");
@@ -129,9 +166,11 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
   const themeMenu = page.locator('[aria-controls="theme-menu"]');
   await themeMenu.hover();
   await expect(themeMenu).toHaveAttribute("aria-expanded", "true");
+  const system = page.getByRole("menuitemradio", { name: /^System/ });
   const dark = page.getByRole("menuitemradio", { name: /^Dark/ });
   const light = page.getByRole("menuitemradio", { name: /^Light/ });
-  await expect(dark).toHaveAttribute("aria-checked", "true");
+  await expect(system).toHaveAttribute("aria-checked", "true");
+  await expect(dark).toHaveAttribute("aria-checked", "false");
   await expect(light).toHaveAttribute("aria-checked", "false");
   await light.click();
   await expect(root).toHaveAttribute("data-theme", "light");
@@ -341,6 +380,7 @@ test("theme switching works and reports storage failures", async ({ page }) => {
       },
     });
   });
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.keyboard.press("Control+Alt+Shift+L");

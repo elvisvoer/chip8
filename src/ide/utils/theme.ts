@@ -1,17 +1,19 @@
 import { writable } from "svelte/store";
 
-export type Theme = "dark" | "light";
+export type Theme = "system" | "dark" | "light";
 
 const storageKey = "tinyc8-theme";
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+let selectedTheme: Theme;
 
 function parseTheme(value: string | null): Theme {
-  if (value === "dark" || value === "light") {
+  if (value === "system" || value === "dark" || value === "light") {
     return value;
   }
   if (value !== null) {
     console.warn("Ignoring invalid saved theme preference.");
   }
-  return "dark";
+  return "system";
 }
 
 function loadTheme(): Theme {
@@ -19,13 +21,23 @@ function loadTheme(): Theme {
     return parseTheme(localStorage.getItem(storageKey));
   } catch (error) {
     console.error("Could not load the theme preference.", error);
-    return "dark";
+    return "system";
   }
 }
 
 const selected = writable<Theme>(loadTheme());
 selected.subscribe((value) => {
-  document.documentElement.dataset.theme = value;
+  selectedTheme = value;
+  document.documentElement.dataset.theme =
+    value === "system" ? (systemDark.matches ? "dark" : "light") : value;
+});
+
+systemDark.addEventListener("change", () => {
+  if (selectedTheme === "system") {
+    document.documentElement.dataset.theme = systemDark.matches
+      ? "dark"
+      : "light";
+  }
 });
 
 export const theme = {

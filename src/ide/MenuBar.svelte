@@ -115,6 +115,7 @@
       examples: "examples",
       preferences: "preferences",
       theme: "theme",
+      "theme-system": "system",
       "theme-dark": "dark",
       "theme-light": "light",
       language: "language",

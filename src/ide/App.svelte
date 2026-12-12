@@ -84,6 +84,9 @@
       case "theme-dark":
         selectTheme("dark");
         break;
+      case "theme-system":
+        selectTheme("system");
+        break;
       case "theme-light":
         selectTheme("light");
         break;

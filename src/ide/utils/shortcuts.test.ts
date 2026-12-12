@@ -16,6 +16,7 @@ describe("menu shortcuts", () => {
     [{ key: "P", code: "KeyP", altKey: true, shiftKey: true }, "preferences"],
     [{ key: "T", code: "KeyT", altKey: true, shiftKey: true }, "theme"],
     [{ key: "D", code: "KeyD", altKey: true, shiftKey: true }, "theme-dark"],
+    [{ key: "S", code: "KeyS", altKey: true, shiftKey: true }, "theme-system"],
     [
       {
         key: "L",
