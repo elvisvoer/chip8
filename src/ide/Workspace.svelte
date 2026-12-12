@@ -164,6 +164,7 @@
                   locations.emulator as "top" | "bottom" | "left" | "right",
                   panel,
                 ),
+              onMoveStart: (event) => startPanelDrag(panel, event),
             }))
           : undefined,
     }}
@@ -211,6 +212,7 @@
                   locations.errors as "top" | "bottom" | "left" | "right",
                   panel,
                 ),
+              onMoveStart: (event) => startPanelDrag(panel, event),
             }))
           : undefined,
     }}

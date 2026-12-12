@@ -764,6 +764,99 @@ test("panels float, preview and dock at every workspace edge without restarting"
   }
 });
 
+test("dragging an inactive dock tab undocks that panel", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 =");
+  await editor.press("Control+Enter");
+  await page.keyboard.press("Control+Shift+F7");
+
+  const emulator = page.getByRole("region", { name: "Emulator" });
+  const emulatorTitle = emulator
+    .getByRole("button", { name: "Move Emulator panel" })
+    .or(emulator.getByRole("tab", { name: "Move Emulator panel" }));
+  await emulatorTitle.focus();
+  await emulatorTitle.press("Shift+ArrowDown");
+
+  const inactiveErrors = emulator.getByRole("tab", { name: "Errors" });
+  await expect(inactiveErrors).toBeVisible();
+  const tabBounds = (await inactiveErrors.boundingBox())!;
+  const workspace = (await page.locator(".workspace").boundingBox())!;
+  await page.mouse.move(
+    tabBounds.x + tabBounds.width / 2,
+    tabBounds.y + tabBounds.height / 2,
+  );
+  await page.mouse.down();
+  await expect(emulator).toBeVisible();
+  await expect(inactiveErrors).toHaveAttribute("aria-selected", "false");
+  await page.mouse.move(
+    tabBounds.x + tabBounds.width / 2 + 2,
+    tabBounds.y + tabBounds.height / 2,
+  );
+  await expect(inactiveErrors).toHaveAttribute("aria-selected", "false");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(emulator).toBeVisible();
+  await expect(inactiveErrors).toHaveAttribute("aria-selected", "false");
+
+  await inactiveErrors.click();
+  const errors = page.getByRole("alert", { name: "Errors" });
+  await expect(errors).toBeVisible();
+  await errors.getByRole("tab", { name: "Emulator" }).click();
+  await expect(emulator).toBeVisible();
+
+  await page.mouse.move(
+    tabBounds.x + tabBounds.width / 2,
+    tabBounds.y + tabBounds.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    workspace.x + workspace.width / 2,
+    workspace.y + workspace.height / 3,
+    { steps: 5 },
+  );
+  await expect(emulator).toBeVisible();
+  await expect(errors).toHaveAttribute("data-floating", "true");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(emulator).toBeVisible();
+  await expect(inactiveErrors).toHaveAttribute("aria-selected", "false");
+
+  await page.mouse.move(
+    tabBounds.x + tabBounds.width / 2,
+    tabBounds.y + tabBounds.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    workspace.x + workspace.width / 2,
+    workspace.y + workspace.height - 2,
+    { steps: 5 },
+  );
+  await expect(page.locator(".snap-preview")).toBeVisible();
+  await page.mouse.up();
+  await expect(emulator).toBeVisible();
+  await expect(inactiveErrors).toHaveAttribute("aria-selected", "false");
+
+  await page.mouse.move(
+    tabBounds.x + tabBounds.width / 2,
+    tabBounds.y + tabBounds.height / 2,
+  );
+  await page.mouse.down();
+  await expect(inactiveErrors).toHaveAttribute("aria-selected", "false");
+  await page.mouse.move(
+    workspace.x + workspace.width / 2,
+    workspace.y + workspace.height / 3,
+    { steps: 5 },
+  );
+  await expect(emulator).toBeVisible();
+  await expect(errors).toHaveAttribute("data-floating", "true");
+  await page.mouse.up();
+
+  await expect(errors).toHaveAttribute("data-floating", "true");
+  await expect(errors).toBeVisible();
+  await expect(emulator).toBeVisible();
+});
+
 test("panels share and resize a dock; floating movement and cancellation preserve state", async ({
   page,
 }) => {
@@ -811,6 +904,20 @@ test("panels share and resize a dock; floating movement and cancellation preserv
   await title.press("Shift+ArrowDown");
   await title.focus();
   await expect(title).toBeFocused();
+  const tabBounds = (await title.boundingBox())!;
+  await page.mouse.move(
+    tabBounds.x + tabBounds.width / 2,
+    tabBounds.y + tabBounds.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    workspace.x + workspace.width / 2,
+    workspace.y + workspace.height - 2,
+    { steps: 4 },
+  );
+  await expect(page.locator(".snap-preview")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
   await expect(emulator.getByRole("tab", { name: "Emulator" })).toHaveAttribute(
     "aria-selected",
     "true",

@@ -140,7 +140,7 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
       event.button !== 0 ||
       drag ||
       !(event.target instanceof Element) ||
-      event.target.closest("button")
+      event.target.closest('[data-variant="panel-close"]')
     ) {
       return;
     }
@@ -178,9 +178,9 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
       originalRect: { ...floatingRects[panel] },
       moved: false,
     };
-    workspace.setPointerCapture(event.pointerId);
-    activatePanel(panel);
-    event.preventDefault();
+    if (!event.target.closest('[role="tab"]')) {
+      event.preventDefault();
+    }
   }
 
   function edgeAt(
@@ -211,7 +211,11 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     ) {
       return;
     }
-    drag.moved = true;
+    if (!drag.moved) {
+      drag.moved = true;
+      workspace.setPointerCapture(event.pointerId);
+      zOrder[drag.panel] = ++nextZ;
+    }
     const bounds = workspace.getBoundingClientRect();
     floatingRects[drag.panel] = clampRect(
       {
@@ -237,7 +241,9 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     }
     if (drag.moved && snapEdge) {
       locations[drag.panel] = snapEdge;
-      activeTabs[snapEdge] = drag.panel;
+      if (drag.originalLocation !== snapEdge) {
+        activeTabs[snapEdge] = drag.panel;
+      }
     }
     const pointerId = drag.pointerId;
     drag = undefined;
@@ -245,7 +251,7 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     releasePanelCapture(pointerId);
   }
 
-  function cancelPanelDrag(event?: PointerEvent) {
+  function cancelPanelDrag(event?: PointerEvent, retainCapture = false) {
     if (event && drag?.pointerId !== event.pointerId) {
       return;
     }
@@ -256,7 +262,7 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     }
     drag = undefined;
     snapEdge = null;
-    if (pointerId !== undefined) {
+    if (pointerId !== undefined && !retainCapture) {
       releasePanelCapture(pointerId);
     }
   }
@@ -378,7 +384,8 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     if (!drag) {
       return false;
     }
-    cancelPanelDrag();
+    workspace?.setPointerCapture(drag.pointerId);
+    cancelPanelDrag(undefined, true);
     return true;
   }
 

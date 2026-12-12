@@ -26,7 +26,12 @@
       title: string;
       closeLabel: string;
       onClose: () => void;
-      tabs?: { label: string; active: boolean; onSelect: () => void }[];
+      tabs?: {
+        label: string;
+        active: boolean;
+        onSelect: () => void;
+        onMoveStart?: (event: PointerEvent) => void;
+      }[];
     };
     children: Snippet;
     id?: string;
@@ -111,6 +116,10 @@
                     });
                   }
                 : undefined}
+              onpointerdown={(event) => {
+                event.stopPropagation();
+                tab.onMoveStart?.(event);
+              }}
               onclick={(event) => {
                 event.stopPropagation();
                 tab.onSelect();
