@@ -44,63 +44,6 @@ test("menu and dialog button variants use the active theme", async ({
   await close.click();
 });
 
-test("inverted button hover changes text and border in both themes", async ({
-  page,
-}) => {
-  const styles = (button: HTMLElement) => {
-    const style = getComputedStyle(button);
-    return {
-      color: style.color,
-      background: style.backgroundColor,
-      border: style.borderColor,
-      borderStyle: style.borderStyle,
-      borderWidth: style.borderWidth,
-      shadow: style.boxShadow,
-    };
-  };
-
-  for (const [theme, shortcut, hoverColor] of [
-    ["dark", "Control+Alt+Shift+D", "rgb(255, 215, 0)"],
-    ["light", "Control+Alt+Shift+L", "rgb(128, 96, 0)"],
-  ] as const) {
-    await page.keyboard.press(shortcut);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    await page.keyboard.press("Control+Shift+Period");
-    const close = page
-      .getByRole("dialog", { name: "TinyC8 IDE" })
-      .getByRole("button", { name: "Close" });
-    await page.mouse.move(0, 0);
-    await close.evaluate((button: HTMLButtonElement) => button.blur());
-    const normal = await close.evaluate(styles);
-    expect(normal.border).toBe(normal.color);
-    expect(normal.borderStyle).toBe("solid");
-    expect(normal.borderWidth).toBe("1px");
-    await close.hover();
-    const hovered = await close.evaluate(styles);
-    expect(hovered.background).toBe(normal.background);
-    expect(hovered.color).not.toBe(normal.color);
-    expect(hovered.border).not.toBe(normal.border);
-    expect(hovered.border).toBe(hovered.color);
-    expect(hovered.shadow).toBe("none");
-    expect(hovered.color).toBe(hoverColor);
-
-    await page.mouse.move(0, 0);
-    await close.evaluate((button: HTMLButtonElement) => {
-      button.type = "submit";
-      button.blur();
-    });
-    const submit = await close.evaluate(styles);
-    expect(submit).toEqual(normal);
-    await close.hover();
-    const hoveredSubmit = await close.evaluate(styles);
-    expect(hoveredSubmit).toEqual(hovered);
-    await close.evaluate((button: HTMLButtonElement) => {
-      button.type = "button";
-    });
-    await close.click();
-  }
-});
-
 test("System theme follows the operating system color scheme", async ({
   page,
 }) => {

@@ -64,7 +64,8 @@ Automatic Storybook prop documentation is disabled because this project uses
 TypeScript 7.0.
 
 Run unit tests with `npm test -- --run`. For browser tests, install Chromium
-with `npx playwright install chromium`, then run `npm run test:e2e`.
+with `npx playwright install chromium`. Run isolated UI component tests with
+`npm run test:components` and full-app tests with `npm run test:e2e`.
 Run `npm run format` to format the project and `npm run format:check` to check
 formatting without changing files.
 Run `npm run lint` to check that JavaScript, TypeScript, and Svelte control-flow

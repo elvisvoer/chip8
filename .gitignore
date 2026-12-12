@@ -27,6 +27,7 @@ storybook-static
 .vitest/
 playwright-report/
 test-results/
+component-test-results/
 
 public/*.tc8.ch8
 public/*.asm

@@ -8,6 +8,10 @@
   });
 </script>
 
+<script lang="ts">
+  let checked = $state(true);
+</script>
+
 <Story name="Action" asChild>
   <MenuItem aria-keyshortcuts="Control+Enter Meta+Enter">
     <span>Run</span><kbd>Ctrl/Cmd+Enter</kbd>
@@ -17,8 +21,9 @@
 <Story name="Checked" asChild>
   <MenuItem
     role="menuitemcheckbox"
-    aria-checked="true"
+    aria-checked={checked}
     aria-keyshortcuts="Control+Shift+F7 Meta+Shift+F7"
+    onclick={() => (checked = !checked)}
   >
     <span>Emulator</span><kbd>Ctrl/Cmd+Shift+F7</kbd>
   </MenuItem>

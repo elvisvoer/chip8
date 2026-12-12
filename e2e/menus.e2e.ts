@@ -104,49 +104,6 @@ test("desktop menus switch on hover only while a menu is open", async ({
   await expect(menu("View")).toHaveAttribute("aria-expanded", "false");
 });
 
-test("dialogs stay within the viewport and scroll their content", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 800, height: 240 });
-  await page.keyboard.press("Control+Shift+Comma");
-
-  const dialog = page.getByRole("dialog", { name: "Keyboard Shortcuts" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveCSS("overflow", "hidden");
-  await expect(dialog).toHaveCSS("width", "640px");
-  await expect(dialog).toHaveCSS("max-height", "192px");
-
-  const body = dialog.locator(".dialog-body");
-  await expect(body).toHaveCSS("overflow-y", "auto");
-  const contentGap = await body.evaluate((element: HTMLElement) => {
-    const list = element.querySelector("dl")!;
-    return (
-      element.getBoundingClientRect().left +
-      element.clientLeft +
-      element.clientWidth -
-      list.getBoundingClientRect().right
-    );
-  });
-  expect(contentGap).toBeGreaterThanOrEqual(16);
-  await expect(dialog.locator(".dialog-header")).toBeVisible();
-  await expect(dialog.locator(".dialog-footer")).toBeVisible();
-
-  const dimensions = await dialog.evaluate((element: HTMLDialogElement) => ({
-    clientHeight: element.querySelector(".dialog-body")!.clientHeight,
-    scrollHeight: element.querySelector(".dialog-body")!.scrollHeight,
-  }));
-  expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
-
-  const headerBefore = await dialog.locator(".dialog-header").boundingBox();
-  const footerBefore = await dialog.locator(".dialog-footer").boundingBox();
-  await body.evaluate((element: HTMLElement) => {
-    element.scrollTop = element.scrollHeight;
-  });
-  expect(await body.evaluate((element: HTMLElement) => element.scrollTop)).toBeGreaterThan(0);
-  expect(await dialog.locator(".dialog-header").boundingBox()).toEqual(headerBefore);
-  expect(await dialog.locator(".dialog-footer").boundingBox()).toEqual(footerBefore);
-});
-
 test("help lists each menu shortcut and opens by menu and keyboard", async ({
   page,
 }) => {

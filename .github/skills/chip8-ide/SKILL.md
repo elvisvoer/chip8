@@ -31,6 +31,13 @@ to switch and hide them; do not restore side-by-side pane split state.
 Keep UI component-specific CSS alongside the component in its Svelte file.
 Keep shared theme variables and application-wide styles in `src/style.css`.
 
+Shared UI components and their Storybook stories live in `src/ide/ui/`.
+Run `npm run storybook` to explore them. Isolated browser interaction tests
+live in `component-tests/`, use the stories as fixtures, and run with
+`npm run test:components`. Name these tests `*.component.ts` so Vitest does
+not collect them. Keep full-app integration tests in `e2e/` and run them with
+`npm run test:e2e`; both browser suites require Playwright Chromium.
+
 English and Romanian are the supported IDE languages. When adding or changing
 visible UI text, provide both translations through `language.ts` and use
 `translate(...)` instead of hard-coded labels. Keep the persisted language in
@@ -41,4 +48,3 @@ Every menu item must have a keyboard shortcut. When adding or changing a menu
 action, wire its shortcut to the same behavior as the menu item, show it in the
 menu, expose it with `aria-keyshortcuts`, update the README, and test it. Avoid
 conflicting with existing shortcuts and preserve editor and emulator input.
-Browser interaction tests live in `e2e/` and run with `npm run test:e2e`.
