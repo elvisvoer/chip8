@@ -9,7 +9,6 @@
     reserved,
     element = $bindable(),
     size = $bindable(),
-    split = $bindable(),
   }: {
     edge: "top" | "bottom" | "left" | "right";
     members: ("emulator" | "errors")[];
@@ -17,7 +16,6 @@
     reserved: number;
     element: HTMLElement | undefined;
     size: number;
-    split: number;
   } = $props();
 
   let horizontal = $derived(edge === "top" || edge === "bottom");
@@ -45,18 +43,7 @@
     class:empty={members.length === 0}
     bind:this={element}
     style:flex={`${size} 1 0%`}
-  >
-    {#if members.length === 2}
-      <ResizeHandle
-        orientation={horizontal ? "vertical" : "horizontal"}
-        label={translate($language, "resizeDock")}
-        controls="errors-panel"
-        container={element}
-        bind:value={split}
-        style="order: 1"
-      />
-    {/if}
-  </div>
+  ></div>
 {/snippet}
 
 {#if edge === "bottom" || edge === "right"}

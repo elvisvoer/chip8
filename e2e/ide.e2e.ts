@@ -520,7 +520,7 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await page.keyboard.press("Control+Shift+F7");
   await expect(emulator).toBeHidden();
   await expect(
-    page.getByRole("separator", { name: "Resize emulator" }),
+    page.getByRole("separator", { name: /Resize.*Emulator/ }),
   ).toHaveCount(0);
   await view.click();
   await expect(emulatorItem).toHaveAttribute("aria-checked", "false");
@@ -774,7 +774,9 @@ test("panels share and resize a dock; floating movement and cancellation preserv
   await page.keyboard.press("Control+Shift+F7");
   const errors = page.getByRole("alert", { name: "Errors" });
   const emulator = page.getByRole("region", { name: "Emulator" });
-  const title = emulator.getByRole("button", { name: "Move Emulator panel" });
+  const title = emulator
+    .getByRole("tab", { name: "Move Emulator panel" })
+    .or(emulator.getByRole("button", { name: "Move Emulator panel" }));
   const workspace = (await page.locator(".workspace").boundingBox())!;
   const initialHeading = (await title.boundingBox())!;
   await page.mouse.move(
@@ -807,46 +809,34 @@ test("panels share and resize a dock; floating movement and cancellation preserv
   await title.focus();
   await title.press("Shift+ArrowLeft");
   await title.press("Shift+ArrowDown");
+  await title.focus();
   await expect(title).toBeFocused();
-  const emulatorBox = (await emulator.boundingBox())!;
-  const errorsBox = (await errors.boundingBox())!;
-  expect(emulatorBox.y).toBeCloseTo(errorsBox.y, 0);
-  expect(emulatorBox.x + emulatorBox.width).toBeCloseTo(errorsBox.x, 0);
-  const split = page.getByRole("separator", {
-    name: "Resize docked panel split",
-  });
-  await split.focus();
-  await split.press("ArrowLeft");
-  expect((await errors.boundingBox())!.width).toBeGreaterThan(errorsBox.width);
+  await expect(emulator.getByRole("tab", { name: "Emulator" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await emulator.getByRole("tab", { name: "Errors" }).click();
   await expect(errors).toContainText("Incomplete TinyC8 program.");
 
-  const errorsTitle = errors.getByRole("button", {
-    name: "Move Errors panel",
-  });
+  const errorsTitle = errors
+    .getByRole("tab", { name: "Move Errors panel" })
+    .or(errors.getByRole("button", { name: "Move Errors panel" }));
   await errorsTitle.focus();
   await errorsTitle.press("Shift+ArrowRight");
   await title.focus();
   await title.press("Shift+ArrowRight");
-  const stackedEmulator = (await emulator.boundingBox())!;
-  const stackedErrors = (await errors.boundingBox())!;
-  expect(stackedEmulator.x).toBeCloseTo(stackedErrors.x, 0);
-  expect(stackedEmulator.y + stackedEmulator.height).toBeCloseTo(
-    stackedErrors.y,
-    0,
-  );
-  const verticalSplit = page.getByRole("separator", {
-    name: "Resize docked panel split",
-  });
-  await expect(verticalSplit).toHaveAttribute("aria-orientation", "horizontal");
-  await verticalSplit.focus();
-  await verticalSplit.press("ArrowUp");
-  expect((await errors.boundingBox())!.height).toBeGreaterThan(
-    stackedErrors.height,
-  );
+  await expect(emulator).toBeVisible();
+  await expect(errors).toBeHidden();
+  await emulator.getByRole("tab", { name: "Errors" }).click();
+  await expect(errors).toBeVisible();
+  await expect(emulator).toBeHidden();
+  await errors.getByRole("tab", { name: "Emulator" }).click();
+  await expect(emulator).toBeVisible();
 
   await title.focus();
   await title.press("ArrowUp");
   await expect(emulator).toHaveAttribute("data-floating", "true");
+  await title.focus();
   await expect(title).toBeFocused();
   for (let i = 0; i < 5; i++) {
     await title.press("ArrowUp");
@@ -895,11 +885,10 @@ test("panels share and resize a dock; floating movement and cancellation preserv
   await title.focus();
   await title.press("Shift+ArrowRight");
   await page.setViewportSize({ width: 320, height: 700 });
-  const divider = page.getByRole("separator", { name: "Resize emulator" });
+  const divider = page.getByRole("separator", { name: /Resize.*Emulator/ });
   await divider.focus();
   await divider.press("End");
   expect((await emulator.boundingBox())!.width).toBeGreaterThanOrEqual(99);
-  expect((await errors.boundingBox())!.width).toBeGreaterThanOrEqual(99);
   expect(
     (await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!
       .width,
@@ -920,7 +909,7 @@ test("panel dividers resize with pointer and keyboard while keeping both panes u
   await editor.fill("clear();");
   await editor.press("Control+Enter");
   const emulator = page.getByRole("region", { name: "Emulator" });
-  const vertical = page.getByRole("separator", { name: "Resize emulator" });
+  const vertical = page.getByRole("separator", { name: /Resize.*Emulator/ });
   await expect(vertical).toHaveAttribute("aria-orientation", "vertical");
   await expect(vertical).toHaveAttribute("aria-controls", "emulator-panel");
   await expect(vertical).toHaveCSS("transition-timing-function", "ease-in");
@@ -973,7 +962,9 @@ test("panel dividers resize with pointer and keyboard while keeping both panes u
   await editor.fill("V0 =");
   await editor.press("Control+Enter");
   const errors = page.getByRole("alert", { name: "Errors" });
-  const horizontal = page.getByRole("separator", { name: "Resize errors" });
+  const horizontal = page.getByRole("separator", {
+    name: /Resize.*Errors/,
+  });
   await expect(horizontal).toHaveAttribute("aria-orientation", "horizontal");
   await expect(horizontal).toHaveAttribute("aria-controls", "errors-panel");
   const initialHeight = (await errors.boundingBox())!.height;

@@ -20,6 +20,10 @@ a new tab opens the same view from a ROM encoded in the URL hash.
 `EmulatorDisplay.svelte` runs the emulator and handles keypad input; click the
 display to give it keyboard focus.
 
+Panels docked together on the same edge are tabbed in the shared title bar.
+Use `activeTab`, `selectTab`, and `panelHidden` from `dock-layout.svelte.ts`
+to switch and hide them; do not restore side-by-side pane split state.
+
 Keep UI component-specific CSS alongside the component in its Svelte file.
 Keep shared theme variables and application-wide styles in `src/style.css`.
 

@@ -36,11 +36,13 @@
   const {
     locations,
     dockSizes,
-    splits,
     dockElements,
     panelsAt,
     dockTarget,
     panelStyle,
+    activeTab,
+    selectTab,
+    panelHidden,
     activatePanel,
     resizeFloatingPanel,
     startPanelDrag,
@@ -75,7 +77,6 @@
     reserved={panelsAt("bottom").length ? dockSizes.bottom : 0}
     bind:element={dockElements.top}
     bind:size={dockSizes.top}
-    bind:split={splits.top}
   />
   <div
     class="work-area"
@@ -92,7 +93,6 @@
       reserved={panelsAt("right").length ? dockSizes.right : 0}
       bind:element={dockElements.left}
       bind:size={dockSizes.left}
-      bind:split={splits.left}
     />
     <Editor
       bind:source
@@ -110,7 +110,6 @@
       reserved={panelsAt("left").length ? dockSizes.left : 0}
       bind:element={dockElements.right}
       bind:size={dockSizes.right}
-      bind:split={splits.right}
     />
   </div>
   <DockArea
@@ -120,7 +119,6 @@
     reserved={panelsAt("top").length ? dockSizes.top : 0}
     bind:element={dockElements.bottom}
     bind:size={dockSizes.bottom}
-    bind:split={splits.bottom}
   />
   <div class="floating-layer" bind:this={dock.floatingLayer}></div>
   {#if dock.snapEdge}
@@ -136,7 +134,7 @@
     variant="standard"
     label={translate($language, "emulator")}
     id="emulator-panel"
-    hidden={!emulatorVisible}
+    hidden={panelHidden("emulator")}
     target={dockTarget("emulator")}
     floating={locations.emulator === "floating"}
     style={panelStyle("emulator")}
@@ -149,6 +147,25 @@
       title: translate($language, "emulator"),
       closeLabel: translate($language, "closeEmulator"),
       onClose: () => (emulatorVisible = false),
+      tabs:
+        locations.emulator !== "floating" &&
+        panelsAt(locations.emulator).length === 2
+          ? panelsAt(locations.emulator).map((panel) => ({
+              label: translate(
+                $language,
+                panel === "emulator" ? "emulator" : "errors",
+              ),
+              active:
+                activeTab(
+                  locations.emulator as "top" | "bottom" | "left" | "right",
+                ) === panel,
+              onSelect: () =>
+                selectTab(
+                  locations.emulator as "top" | "bottom" | "left" | "right",
+                  panel,
+                ),
+            }))
+          : undefined,
     }}
   >
     {#if runningRom}
@@ -163,7 +180,7 @@
     variant="standard"
     label={translate($language, "errors")}
     id="errors-panel"
-    hidden={!errorsVisible}
+    hidden={panelHidden("errors")}
     target={dockTarget("errors")}
     floating={locations.errors === "floating"}
     style={panelStyle("errors")}
@@ -177,6 +194,25 @@
       title: translate($language, "errors"),
       closeLabel: translate($language, "closeErrors"),
       onClose: () => (errorsVisible = false),
+      tabs:
+        locations.errors !== "floating" &&
+        panelsAt(locations.errors).length === 2
+          ? panelsAt(locations.errors).map((panel) => ({
+              label: translate(
+                $language,
+                panel === "emulator" ? "emulator" : "errors",
+              ),
+              active:
+                activeTab(
+                  locations.errors as "top" | "bottom" | "left" | "right",
+                ) === panel,
+              onSelect: () =>
+                selectTab(
+                  locations.errors as "top" | "bottom" | "left" | "right",
+                  panel,
+                ),
+            }))
+          : undefined,
     }}
   >
     {#if compileError}

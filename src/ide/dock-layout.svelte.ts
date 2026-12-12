@@ -16,12 +16,6 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     top: 25,
     bottom: 25,
   });
-  let splits = $state<Record<DockEdge, number>>({
-    left: 50,
-    right: 50,
-    top: 50,
-    bottom: 50,
-  });
   let dockElements = $state<Record<DockEdge, HTMLElement | undefined>>({
     left: undefined,
     right: undefined,
@@ -33,6 +27,12 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     errors: { x: 0, y: 0, width: 480, height: 240 },
   });
   let zOrder = $state<Record<PanelName, number>>({ emulator: 2, errors: 2 });
+  let activeTabs = $state<Record<DockEdge, PanelName>>({
+    left: "emulator",
+    right: "emulator",
+    top: "emulator",
+    bottom: "emulator",
+  });
   let nextZ = 2;
   let floatingLayer = $state<HTMLElement>();
   let snapEdge = $state<DockEdge | null>(null);
@@ -71,18 +71,36 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
       const { x, y, width, height } = floatingRects[panel];
       return `left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; z-index: ${zOrder[panel]}`;
     }
-    const members = panelsAt(location);
-    const size =
-      members.length === 2
-        ? panel === "emulator"
-          ? 100 - splits[location]
-          : splits[location]
-        : 100;
-    return `order: ${panel === "emulator" ? 0 : 2}; flex: ${size} 1 0%; min-width: 0; min-height: 0`;
+    return `order: ${panel === "emulator" ? 0 : 2}; flex: 100 1 0%; min-width: 0; min-height: 0`;
+  }
+
+  function activeTab(edge: DockEdge): PanelName {
+    const members = panelsAt(edge);
+    return members.includes(activeTabs[edge]) ? activeTabs[edge] : members[0];
+  }
+
+  function selectTab(edge: DockEdge, panel: PanelName) {
+    activeTabs[edge] = panel;
+  }
+
+  function panelHidden(panel: PanelName) {
+    if (!isVisible(panel)) {
+      return true;
+    }
+    const location = locations[panel];
+    return (
+      location !== "floating" &&
+      panelsAt(location).length === 2 &&
+      activeTab(location) !== panel
+    );
   }
 
   function activatePanel(panel: PanelName) {
     zOrder[panel] = ++nextZ;
+    const location = locations[panel];
+    if (location !== "floating") {
+      activeTabs[location] = panel;
+    }
   }
 
   function resizeFloatingPanel(
@@ -219,6 +237,7 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     }
     if (drag.moved && snapEdge) {
       locations[drag.panel] = snapEdge;
+      activeTabs[snapEdge] = drag.panel;
     }
     const pointerId = drag.pointerId;
     drag = undefined;
@@ -263,22 +282,6 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
     } else if (!region) {
       height = (workspaceBounds.height * dockSizes[edge]) / 100;
       y = edge === "top" ? 0 : workspaceBounds.height - height;
-    } else if (edge === "left" || edge === "right") {
-      const firstHeight = (height * (100 - splits[edge])) / 100;
-      if (drag.panel === "emulator") {
-        height = firstHeight;
-      } else {
-        y += firstHeight;
-        height -= firstHeight;
-      }
-    } else {
-      const firstWidth = (width * (100 - splits[edge])) / 100;
-      if (drag.panel === "emulator") {
-        width = firstWidth;
-      } else {
-        x += firstWidth;
-        width -= firstWidth;
-      }
     }
     return `left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px`;
   }
@@ -327,6 +330,7 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
       floatingRects[panel] = clampRect(rect, bounds);
     } else if (event.shiftKey) {
       locations[panel] = edge;
+      activatePanel(panel);
     } else {
       const rect =
         locations[panel] === "floating"
@@ -381,11 +385,13 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
   return {
     locations,
     dockSizes,
-    splits,
     dockElements,
     panelsAt,
     dockTarget,
     panelStyle,
+    activeTab,
+    selectTab,
+    panelHidden,
     activatePanel,
     resizeFloatingPanel,
     startPanelDrag,

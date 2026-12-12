@@ -42,7 +42,7 @@ const translations = {
     panel: "panel",
     dragToMove:
       "Drag to move; use arrows to move, Shift+arrow to dock, or Alt+arrow to resize",
-    resizeDock: "Resize docked panel split",
+    resizeDock: "Resize docked panel",
     popupBlocked:
       "Could not open a new tab. Check your browser's pop-up settings.",
   },
@@ -85,7 +85,7 @@ const translations = {
     panel: "panoul",
     dragToMove:
       "Trage pentru mutare; folosește săgețile pentru mutare, Shift+săgeată pentru andocare sau Alt+săgeată pentru redimensionare",
-    resizeDock: "Redimensionează diviziunea panourilor",
+    resizeDock: "Redimensionează panoul andocat",
     popupBlocked:
       "Nu s-a putut deschide o filă nouă. Verifică setările pentru ferestrele pop-up.",
   },
