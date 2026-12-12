@@ -314,3 +314,16 @@
     <Button variant="inverted" type="button" onclick={() => shortcutsDialog.close()}>Close</Button>
   </div>
 </Dialog>
+
+<style>
+  .menu-bar {
+    z-index: 1;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    min-height: 42px;
+    padding: 0 10px;
+    background: var(--theme-background);
+    border-bottom: 1px solid var(--theme-border);
+  }
+</style>

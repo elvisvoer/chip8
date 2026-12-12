@@ -39,7 +39,10 @@ test("the examples submenu opens a bundled program", async ({ page }) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();");
   await page.getByRole("button", { name: "File" }).click();
-  await page.getByRole("menuitem", { name: /Examples/ }).click();
+  await expect(page.locator("#file-menu")).toHaveCSS("position", "absolute");
+  await page.getByRole("menuitem", { name: /Examples/ }).hover();
+  await expect(page.locator("#examples-menu")).toHaveCSS("position", "absolute");
+  await expect(page.locator(".submenu-menu-group")).toHaveCSS("position", "relative");
   await page.getByRole("menuitem", { name: /chip8-picture\.tc8/ }).click();
   await expect(page.getByRole("status")).toContainText("chip8-picture.tc8");
   await expect(editor).toHaveValue(/pictureData/);
