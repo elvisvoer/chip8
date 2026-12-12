@@ -1,6 +1,7 @@
 <script lang="ts">
   import { programs } from "./tinyc8.ts";
   import { exampleProgramShortcut, shortcuts } from "./shortcuts.ts";
+  import type { Theme } from "./theme.ts";
   import Button from "./ui/Button.svelte";
   import Menu from "./ui/Menu.svelte";
 
@@ -9,6 +10,7 @@
   let {
     emulatorVisible,
     errorsVisible,
+    currentTheme,
     onOpenProgram,
     onComment,
     onRun,
@@ -16,9 +18,11 @@
     onToggleErrors,
     onShowShortcuts,
     onShowAbout,
+    onSelectTheme,
   }: {
     emulatorVisible: boolean;
     errorsVisible: boolean;
+    currentTheme: Theme;
     onOpenProgram: (filename: string) => void;
     onComment: () => void;
     onRun: (newTab: boolean) => void;
@@ -26,24 +30,31 @@
     onToggleErrors: () => void;
     onShowShortcuts: () => void;
     onShowAbout: () => void;
+    onSelectTheme: (theme: Theme) => void;
   } = $props();
 
   let activeMenu = $state<MenuName | null>(null);
   let examplesOpen = $state(false);
+  let preferencesOpen = $state(false);
+  let themeOpen = $state(false);
+  const themes: Theme[] = ["dark", "light"];
 
   function toggleMenu(menu: MenuName) {
     if (activeMenu === menu) {
-      activeMenu = null;
-      examplesOpen = false;
+      closeMenus();
     } else {
       activeMenu = menu;
       examplesOpen = false;
+      preferencesOpen = false;
+      themeOpen = false;
     }
   }
 
   export function closeMenus() {
     activeMenu = null;
     examplesOpen = false;
+    preferencesOpen = false;
+    themeOpen = false;
   }
 
   function handleDocumentClick(event: MouseEvent) {
@@ -58,25 +69,64 @@
   export function showExamplesMenu() {
     activeMenu = "file";
     examplesOpen = true;
+    preferencesOpen = false;
+    themeOpen = false;
   }
 
-  function toggleSubmenuForTouch() {
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      examplesOpen = true;
+  export function showPreferencesMenu() {
+    activeMenu = "file";
+    examplesOpen = false;
+    preferencesOpen = true;
+    themeOpen = false;
+  }
+
+  export function showThemeMenu() {
+    showPreferencesMenu();
+    themeOpen = true;
+  }
+
+  function setFileSubmenu(submenu: "examples" | "preferences", open: boolean) {
+    if (submenu === "examples") {
+      examplesOpen = open;
+      if (open) {
+        preferencesOpen = false;
+        themeOpen = false;
+      }
     } else {
-      examplesOpen = !examplesOpen;
+      preferencesOpen = open;
+      if (open) {
+        examplesOpen = false;
+      } else {
+        themeOpen = false;
+      }
     }
   }
 
-  function openSubmenuOnDesktop() {
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      examplesOpen = true;
+  function desktopPointer() {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }
+
+  function toggleFileSubmenu(submenu: "examples" | "preferences") {
+    const open = submenu === "examples" ? examplesOpen : preferencesOpen;
+    setFileSubmenu(submenu, desktopPointer() || !open);
+  }
+
+  function setFileSubmenuOnDesktop(
+    submenu: "examples" | "preferences",
+    open: boolean,
+  ) {
+    if (desktopPointer()) {
+      setFileSubmenu(submenu, open);
     }
   }
 
-  function closeSubmenuOnDesktop() {
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      examplesOpen = false;
+  function toggleThemeSubmenu() {
+    themeOpen = desktopPointer() || !themeOpen;
+  }
+
+  function setThemeSubmenuOnDesktop(open: boolean) {
+    if (desktopPointer()) {
+      themeOpen = open;
     }
   }
 </script>
@@ -93,8 +143,8 @@
     <div
       class="submenu-menu-group"
       role="presentation"
-      onpointerenter={openSubmenuOnDesktop}
-      onpointerleave={closeSubmenuOnDesktop}
+      onpointerenter={() => setFileSubmenuOnDesktop("examples", true)}
+      onpointerleave={() => setFileSubmenuOnDesktop("examples", false)}
     >
       <Button
         variant="menu-item"
@@ -104,7 +154,7 @@
         aria-expanded={examplesOpen}
         aria-controls="examples-menu"
         aria-keyshortcuts={shortcuts.examples.aria}
-        onclick={toggleSubmenuForTouch}
+        onclick={() => toggleFileSubmenu("examples")}
       >
         <span>{shortcuts.examples.label}</span><kbd>
           {shortcuts.examples.keys}
@@ -124,6 +174,73 @@
               <span>{program}</span><kbd>{shortcut.keys}</kbd>
             </Button>
           {/each}
+        </div>
+      {/if}
+    </div>
+    <div
+      class="submenu-menu-group"
+      role="presentation"
+      onpointerenter={() => setFileSubmenuOnDesktop("preferences", true)}
+      onpointerleave={() => setFileSubmenuOnDesktop("preferences", false)}
+    >
+      <Button
+        variant="menu-item"
+        type="button"
+        role="menuitem"
+        aria-haspopup="menu"
+        aria-expanded={preferencesOpen}
+        aria-controls="preferences-menu"
+        aria-keyshortcuts={shortcuts.preferences.aria}
+        onclick={() => toggleFileSubmenu("preferences")}
+      >
+        <span>{shortcuts.preferences.label}</span><kbd>
+          {shortcuts.preferences.keys}
+        </kbd>
+      </Button>
+      {#if preferencesOpen}
+        <div class="submenu-dropdown" id="preferences-menu" role="menu">
+          <div
+            class="submenu-menu-group"
+            role="presentation"
+            onpointerenter={() => setThemeSubmenuOnDesktop(true)}
+            onpointerleave={() => setThemeSubmenuOnDesktop(false)}
+          >
+            <Button
+              variant="menu-item"
+              type="button"
+              role="menuitem"
+              aria-haspopup="menu"
+              aria-expanded={themeOpen}
+              aria-controls="theme-menu"
+              aria-keyshortcuts={shortcuts.theme.aria}
+              onclick={toggleThemeSubmenu}
+            >
+              <span>{shortcuts.theme.label}</span><kbd>
+                {shortcuts.theme.keys}
+              </kbd>
+            </Button>
+            {#if themeOpen}
+              <div class="submenu-dropdown" id="theme-menu" role="menu">
+                {#each themes as option}
+                  {@const shortcut =
+                    option === "dark"
+                      ? shortcuts["theme-dark"]
+                      : shortcuts["theme-light"]}
+                  <Button
+                    variant="menu-item"
+                    type="button"
+                    role="menuitemradio"
+                    aria-label={shortcut.label}
+                    aria-checked={currentTheme === option}
+                    aria-keyshortcuts={shortcut.aria}
+                    onclick={() => onSelectTheme(option)}
+                  >
+                    <span>{shortcut.label}</span><kbd>{shortcut.keys}</kbd>
+                  </Button>
+                {/each}
+              </div>
+            {/if}
+          </div>
         </div>
       {/if}
     </div>
@@ -235,7 +352,7 @@
 
 <style>
   .menu-bar {
-    z-index: 1;
+    z-index: 5;
     display: flex;
     align-items: stretch;
     gap: 2px;

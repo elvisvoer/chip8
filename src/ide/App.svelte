@@ -3,6 +3,7 @@
   import { programs, toggleComment } from "./tinyc8.ts";
   import { compileProgram, romToHash } from "./run.ts";
   import { exampleProgramAction, shortcutAction } from "./shortcuts.ts";
+  import { theme, type Theme } from "./theme.ts";
   import MenuBar from "./MenuBar.svelte";
   import IdeDialogs from "./IdeDialogs.svelte";
   import Workspace from "./Workspace.svelte";
@@ -18,7 +19,12 @@
   let editor = $state<HTMLTextAreaElement>(undefined!);
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
-  let menuBar: { closeMenus: () => void; showExamplesMenu: () => void };
+  let menuBar: {
+    closeMenus: () => void;
+    showExamplesMenu: () => void;
+    showPreferencesMenu: () => void;
+    showThemeMenu: () => void;
+  };
   let workspaceView: { cancelDrag: () => boolean };
 
   function closeMenus() {
@@ -66,6 +72,18 @@
       case "examples":
         showExamplesMenu();
         break;
+      case "preferences":
+        menuBar.showPreferencesMenu();
+        break;
+      case "theme":
+        menuBar.showThemeMenu();
+        break;
+      case "theme-dark":
+        selectTheme("dark");
+        break;
+      case "theme-light":
+        selectTheme("light");
+        break;
       case "comment":
         closeMenus();
         void applyToggleComment();
@@ -89,6 +107,11 @@
         showAboutDialog();
         break;
     }
+  }
+
+  function selectTheme(value: Theme) {
+    closeMenus();
+    theme.set(value);
   }
 
   function toggleEmulator() {
@@ -198,6 +221,7 @@
     bind:this={menuBar}
     {emulatorVisible}
     {errorsVisible}
+    currentTheme={$theme}
     onOpenProgram={openProgram}
     onComment={applyToggleComment}
     onRun={runProgram}
@@ -205,6 +229,7 @@
     onToggleErrors={toggleErrors}
     onShowShortcuts={showShortcutsDialog}
     onShowAbout={showAboutDialog}
+    onSelectTheme={selectTheme}
   />
   <Workspace
     bind:this={workspaceView}

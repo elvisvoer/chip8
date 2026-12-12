@@ -123,6 +123,12 @@
     background: var(--theme-selection);
   }
 
+  :global(:root[data-theme="light"]) #code-editor::selection {
+    color: var(--theme-text);
+    background: var(--theme-editor-selection);
+    -webkit-text-fill-color: var(--theme-text);
+  }
+
   #highlighted-code :global(.syntax-keyword) {
     color: var(--theme-syntax-keyword);
   }

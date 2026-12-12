@@ -1,6 +1,7 @@
 :root {
   --theme-background: #242424;
   --theme-panel-background: #1a1a1a;
+  --theme-display-background: #1a1a1a;
   --theme-hover-background: #242b24;
   --theme-border: #383838;
   --theme-control-border: #484848;
@@ -37,6 +38,39 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --theme-background: #e6eee7;
+  --theme-panel-background: #ffffff;
+  --theme-hover-background: #c6dfcc;
+  --theme-border: #65766a;
+  --theme-control-border: #516b58;
+  --theme-text: #16251a;
+  --theme-text-muted: #304035;
+  --theme-disabled-text: #526457;
+  --theme-accent: #0c4920;
+  --theme-accent-bright: #583600;
+  --theme-accent-dark: #0c4920;
+  --theme-status: #10451f;
+  --theme-key-mapping: #10451f;
+  --theme-status-muted: #304035;
+  --theme-error: #79131a;
+  --theme-dialog-backdrop: #10201680;
+  --theme-shadow: #152d1a42;
+  --theme-selection: #7bb88680;
+  --theme-editor-selection: #a6c6ad;
+  --theme-syntax-text: #203525;
+  --theme-syntax-keyword: #503000;
+  --theme-syntax-builtin: #0a431e;
+  --theme-syntax-register: #573400;
+  --theme-syntax-number: #702709;
+  --theme-syntax-string: #19441c;
+  --theme-syntax-comment: #304035;
+  --theme-syntax-label: #503a00;
+  --theme-syntax-operator: #23412a;
+  --theme-syntax-punctuation: #304035;
 }
 
 html,
@@ -79,7 +113,7 @@ select {
   max-height: 100%;
   width: auto;
   height: auto;
-  background: var(--theme-panel-background);
+  background: var(--theme-display-background);
   image-rendering: pixelated;
   object-fit: contain;
 }

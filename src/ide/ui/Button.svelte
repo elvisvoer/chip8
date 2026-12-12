@@ -68,12 +68,18 @@
     border-radius: 3px;
   }
 
-  button[data-variant="menu-item"][role="menuitemcheckbox"] {
+  button[data-variant="menu-item"]:is(
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"]
+    ) {
     position: relative;
     padding-left: 28px;
   }
 
-  button[data-variant="menu-item"][role="menuitemcheckbox"][aria-checked="true"]::before {
+  button[data-variant="menu-item"]:is(
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"]
+    )[aria-checked="true"]::before {
     position: absolute;
     left: 10px;
     content: "✓";

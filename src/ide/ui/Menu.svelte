@@ -70,4 +70,14 @@
   .menu-dropdown :global(.submenu-menu-group) {
     position: relative;
   }
+
+  @media (max-width: 900px) {
+    .menu-dropdown :global(.submenu-dropdown) {
+      position: static;
+      min-width: 0;
+      width: auto;
+      margin-left: 12px;
+      box-shadow: none;
+    }
+  }
 </style>

@@ -18,6 +18,11 @@ Shortcuts are also shown in the menus and under
 In the program selection dialog, use Tab to move between controls, Enter to
 open the selected program, and Escape to cancel.
 
+Use **File > Preferences > Theme** to choose Dark or Light. The choice is
+remembered across reloads and tabs. Shortcuts are **Ctrl/Cmd+Alt+Shift+P** for
+Preferences, **Ctrl/Cmd+Alt+Shift+T** for Theme, **Ctrl/Cmd+Alt+Shift+D** for
+Dark, and **Ctrl/Cmd+Alt+Shift+L** for Light.
+
 Use **Run > Run** to compile and run the current editor contents in the
 side panel, or **Run > Run in a new tab** to open the compiled program in a
 separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8

@@ -1,10 +1,31 @@
 type ShortcutEvent = Pick<
   KeyboardEvent,
   "key" | "code" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey"
->;
+> &
+  Partial<Pick<KeyboardEvent, "getModifierState">>;
 
 export const shortcuts = {
   examples: { label: "Examples", keys: "Ctrl/Cmd+E", aria: "Control+E Meta+E" },
+  preferences: {
+    label: "Preferences",
+    keys: "Ctrl/Cmd+Alt+Shift+P",
+    aria: "Control+Alt+Shift+P Meta+Alt+Shift+P",
+  },
+  theme: {
+    label: "Theme",
+    keys: "Ctrl/Cmd+Alt+Shift+T",
+    aria: "Control+Alt+Shift+T Meta+Alt+Shift+T",
+  },
+  "theme-dark": {
+    label: "Dark",
+    keys: "Ctrl/Cmd+Alt+Shift+D",
+    aria: "Control+Alt+Shift+D Meta+Alt+Shift+D",
+  },
+  "theme-light": {
+    label: "Light",
+    keys: "Ctrl/Cmd+Alt+Shift+L",
+    aria: "Control+Alt+Shift+L Meta+Alt+Shift+L",
+  },
   comment: {
     label: "Toggle Comment",
     keys: "Ctrl/Cmd+/",
@@ -45,7 +66,23 @@ export const shortcuts = {
 export function shortcutAction(
   event: ShortcutEvent,
 ): keyof typeof shortcuts | undefined {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey) {
+  if (!(event.ctrlKey || event.metaKey)) {
+    return undefined;
+  }
+
+  if (event.altKey) {
+    if (event.shiftKey && !event.getModifierState?.("AltGraph")) {
+      switch (event.code) {
+        case "KeyP":
+          return "preferences";
+        case "KeyT":
+          return "theme";
+        case "KeyD":
+          return "theme-dark";
+        case "KeyL":
+          return "theme-light";
+      }
+    }
     return undefined;
   }
 

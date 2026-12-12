@@ -14,6 +14,35 @@ describe("menu shortcuts", () => {
 
   it.each([
     [{ key: "e", code: "KeyE" }, "examples"],
+    [{ key: "P", code: "KeyP", altKey: true, shiftKey: true }, "preferences"],
+    [{ key: "T", code: "KeyT", altKey: true, shiftKey: true }, "theme"],
+    [{ key: "D", code: "KeyD", altKey: true, shiftKey: true }, "theme-dark"],
+    [
+      {
+        key: "L",
+        code: "KeyL",
+        altKey: true,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: true,
+      },
+      "theme-light",
+    ],
+    [{ key: "P", code: "KeyP", altKey: true }, undefined],
+    [
+      { key: "P", code: "KeyP", altKey: true, shiftKey: true, ctrlKey: false },
+      undefined,
+    ],
+    [
+      {
+        key: "P",
+        code: "KeyP",
+        altKey: true,
+        shiftKey: true,
+        getModifierState: () => true,
+      },
+      undefined,
+    ],
     [{ key: "/", code: "Slash" }, "comment"],
     [{ key: "Enter", code: "Enter" }, "run"],
     [{ key: "Enter", code: "Enter", shiftKey: true }, "run-tab"],
