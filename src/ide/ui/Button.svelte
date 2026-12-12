@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
 
-  type Variant = "default" | "menu-trigger" | "menu-item" | "dialog" | "panel-close";
+  type Variant = "default" | "menu-trigger" | "menu-item" | "inverted" | "panel-close";
 
   let { children, variant = "default", ...attributes }: HTMLButtonAttributes & {
     variant?: Variant;
@@ -24,7 +24,7 @@
     cursor: pointer;
   }
 
-  button:is([data-variant="menu-trigger"], [data-variant="menu-item"], [data-variant="dialog"]) {
+  button:is([data-variant="menu-trigger"], [data-variant="menu-item"], [data-variant="inverted"]) {
     color: var(--theme-accent);
   }
 
@@ -72,19 +72,14 @@
     line-height: 1;
   }
 
-  button[data-variant="dialog"] {
+  button[data-variant="inverted"] {
     padding: 7px 12px;
-    border: 1px solid var(--theme-control-border);
+    border: 1px solid currentColor;
     border-radius: 4px;
   }
 
-  button[data-variant="dialog"]:hover {
-    border-color: var(--theme-accent-dark);
-  }
-
-  button[data-variant="dialog"][type="submit"] {
+  button[data-variant="inverted"][type="submit"] {
     color: var(--theme-panel-background);
     background: var(--theme-accent-bright);
-    border-color: var(--theme-accent-bright);
   }
 </style>

@@ -292,7 +292,7 @@
   <div>
     <h2 id="about-dialog-title">TinyC8 IDE</h2>
     <div class="dialog-actions">
-      <Button variant="dialog" type="button" onclick={() => aboutDialog.close()}>Close</Button>
+      <Button variant="inverted" type="button" onclick={() => aboutDialog.close()}>Close</Button>
     </div>
   </div>
 </Dialog>
@@ -310,6 +310,6 @@
     <div><dt>Close menus or this dialog</dt><dd><kbd>Esc</kbd></dd></div>
   </dl>
   <div class="dialog-actions">
-    <Button variant="dialog" type="button" onclick={() => shortcutsDialog.close()}>Close</Button>
+    <Button variant="inverted" type="button" onclick={() => shortcutsDialog.close()}>Close</Button>
   </div>
 </Dialog>

@@ -8,7 +8,6 @@ test("menu and dialog button variants use the active theme", async ({ page }) =>
   await page.evaluate(() => {
     document.documentElement.style.setProperty("--theme-accent", "rgb(11, 22, 33)");
     document.documentElement.style.setProperty("--theme-accent-bright", "rgb(44, 55, 66)");
-    document.documentElement.style.setProperty("--theme-control-border", "rgb(77, 88, 99)");
   });
 
   const file = page.getByRole("button", { name: "File" });
@@ -25,9 +24,14 @@ test("menu and dialog button variants use the active theme", async ({ page }) =>
 
   await page.keyboard.press("Control+Shift+Period");
   const close = page.getByRole("dialog", { name: "TinyC8 IDE" }).getByRole("button", { name: "Close" });
-  await expect(close).toHaveCSS("border-color", "rgb(77, 88, 99)");
+  await expect(close).toHaveCSS("color", "rgb(11, 22, 33)");
+  await expect(close).toHaveCSS("border-color", "rgb(11, 22, 33)");
   await close.hover();
   await expect(close).toHaveCSS("color", "rgb(44, 55, 66)");
+  await expect(close).toHaveCSS("border-color", "rgb(44, 55, 66)");
+  await close.evaluate((button: HTMLButtonElement) => { button.type = "submit"; });
+  const submitColor = await close.evaluate((button) => getComputedStyle(button).color);
+  await expect(close).toHaveCSS("border-color", submitColor);
   await close.click();
 });
 
