@@ -93,10 +93,11 @@ select {
 .menu-dropdown button {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 24px;
   width: 100%;
   padding: 7px 10px;
-  color: #e6e6e6;
+  color: #83d183;
   text-align: left;
   border-radius: 3px;
 }
@@ -117,10 +118,11 @@ select {
 .submenu-dropdown button {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 24px;
   width: 100%;
   padding: 7px 10px;
-  color: #e6e6e6;
+  color: #83d183;
   text-align: left;
   border: 0;
   border-radius: 3px;
@@ -136,6 +138,14 @@ select {
 .menu-dropdown kbd {
   color: #b8b8b8;
   font: inherit;
+  font-size: 0.75em;
+  white-space: nowrap;
+}
+
+.submenu-dropdown kbd {
+  color: #b8b8b8;
+  font: inherit;
+  font-size: 0.75em;
   white-space: nowrap;
 }
 
