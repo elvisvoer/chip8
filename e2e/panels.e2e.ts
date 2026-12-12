@@ -4,6 +4,72 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+test("panel visibility, docking, and size persist across reloads", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await page.keyboard.press("Control+Shift+F7");
+  const emulator = page.getByRole("region", { name: "Emulator" });
+  await expect(emulator).toBeVisible();
+  const emulatorTitle = emulator.getByRole("button", {
+    name: "Move Emulator panel",
+  });
+  await emulatorTitle.focus();
+  await emulatorTitle.press("Shift+ArrowUp");
+  const divider = page.getByRole("separator", {
+    name: /Resize docked panel Emulator/,
+  });
+  const originalHeight = (await emulator.boundingBox())!.height;
+  await divider.focus();
+  await divider.press("Shift+ArrowDown");
+  const resizedHeight = (await emulator.boundingBox())!.height;
+  expect(resizedHeight).toBeGreaterThan(originalHeight);
+
+  await page.keyboard.press("Control+Shift+F8");
+  const errors = page.getByRole("region", { name: "Errors" });
+  await expect(errors).toBeVisible();
+  await errors.getByRole("button", { name: "Move Errors panel" }).focus();
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(errors).toBeVisible();
+  await expect(emulator).toBeHidden();
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const state = JSON.parse(localStorage.getItem("tinyc8-workspace")!) as {
+          visible: { emulator: boolean; errors: boolean };
+          locations: { emulator: string; errors: string };
+          dockSizes: { top: number };
+          activeTabs: { top: string };
+        };
+        return state;
+      }),
+    )
+    .toMatchObject({
+      visible: { emulator: true, errors: true },
+      locations: { emulator: "top", errors: "top" },
+      activeTabs: { top: "errors" },
+    });
+
+  await page.reload();
+  const restoredEmulator = page.getByRole("region", { name: "Emulator" });
+  const restoredErrors = page.getByRole("region", { name: "Errors" });
+  await expect(restoredErrors).toBeVisible();
+  await expect(restoredEmulator).toBeHidden();
+  await expect(
+    page.getByRole("separator", { name: /Resize docked panel Emulator/ }),
+  ).toBeVisible();
+  expect((await restoredErrors.boundingBox())!.height).toBeCloseTo(
+    resizedHeight,
+    0,
+  );
+
+  await restoredErrors.getByRole("button", { name: "Close errors" }).click();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Errors" })).toBeHidden();
+  await expect(page.getByRole("region", { name: "Emulator" })).toBeVisible();
+});
+
 test("View toggles panels and retains their contents", async ({ page }) => {
   await expect(page.locator(".menu-bar > .menu-group > button")).toHaveText([
     "File",

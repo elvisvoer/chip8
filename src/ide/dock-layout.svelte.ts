@@ -5,38 +5,30 @@ import {
   type DockEdge,
   type FloatingRect,
 } from "./dock-geometry.ts";
+import type {
+  PanelLocation,
+  PanelName,
+  WorkspaceState,
+} from "./utils/workspace-state.ts";
 
-type PanelName = "emulator" | "errors";
-type PanelLocation = DockEdge | "floating";
-
-export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
-  let locations = $state<Record<PanelName, PanelLocation>>({
-    emulator: "right",
-    errors: "bottom",
-  });
-  let dockSizes = $state<Record<DockEdge, number>>({
-    left: 25,
-    right: 50,
-    top: 25,
-    bottom: 25,
-  });
+export function createDockLayout(
+  isVisible: (panel: PanelName) => boolean,
+  initialState: WorkspaceState,
+) {
+  let locations = $state({ ...initialState.locations });
+  let dockSizes = $state({ ...initialState.dockSizes });
   let dockElements = $state<Record<DockEdge, HTMLElement | undefined>>({
     left: undefined,
     right: undefined,
     top: undefined,
     bottom: undefined,
   });
-  let floatingRects = $state<Record<PanelName, FloatingRect>>({
-    emulator: { x: 0, y: 0, width: 480, height: 360 },
-    errors: { x: 0, y: 0, width: 480, height: 240 },
+  let floatingRects = $state({
+    emulator: { ...initialState.floatingRects.emulator },
+    errors: { ...initialState.floatingRects.errors },
   });
   let zOrder = $state<Record<PanelName, number>>({ emulator: 2, errors: 2 });
-  let activeTabs = $state<Record<DockEdge, PanelName>>({
-    left: "emulator",
-    right: "emulator",
-    top: "emulator",
-    bottom: "emulator",
-  });
+  let activeTabs = $state({ ...initialState.activeTabs });
   let nextZ = 2;
   let floatingLayer = $state<HTMLElement>();
   let snapEdge = $state<DockEdge | null>(null);
@@ -365,6 +357,8 @@ export function createDockLayout(isVisible: (panel: PanelName) => boolean) {
   return {
     locations,
     dockSizes,
+    floatingRects,
+    activeTabs,
     dockElements,
     panelsAt,
     dockTarget,

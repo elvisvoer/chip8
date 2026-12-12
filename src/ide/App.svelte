@@ -6,6 +6,7 @@
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
   import { language, translate, type Language } from "./utils/language.ts";
+  import { loadWorkspaceState } from "./utils/workspace-state.ts";
   import MenuBar from "./MenuBar.svelte";
   import IdeDialogs from "./IdeDialogs.svelte";
   import Workspace from "./Workspace.svelte";
@@ -16,8 +17,9 @@
   let isError = $state(false);
   let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
-  let emulatorVisible = $state(false);
-  let errorsVisible = $state(false);
+  const workspaceState = loadWorkspaceState();
+  let emulatorVisible = $state(workspaceState.visible.emulator);
+  let errorsVisible = $state(workspaceState.visible.errors);
   let editor = $state<HTMLTextAreaElement>(undefined!);
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
@@ -264,6 +266,7 @@
     {currentFile}
     {runningRom}
     {compileError}
+    initialState={workspaceState}
     onEditorActivity={editorActivity}
   />
 </div>

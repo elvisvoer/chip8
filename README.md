@@ -39,6 +39,8 @@ display to give it keyboard focus; the keypad is mapped to `1 2 3 4`,
 
 Use **View > Emulator** and **View > Errors** to show or hide the panels.
 Hiding a panel retains its contents; the emulator keeps running while hidden.
+Panel visibility, docking positions, tab selection, and sizes are restored
+when you reopen the IDE.
 
 Drag a panel divider to resize it, or focus the divider and use the arrow keys
 (Shift+arrow for larger steps). Home and End move it to its limits.

@@ -1,6 +1,11 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { createDockLayout } from "./dock-layout.svelte.ts";
   import { language, translate } from "./utils/language.ts";
+  import {
+    saveWorkspaceState,
+    type WorkspaceState,
+  } from "./utils/workspace-state.ts";
   import Standalone from "./Standalone.svelte";
   import Editor from "./Editor.svelte";
   import DockArea from "./DockArea.svelte";
@@ -16,6 +21,7 @@
     compileError,
     emulatorVisible = $bindable(),
     errorsVisible = $bindable(),
+    initialState,
     onEditorActivity,
   }: {
     source: string;
@@ -27,15 +33,19 @@
     compileError: string;
     emulatorVisible: boolean;
     errorsVisible: boolean;
+    initialState: WorkspaceState;
     onEditorActivity: () => void;
   } = $props();
 
-  const dock = createDockLayout((panel) =>
-    panel === "emulator" ? emulatorVisible : errorsVisible,
+  const dock = createDockLayout(
+    (panel) => (panel === "emulator" ? emulatorVisible : errorsVisible),
+    untrack(() => initialState),
   );
   const {
     locations,
     dockSizes,
+    floatingRects,
+    activeTabs,
     dockElements,
     panelsAt,
     dockTarget,
@@ -56,6 +66,19 @@
   export function cancelDrag() {
     return dock.cancelDrag();
   }
+
+  $effect(() => {
+    saveWorkspaceState({
+      visible: { emulator: emulatorVisible, errors: errorsVisible },
+      locations: { ...locations },
+      dockSizes: { ...dockSizes },
+      floatingRects: {
+        emulator: { ...floatingRects.emulator },
+        errors: { ...floatingRects.errors },
+      },
+      activeTabs: { ...activeTabs },
+    });
+  });
 </script>
 
 <svelte:window
