@@ -4,24 +4,20 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("the examples submenu opens a bundled program", async ({ page }) => {
-  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
-  await editor.fill("clear();");
+test("file submenus are positioned beside their menu item", async ({
+  page,
+}) => {
   await page.getByRole("button", { name: "File" }).click();
   await expect(page.locator("#file-menu")).toHaveCSS("position", "absolute");
-  await page.getByRole("menuitem", { name: /Examples/ }).hover();
-  await expect(page.locator("#examples-menu")).toHaveCSS(
+  await expect(page.getByRole("menuitem", { name: /Examples/ })).toHaveCount(0);
+  await page.getByRole("menuitem", { name: /Preferences/ }).hover();
+  await expect(page.locator("#preferences-menu")).toHaveCSS(
     "position",
     "absolute",
   );
   await expect(
     page.locator("#file-menu > .submenu-menu-group").first(),
   ).toHaveCSS("position", "relative");
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("menuitem", { name: /chip8-picture\.tc8/ }).click();
-  await expect(page.getByRole("status")).toContainText("chip8-picture.tc8");
-  await expect(editor).toHaveValue(/pictureData/);
-  await expect(editor).toBeFocused();
 });
 
 test("language preferences apply and persist", async ({ page, context }) => {
@@ -110,8 +106,8 @@ test("desktop menus switch on hover only while a menu is open", async ({
     ).toHaveCount(1);
   }
   await expect(page.locator("#preferences-menu")).toHaveCount(0);
-  await page.getByRole("menuitem", { name: /Examples/ }).hover();
-  await expect(page.locator("#examples-menu")).toBeVisible();
+  await page.getByRole("menuitem", { name: /Preferences/ }).hover();
+  await expect(page.locator("#preferences-menu")).toBeVisible();
 
   await page.getByRole("textbox", { name: "TinyC8 source editor" }).click();
   await menu("Run").hover();

@@ -1,18 +1,18 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { programs } from "./utils/programs.ts";
   import { toggleComment } from "./utils/comments.ts";
   import {
     createDirectory,
     fileStorageRoot,
     listFiles,
+    mountExamples,
     openFile,
     saveNewFile,
     saveFile,
     type FileEntry,
   } from "./utils/file-storage.ts";
   import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
-  import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
+  import { shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
   import {
     language,
@@ -33,6 +33,7 @@
   let currentFile = $state("");
   let filePath = $state<string>();
   let isUntitled = $state(false);
+  let suggestedName = "";
   let untitledCounter = 0;
   let savedSource = $state("");
   let fileBusy = $state(false);
@@ -51,7 +52,6 @@
   let selectedFile = $state("");
   let menuBar: {
     closeMenus: () => void;
-    showExamplesMenu: () => void;
     showPreferencesMenu: () => void;
     showThemeMenu: () => void;
     showLanguageMenu: () => void;
@@ -82,15 +82,12 @@
     initialVisibility: (panel) =>
       workspaceState.visible[registeredPanel(panel)],
   });
+  const examplesReady = mountExamples().catch(reportFileError);
   const pluginCommands = plugins.flatMap((plugin) => plugin.commands);
   const panelPlugins = plugins.filter(hasPluginPanel);
 
   function closeMenus() {
     menuBar.closeMenus();
-  }
-
-  function showExamplesMenu() {
-    menuBar.showExamplesMenu();
   }
 
   function handleKeydown(event: KeyboardEvent) {
@@ -122,13 +119,6 @@
       return;
     }
 
-    const exampleIndex = exampleProgramAction(event, programs.length);
-    if (exampleIndex !== undefined) {
-      event.preventDefault();
-      void openProgram(programs[exampleIndex]);
-      return;
-    }
-
     const shortcutName = shortcutAction(event);
     if (!shortcutName) {
       return;
@@ -152,9 +142,6 @@
         break;
       case "save-file":
         void saveCurrentFile();
-        break;
-      case "examples":
-        showExamplesMenu();
         break;
       case "preferences":
         menuBar.showPreferencesMenu();
@@ -277,6 +264,7 @@
       source = "";
       savedSource = "";
       currentFile = `untitled (${++untitledCounter})`;
+      suggestedName = `${currentFile}.tc8`;
       isError = false;
       status = translate($language, "fileCreated");
       await tick();
@@ -305,7 +293,7 @@
       } else {
         const input = window.prompt(
           translate($language, "filenamePrompt"),
-          `${currentFile}.tc8`,
+          suggestedName,
         );
         if (input === null) {
           return;
@@ -353,6 +341,7 @@
     fileBusy = true;
     let shown = false;
     try {
+      await examplesReady;
       fileEntries = await listFiles(currentDirectory);
       selectedFile = "";
       await tick();
@@ -439,8 +428,10 @@
     try {
       await tick();
       const file = await openFile(selectedFile);
-      filePath = file.path;
-      isUntitled = false;
+      // Read-only files (such as examples) are saved as new files.
+      filePath = file.readOnly ? undefined : file.path;
+      isUntitled = file.readOnly;
+      suggestedName = file.path.slice(file.path.lastIndexOf("/") + 1);
       source = file.contents;
       savedSource = file.contents;
       currentFile = fileDisplayName(file.path);
@@ -455,42 +446,6 @@
     }
     await tick();
     editor.focus();
-  }
-
-  async function openProgram(filename: string) {
-    if (fileBusy) {
-      return;
-    }
-    closeMenus();
-    if (!confirmDiscardChanges()) {
-      return;
-    }
-    fileBusy = true;
-    try {
-      await tick();
-      const response = await fetch(
-        `${import.meta.env.BASE_URL}${encodeURIComponent(filename)}`,
-      );
-      if (!response.ok) {
-        throw new Error(`Could not open ${filename} (HTTP ${response.status})`);
-      }
-
-      source = await response.text();
-      savedSource = source;
-      filePath = undefined;
-      isUntitled = false;
-      currentFile = filename;
-      isError = false;
-      status = translate($language, "opened");
-      await tick();
-      editor.focus();
-    } catch (error) {
-      console.error(error);
-      status = error instanceof Error ? error.message : String(error);
-      isError = true;
-    } finally {
-      fileBusy = false;
-    }
   }
 
   function handleBeforeUnload(event: BeforeUnloadEvent) {
@@ -540,7 +495,6 @@
     onOpenFile={showOpenFileDialog}
     onSaveFile={saveCurrentFile}
     {fileBusy}
-    onOpenProgram={openProgram}
     onComment={applyToggleComment}
     onToggleErrors={toggleErrors}
     onShowShortcuts={showShortcutsDialog}

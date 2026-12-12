@@ -1,7 +1,33 @@
-import { Dirent, fs } from "../../lib/fs/index.ts";
+import {
+  Dirent,
+  StaticFsBackend,
+  fs,
+  mount,
+  type StaticFsFetcher,
+} from "../../lib/fs/index.ts";
 import path from "../../lib/path.ts";
+import examples from "./examples.json";
 
 export const fileStorageRoot = "/tinyc8";
+export const examplesRoot = "/examples";
+
+let examplesMount: Promise<void> | undefined;
+
+export function mountExamples(
+  fetcher?: StaticFsFetcher,
+  baseUrl: string = import.meta.env.BASE_URL,
+): Promise<void> {
+  examplesMount ??= (async () => {
+    const manifest = Object.fromEntries(
+      Object.entries(examples).map(([file, url]) => [file, `${baseUrl}${url}`]),
+    );
+    mount(examplesRoot, await StaticFsBackend.create(manifest, fetcher));
+  })().catch((error: unknown) => {
+    examplesMount = undefined;
+    throw error;
+  });
+  return examplesMount;
+}
 
 export interface FileEntry {
   name: string;
@@ -102,7 +128,13 @@ export async function openFile(input: string) {
   if (typeof contents !== "string") {
     throw new TypeError("Expected text file contents.");
   }
-  return { path: filePath, contents };
+  let readOnly = false;
+  try {
+    fs.accessSync(filePath, fs.constants.W_OK);
+  } catch {
+    readOnly = true;
+  }
+  return { path: filePath, contents, readOnly };
 }
 
 export function saveFile(inputPath: string, contents: string): Promise<void> {

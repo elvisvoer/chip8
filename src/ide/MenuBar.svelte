@@ -19,7 +19,6 @@
     onOpenFile,
     onSaveFile,
     fileBusy,
-    onOpenProgram,
     onComment,
     onToggleErrors,
     onShowShortcuts,
@@ -35,7 +34,6 @@
     onOpenFile: () => void;
     onSaveFile: () => void;
     fileBusy: boolean;
-    onOpenProgram: (filename: string) => void;
     onComment: () => void;
     onToggleErrors: () => void;
     onShowShortcuts: () => void;
@@ -47,7 +45,6 @@
   let activeMenu = $state<MenuName | null>(null);
   let fileMenu: {
     reset: () => void;
-    showExamples: () => void;
     showPreferences: () => void;
     showTheme: () => void;
     showLanguage: () => void;
@@ -89,11 +86,6 @@
     ) {
       closeMenus();
     }
-  }
-
-  export function showExamplesMenu() {
-    activeMenu = "file";
-    fileMenu.showExamples();
   }
 
   export function showPreferencesMenu() {
@@ -147,7 +139,6 @@
     {onOpenFile}
     {onSaveFile}
     {fileBusy}
-    {onOpenProgram}
     {currentTheme}
     {currentLanguage}
     {onSelectTheme}

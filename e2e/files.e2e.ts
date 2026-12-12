@@ -4,6 +4,16 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+async function openExample(page: Page, name: string) {
+  await page.keyboard.press("Control+Alt+Shift+O");
+  const dialog = page.getByRole("dialog", { name: "Open file" });
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await dialog.getByRole("option", { name: /^examples/ }).click();
+  await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
+  await dialog.getByRole("option", { name: new RegExp(`^${name}`) }).click();
+  await dialog.getByRole("button", { name: "Open", exact: true }).click();
+}
+
 async function saveAs(page: Page, name: string, defaultName?: string) {
   page.once("dialog", (dialog) => {
     if (defaultName) {
@@ -219,14 +229,47 @@ test("confirms before discarding edits or replacing an existing file", async ({
   ).toBe(true);
 
   page.once("dialog", (dialog) => dialog.dismiss());
-  await page.keyboard.press("Control+Alt+2");
+  await openExample(page, "chip8-picture.tc8");
   await expect(editor).toHaveValue("unsaved changes");
+  await page.keyboard.press("Escape");
 
   page.once("dialog", (dialog) => dialog.accept());
-  await page.keyboard.press("Control+Alt+2");
+  await openExample(page, "chip8-picture.tc8");
   await expect(editor).toHaveValue(/pictureData/);
-  await page.keyboard.press("Control+S");
-  await expect(status).toContainText("Create a file before saving.");
+});
+
+test("opens read-only examples from the mounted examples folder", async ({
+  page,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  const status = page.getByRole("status");
+  await page.keyboard.press("Control+Alt+Shift+O");
+  const dialog = page.getByRole("dialog", { name: "Open file" });
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await dialog.getByRole("option", { name: /^examples/ }).click();
+  await dialog.getByRole("option", { name: /^pong\.tc8/ }).dblclick();
+  await expect(dialog).toBeHidden();
+  await expect(status).toContainText("/examples/pong.tc8");
+  await expect(editor).toBeFocused();
+  const example = await editor.inputValue();
+  expect(example.length).toBeGreaterThan(0);
+
+  await editor.fill(`${example}\n// my changes`);
+  await saveAs(page, "my-pong.tc8", "pong.tc8");
+  await expect(status).toContainText("my-pong.tc8");
+
+  await page.keyboard.press("Control+Alt+Shift+O");
+  await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await dialog.getByRole("option", { name: /^tinyc8/ }).click();
+  await expect(
+    dialog.getByRole("option", { name: /my-pong\.tc8/ }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await dialog.getByRole("option", { name: /^examples/ }).click();
+  await dialog.getByRole("option", { name: /^pong\.tc8/ }).click();
+  await dialog.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(editor).toHaveValue(example);
 });
 
 test("reports invalid filenames", async ({ page }) => {

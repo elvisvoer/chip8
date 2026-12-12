@@ -197,8 +197,13 @@ test("assembly compilation shows a read-only snapshot and reuses its panel", asy
   });
 
   await test.step("Compiling an example replaces the snapshot", async () => {
-    page.once("dialog", (dialog) => dialog.accept());
-    await page.keyboard.press("Control+Alt+2");
+    await page.keyboard.press("Control+Alt+Shift+O");
+    const dialog = page.getByRole("dialog", { name: "Open file" });
+    await dialog.getByRole("button", { name: "Up" }).click();
+    await dialog.getByRole("option", { name: /^examples/ }).click();
+    await dialog.getByRole("option", { name: /chip8-picture\.tc8/ }).click();
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await dialog.getByRole("button", { name: "Open", exact: true }).click();
     await expect(editor).toHaveValue(/pictureData/);
     await editor.press("Control+Shift+F9");
     await expect(assemblyPanel).toBeVisible();

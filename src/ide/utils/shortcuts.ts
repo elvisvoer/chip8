@@ -2,7 +2,6 @@ import { pluginShortcuts } from "../plugins/index.ts";
 import {
   altShift,
   defineShortcut,
-  formatShortcut,
   functionKey,
   withoutAlt,
   type ShortcutDefinition,
@@ -16,12 +15,6 @@ const coreShortcuts = {
     "Save",
     "S",
     withoutAlt((event) => !event.shiftKey && event.key.toLowerCase() === "s"),
-  ),
-  examples: defineShortcut(
-    "examples",
-    "Examples",
-    "E",
-    withoutAlt((event) => event.key.toLowerCase() === "e"),
   ),
   preferences: altShift("preferences", "Preferences", "P"),
   theme: altShift("theme", "Theme", "T"),
@@ -85,31 +78,4 @@ export function shortcutAction(
   }
 
   return matchingShortcuts.find(([, shortcut]) => shortcut.matches(event))?.[0];
-}
-
-export function exampleProgramShortcut(index: number) {
-  const key = index < 9 ? String(index + 1) : index === 9 ? "0" : "-";
-  return formatShortcut(`Alt+${key}`);
-}
-
-export function exampleProgramAction(
-  event: Parameters<ShortcutDefinition["matches"]>[0],
-  programCount: number,
-): number | undefined {
-  if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) {
-    return undefined;
-  }
-
-  let index: number;
-  if (/^[1-9]$/.test(event.key)) {
-    index = Number(event.key) - 1;
-  } else if (event.key === "0") {
-    index = 9;
-  } else if (event.key === "-") {
-    index = 10;
-  } else {
-    return undefined;
-  }
-
-  return index < programCount ? index : undefined;
 }

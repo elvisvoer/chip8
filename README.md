@@ -16,6 +16,12 @@ fetches all listed assets before returning a `FileSystem`; afterward both
 synchronous and promise reads return the asset contents, while mutations fail
 with `EROFS`.
 
+`MountBackend` routes paths to backends mounted at directory mount points and
+sends everything else to its root backend. The default `fs` instance uses it,
+so `mount(mountPoint, backend)` and `unmount(mountPoint)` attach or detach
+another backend (for example a `StaticFsBackend`). Renames and hard links across
+mounts fail with `EXDEV`; removing a mount point fails with `EBUSY`.
+
 ```ts
 const staticFs = await createStaticFileSystem({
   "/examples/hello.tc8": "/assets/hello.tc8",
@@ -23,7 +29,11 @@ const staticFs = await createStaticFileSystem({
 const source = staticFs.readFileSync("/examples/hello.tc8", "utf8");
 ```
 
-The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
+The browser app includes a TinyC8 editor. The bundled `.tc8` example programs
+are listed in `src/ide/utils/examples.json` and mounted read-only at
+`/examples` through `StaticFsBackend`; open them with **File > Open file**.
+Saving an opened example prompts for a filename and saves a copy in `/tinyc8`.
+Use
 **File > New file** to create an untitled buffer (`untitled (1)`, `untitled (2)`,
 and so on), **File > Open file** to browse folders from `/` and choose a file,
 and **File > Save** to save changes. Saving an untitled buffer prompts for a
@@ -31,19 +41,18 @@ filename and creates it in `/tinyc8`, regardless of the folder currently being
 browsed. The picker can create folders. Existing files are replaced only after
 confirmation; unsaved changes prompt for confirmation before switching files.
 Files are held in memory and are cleared when the page is reloaded.
-Use **File > Examples** to choose a bundled program and **Edit > Toggle Comment** to
+Use **Edit > Toggle Comment** to
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
 **Ctrl/Cmd+Alt+Shift+N** for a new file, **Ctrl/Cmd+Alt+Shift+O** to open a
 saved file, **Ctrl/Cmd+S** to save,
-**Ctrl/Cmd+E** to open the examples submenu, **Ctrl/Cmd+/** to toggle comments,
+**Ctrl/Cmd+/** to toggle comments,
 **Ctrl/Cmd+Enter** to run, **Ctrl/Cmd+Shift+Enter** to run in a new tab,
 **Ctrl/Cmd+Shift+F9** to compile to Chip8 assembly,
 **Ctrl/Cmd+Shift+F7** to toggle the emulator panel,
 **Ctrl/Cmd+Shift+F8** to toggle the Errors panel,
 **Ctrl/Cmd+Alt+Shift+A** to toggle the Assembly panel,
 **Ctrl/Cmd+Shift+.** to open About, and **Ctrl/Cmd+Shift+,** to open the
-keyboard shortcuts dialog. Bundled examples also have **Ctrl/Cmd+Alt+1**
-through **Ctrl/Cmd+Alt+9**, **Ctrl/Cmd+Alt+0**, and **Ctrl/Cmd+Alt+-**.
+keyboard shortcuts dialog.
 Shortcuts are also shown in the menus and under
 **Help > Keyboard Shortcuts**.
 On desktop, click a menu to open it, then hover over other menus or submenus

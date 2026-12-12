@@ -23,13 +23,13 @@ test("menu and dialog button variants use the active theme", async ({
   await expect(file).toHaveCSS("color", "rgb(11, 22, 33)");
   await file.click();
   await expect(file).toHaveCSS("color", "rgb(44, 55, 66)");
-  const examples = page.getByRole("menuitem", { name: /Examples/ });
-  await expect(examples).toHaveCSS("color", "rgb(11, 22, 33)");
-  await examples.hover();
-  await expect(examples).toHaveCSS("color", "rgb(44, 55, 66)");
-  const example = page.getByRole("menuitem", { name: /chip8-picture\.tc8/ });
-  await example.hover();
-  await expect(example).toHaveCSS("color", "rgb(44, 55, 66)");
+  const preferences = page.getByRole("menuitem", { name: /Preferences/ });
+  await expect(preferences).toHaveCSS("color", "rgb(11, 22, 33)");
+  await preferences.hover();
+  await expect(preferences).toHaveCSS("color", "rgb(44, 55, 66)");
+  const themeItem = page.getByRole("menuitem", { name: /^Theme/ });
+  await themeItem.hover();
+  await expect(themeItem).toHaveCSS("color", "rgb(44, 55, 66)");
 
   await page.keyboard.press("Control+Shift+Period");
   const close = page
@@ -248,7 +248,7 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
   );
 
   await page.getByRole("button", { name: "File", exact: true }).click();
-  await page.getByRole("menuitem", { name: /Examples/ }).hover();
+  await page.getByRole("menuitem", { name: /Preferences/ }).hover();
   const contrast = await page.evaluate(() => {
     const styles = getComputedStyle(document.documentElement);
     const color = (value: string) => {
@@ -288,9 +288,11 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
     };
     const menu = elementStyle("#file-menu");
     const menuBar = elementStyle(".menu-bar");
-    const hovered = elementStyle('#file-menu [aria-controls="examples-menu"]');
+    const hovered = elementStyle(
+      '#file-menu [aria-controls="preferences-menu"]',
+    );
     const shortcut = elementStyle(
-      '#file-menu [aria-controls="examples-menu"] kbd',
+      '#file-menu [aria-controls="preferences-menu"] kbd',
     );
     const heading = elementStyle(".panel-heading");
     const selection = elementStyle("#code-editor", "::selection");

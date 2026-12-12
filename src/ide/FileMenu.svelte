@@ -1,10 +1,5 @@
 <script lang="ts">
-  import { programs } from "./utils/programs.ts";
-  import {
-    exampleProgramShortcut,
-    shortcuts,
-    type ShortcutName,
-  } from "./utils/shortcuts.ts";
+  import { shortcuts, type ShortcutName } from "./utils/shortcuts.ts";
   import { language, translate, type Language } from "./utils/language.ts";
   import type { Theme } from "./utils/theme.ts";
   import MenuItem from "./ui/MenuItem.svelte";
@@ -18,7 +13,6 @@
     onOpenFile,
     onSaveFile,
     fileBusy,
-    onOpenProgram,
     currentTheme,
     currentLanguage,
     onSelectTheme,
@@ -33,7 +27,6 @@
     onOpenFile: () => void;
     onSaveFile: () => void;
     fileBusy: boolean;
-    onOpenProgram: (filename: string) => void;
     currentTheme: Theme;
     currentLanguage: Language;
     onSelectTheme: (theme: Theme) => void;
@@ -42,7 +35,6 @@
     shortcutLabel: (key: ShortcutName) => string;
   } = $props();
 
-  let examplesOpen = $state(false);
   let preferencesOpen = $state(false);
   let themeOpen = $state(false);
   let languageOpen = $state(false);
@@ -50,21 +42,12 @@
   const languages: Language[] = ["en", "ro"];
 
   export function reset() {
-    examplesOpen = false;
-    preferencesOpen = false;
-    themeOpen = false;
-    languageOpen = false;
-  }
-
-  export function showExamples() {
-    examplesOpen = true;
     preferencesOpen = false;
     themeOpen = false;
     languageOpen = false;
   }
 
   export function showPreferences() {
-    examplesOpen = false;
     preferencesOpen = true;
     themeOpen = false;
   }
@@ -81,35 +64,21 @@
     themeOpen = false;
   }
 
-  function setFileSubmenu(submenu: "examples" | "preferences", open: boolean) {
-    if (submenu === "examples") {
-      examplesOpen = open;
-      if (open) {
-        preferencesOpen = false;
-        themeOpen = false;
-      }
-    } else {
-      preferencesOpen = open;
-      if (open) {
-        examplesOpen = false;
-      } else {
-        themeOpen = false;
-        languageOpen = false;
-      }
+  function setPreferencesSubmenu(open: boolean) {
+    preferencesOpen = open;
+    if (!open) {
+      themeOpen = false;
+      languageOpen = false;
     }
   }
 
-  function toggleFileSubmenu(submenu: "examples" | "preferences") {
-    const open = submenu === "examples" ? examplesOpen : preferencesOpen;
-    setFileSubmenu(submenu, desktopPointer() || !open);
+  function togglePreferencesSubmenu() {
+    setPreferencesSubmenu(desktopPointer() || !preferencesOpen);
   }
 
-  function setFileSubmenuOnDesktop(
-    submenu: "examples" | "preferences",
-    open: boolean,
-  ) {
+  function setPreferencesSubmenuOnDesktop(open: boolean) {
     if (desktopPointer()) {
-      setFileSubmenu(submenu, open);
+      setPreferencesSubmenu(open);
     }
   }
 
@@ -183,48 +152,15 @@
   <div
     class="submenu-menu-group"
     role="presentation"
-    onpointerenter={() => setFileSubmenuOnDesktop("examples", true)}
-    onpointerleave={() => setFileSubmenuOnDesktop("examples", false)}
-  >
-    <MenuItem
-      disabled={fileBusy}
-      aria-haspopup="menu"
-      aria-expanded={examplesOpen}
-      aria-controls="examples-menu"
-      aria-keyshortcuts={shortcuts.examples.aria}
-      onclick={() => toggleFileSubmenu("examples")}
-    >
-      <span>{shortcutLabel("examples")}</span><kbd>
-        {shortcuts.examples.keys}
-      </kbd>
-    </MenuItem>
-    {#if examplesOpen}
-      <div class="submenu-dropdown" id="examples-menu" role="menu">
-        {#each programs as program, index}
-          {@const shortcut = exampleProgramShortcut(index)}
-          <MenuItem
-            disabled={fileBusy}
-            aria-keyshortcuts={shortcut.aria}
-            onclick={() => void onOpenProgram(program)}
-          >
-            <span>{program}</span><kbd>{shortcut.keys}</kbd>
-          </MenuItem>
-        {/each}
-      </div>
-    {/if}
-  </div>
-  <div
-    class="submenu-menu-group"
-    role="presentation"
-    onpointerenter={() => setFileSubmenuOnDesktop("preferences", true)}
-    onpointerleave={() => setFileSubmenuOnDesktop("preferences", false)}
+    onpointerenter={() => setPreferencesSubmenuOnDesktop(true)}
+    onpointerleave={() => setPreferencesSubmenuOnDesktop(false)}
   >
     <MenuItem
       aria-haspopup="menu"
       aria-expanded={preferencesOpen}
       aria-controls="preferences-menu"
       aria-keyshortcuts={shortcuts.preferences.aria}
-      onclick={() => toggleFileSubmenu("preferences")}
+      onclick={togglePreferencesSubmenu}
     >
       <span>{shortcutLabel("preferences")}</span><kbd>
         {shortcuts.preferences.keys}

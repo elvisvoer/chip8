@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  exampleProgramAction,
-  exampleProgramShortcut,
-  shortcutAction,
-  shortcuts,
-} from "./shortcuts.ts";
+import { shortcutAction, shortcuts } from "./shortcuts.ts";
 
 describe("menu shortcuts", () => {
   const base = {
@@ -33,8 +28,6 @@ describe("menu shortcuts", () => {
     [{ key: "s", code: "KeyS" }, "save-file"],
     [{ key: "s", code: "KeyS", ctrlKey: false, metaKey: true }, "save-file"],
     [{ key: "S", code: "KeyS", shiftKey: true }, undefined],
-    [{ key: "e", code: "KeyE" }, "examples"],
-    [{ key: "E", code: "KeyE", shiftKey: true }, "examples"],
     [{ key: "P", code: "KeyP", altKey: true, shiftKey: true }, "preferences"],
     [{ key: "T", code: "KeyT", altKey: true, shiftKey: true }, "theme"],
     [{ key: "D", code: "KeyD", altKey: true, shiftKey: true }, "theme-dark"],
@@ -156,39 +149,4 @@ describe("menu shortcuts", () => {
       expect(shortcuts[name]).toMatchObject({ keys, aria });
     },
   );
-
-  describe("example shortcuts", () => {
-    const base = {
-      ctrlKey: true,
-      metaKey: false,
-      altKey: true,
-      shiftKey: false,
-      key: "",
-      code: "",
-    };
-
-    it("maps numbered example shortcuts and ignores indexes outside the list", () => {
-      expect(
-        exampleProgramAction({ ...base, key: "1", code: "Digit1" }, 11),
-      ).toBe(0);
-      expect(
-        exampleProgramAction({ ...base, key: "0", code: "Digit0" }, 11),
-      ).toBe(9);
-      expect(
-        exampleProgramAction({ ...base, key: "-", code: "Minus" }, 11),
-      ).toBe(10);
-      expect(
-        exampleProgramAction({ ...base, key: "2", code: "Digit2" }, 1),
-      ).toBeUndefined();
-    });
-
-    it("formats numbered example shortcuts", () => {
-      expect(exampleProgramShortcut(0)).toEqual({
-        keys: "Ctrl/Cmd+Alt+1",
-        aria: "Control+Alt+1 Meta+Alt+1",
-      });
-      expect(exampleProgramShortcut(9).keys).toBe("Ctrl/Cmd+Alt+0");
-      expect(exampleProgramShortcut(10).aria).toBe("Control+Alt+- Meta+Alt+-");
-    });
-  });
 });

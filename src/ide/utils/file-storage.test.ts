@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fs } from "../../lib/fs/index.ts";
 import {
   createDirectory,
   listFiles,
+  mountExamples,
   openFile,
   saveNewFile,
   saveFile,
@@ -29,6 +30,7 @@ describe("editor file storage", () => {
     await expect(openFile("program.tc8")).resolves.toEqual({
       path,
       contents: "LD V0, 1",
+      readOnly: false,
     });
   });
 
@@ -98,5 +100,32 @@ describe("editor file storage", () => {
     ).rejects.toThrow();
     await expect(createDirectory("..", "/")).rejects.toThrow();
     expect(fs.existsSync("/tinyc8")).toBe(false);
+  });
+
+  it("mounts the bundled examples as a read-only folder", async () => {
+    const fetcher = vi.fn(async (url: string) => new Response(`// ${url}`));
+    await mountExamples(fetcher, "/base/");
+    await mountExamples(fetcher, "/base/");
+
+    expect(fetcher).toHaveBeenCalledWith("/base/pong.tc8");
+    expect(await listFiles("/")).toContainEqual({
+      name: "examples",
+      path: "/examples",
+      kind: "directory",
+    });
+    expect(await listFiles("/examples")).toContainEqual({
+      name: "pong.tc8",
+      path: "/examples/pong.tc8",
+      kind: "file",
+    });
+    await expect(openFile("/examples/pong.tc8")).resolves.toEqual({
+      path: "/examples/pong.tc8",
+      contents: "// /base/pong.tc8",
+      readOnly: true,
+    });
+    await expect(saveFile("/examples/pong.tc8", "changed")).rejects.toThrow(
+      expect.objectContaining({ code: "EROFS", path: "/examples/pong.tc8" }),
+    );
+    expect(fetcher.mock.calls.length).toBe(fs.readdirSync("/examples").length);
   });
 });

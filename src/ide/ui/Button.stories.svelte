@@ -13,9 +13,7 @@
 </Story>
 
 <Story name="Ternary" asChild>
-  <Button type="button" variant="ternary" aria-expanded="false">
-    File
-  </Button>
+  <Button type="button" variant="ternary" aria-expanded="false">File</Button>
 </Story>
 
 <Story name="Inverted" asChild>

@@ -113,6 +113,7 @@ export class FsError extends Error {
 
 const errnoByCode: Record<string, number> = {
   EACCES: -13,
+  EBUSY: -16,
   EEXIST: -17,
   EINVAL: -22,
   EISDIR: -21,
@@ -121,6 +122,7 @@ const errnoByCode: Record<string, number> = {
   ENOTEMPTY: -39,
   EPERM: -1,
   EROFS: -30,
+  EXDEV: -18,
   ELOOP: -40,
   EMFILE: -24,
   EBADF: -9,
