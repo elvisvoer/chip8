@@ -52,4 +52,8 @@
     border-bottom: 1px solid var(--theme-border);
     font-size: 0.85rem;
   }
+
+  .panel-heading span {
+    user-select: none;
+  }
 </style>

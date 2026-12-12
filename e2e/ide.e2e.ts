@@ -141,6 +141,9 @@ test("emulator and error panels preserve their content and close actions", async
   };
   expect(await errors.locator(".panel-heading").evaluate(headingStyle))
     .toEqual(await emulator.locator(".panel-heading").evaluate(headingStyle));
+  await expect(errors.locator(".panel-heading span")).toHaveCSS("user-select", "none");
+  await expect(emulator.locator(".panel-heading span")).toHaveCSS("user-select", "none");
+  await expect(errors.locator("pre")).not.toHaveCSS("user-select", "none");
   const topBorder = await errors.evaluate((element) => getComputedStyle(element).borderTop);
   const separator = await errors.locator(".panel-heading").evaluate((element) => getComputedStyle(element).borderBottom);
   expect(topBorder).toBe(separator);
