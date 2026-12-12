@@ -26,7 +26,7 @@ export const shortcuts = {
     aria: "Control+Shift+F7 Meta+Shift+F7",
   },
   "view-errors": {
-    label: "Run errors",
+    label: "Errors",
     keys: "Ctrl/Cmd+Shift+F8",
     aria: "Control+Shift+F8 Meta+Shift+F8",
   },

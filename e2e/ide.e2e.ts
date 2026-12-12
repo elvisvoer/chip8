@@ -124,7 +124,12 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await expect(emulator).toBeHidden();
   await view.click();
   const emulatorItem = page.getByRole("menuitemcheckbox", { name: /Emulator/ });
-  const errorsItem = page.getByRole("menuitemcheckbox", { name: /Run errors/ });
+  const errorsItem = page.getByRole("menuitemcheckbox", { name: /Errors/ });
+  await expect(errorsItem.locator("span")).toHaveText("Errors");
+  await expect(errorsItem).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Control+Shift+F8 Meta+Shift+F8",
+  );
   await expect(emulatorItem).toHaveAttribute("aria-checked", "false");
   await expect(errorsItem).toHaveAttribute("aria-checked", "false");
   await emulatorItem.click();
@@ -132,11 +137,11 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await view.click();
   await expect(emulatorItem).toHaveAttribute("aria-checked", "true");
   await errorsItem.click();
-  await expect(page.getByRole("region", { name: "Run errors" })).toContainText(
+  await expect(page.getByRole("region", { name: "Errors" })).toContainText(
     "No run errors.",
   );
   await page.keyboard.press("Control+Shift+F8");
-  await expect(page.getByRole("region", { name: "Run errors" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Errors" })).toHaveCount(0);
 
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();\nfor (;;) {}");
@@ -161,7 +166,7 @@ test("View toggles panels and retains their contents", async ({ page }) => {
 
   await editor.fill("V0 =");
   await editor.press("Control+Enter");
-  const errors = page.getByRole("alert", { name: "Run errors" });
+  const errors = page.getByRole("alert", { name: "Errors" });
   await expect(errors).toContainText("Incomplete TinyC8 program.");
   await page.keyboard.press("Control+Shift+F8");
   await expect(errors).toHaveCount(0);
@@ -258,7 +263,7 @@ test("emulator and error panels preserve their content and close actions", async
 
   await editor.fill("V0 =");
   await editor.press("Control+Enter");
-  const errors = page.getByRole("alert", { name: "Run errors" });
+  const errors = page.getByRole("alert", { name: "Errors" });
   await expect(errors).toContainText("Incomplete TinyC8 program.");
   await expect(emulator).toBeVisible();
   const layout = (element: HTMLElement) => {
@@ -401,7 +406,7 @@ test("panels share and resize a dock; floating movement and cancellation preserv
   await editor.fill("V0 =");
   await editor.press("Control+Enter");
   await page.keyboard.press("Control+Shift+F7");
-  const errors = page.getByRole("alert", { name: "Run errors" });
+  const errors = page.getByRole("alert", { name: "Errors" });
   const emulator = page.getByRole("region", { name: "Emulator" });
   const title = emulator.getByRole("button", { name: "Move Emulator panel" });
   const workspace = (await page.locator(".workspace").boundingBox())!;
@@ -450,7 +455,7 @@ test("panels share and resize a dock; floating movement and cancellation preserv
   await expect(errors).toContainText("Incomplete TinyC8 program.");
 
   const errorsTitle = errors.getByRole("button", {
-    name: "Move Run errors panel",
+    name: "Move Errors panel",
   });
   await errorsTitle.focus();
   await errorsTitle.press("Shift+ArrowRight");
@@ -601,7 +606,7 @@ test("panel dividers resize with pointer and keyboard while keeping both panes u
 
   await editor.fill("V0 =");
   await editor.press("Control+Enter");
-  const errors = page.getByRole("alert", { name: "Run errors" });
+  const errors = page.getByRole("alert", { name: "Errors" });
   const horizontal = page.getByRole("separator", { name: "Resize errors" });
   await expect(horizontal).toHaveAttribute("aria-orientation", "horizontal");
   await expect(horizontal).toHaveAttribute("aria-controls", "errors-panel");

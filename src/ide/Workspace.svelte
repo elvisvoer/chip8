@@ -160,7 +160,7 @@
   </Panel>
   <Panel
     variant="standard"
-    label="Run errors"
+    label="Errors"
     id="errors-panel"
     hidden={!errorsVisible}
     target={dockTarget("errors")}
@@ -173,7 +173,7 @@
     onFloatingResize={(width, height) =>
       resizeFloatingPanel("errors", width, height)}
     header={{
-      title: "Run errors",
+      title: "Errors",
       closeLabel: "Close errors",
       onClose: () => (errorsVisible = false),
     }}
