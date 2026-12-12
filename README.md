@@ -36,6 +36,10 @@ focus a panel title and use the arrow keys to move it or Shift+arrow to dock it.
 Use Alt+arrow to resize a floating window. Press Escape during a drag to cancel
 it.
 
+The IDE is composed in `src/ide/App.svelte`; its menu, dialogs, editor, and
+workspace live in separate components. Workspace docking behavior is in
+`src/ide/dock-layout.svelte.ts`.
+
 Run unit tests with `npm test -- --run`. For browser tests, install Chromium
 with `npx playwright install chromium`, then run `npm run test:e2e`.
 Run `npm run format` to format the project and `npm run format:check` to check

@@ -5,9 +5,11 @@ description: Work on the browser-based TinyC8 IDE, its menus, editor, and emulat
 
 # Chip8 IDE
 
-The Svelte IDE in `src/ide/App.svelte` edits bundled TinyC8 programs from
-`public/`. `tinyc8.ts` handles highlighting and comment toggling; `run.ts`
-compiles source and encodes ROMs for the standalone tab.
+`src/ide/App.svelte` coordinates the IDE. `Editor.svelte`, `MenuBar.svelte`,
+`IdeDialogs.svelte`, and `Workspace.svelte` contain its main UI sections;
+`dock-layout.svelte.ts` manages workspace docking. The editor uses bundled TinyC8
+programs from `public/`. `tinyc8.ts` handles highlighting and comment toggling;
+`run.ts` compiles source and encodes ROMs for the standalone tab.
 
 Run opens the shared `Standalone.svelte` emulator view in a side panel. Run in
 a new tab opens the same view from a ROM encoded in the URL hash.

@@ -178,6 +178,33 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await expect(errors).toHaveCount(0);
 });
 
+test("the editor keeps syntax highlighting and comment shortcuts in sync", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty(
+      "--theme-syntax-keyword",
+      "rgb(11, 22, 33)",
+    );
+    document.documentElement.style.setProperty(
+      "--theme-syntax-comment",
+      "rgb(44, 55, 66)",
+    );
+  });
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("if (V0 == 0x01) { clear(); }");
+  await expect(page.locator("#highlighted-code .syntax-keyword")).toHaveCSS(
+    "color",
+    "rgb(11, 22, 33)",
+  );
+  await editor.press("Control+/");
+  await expect(editor).toHaveValue("// if (V0 == 0x01) { clear(); }");
+  await expect(page.locator("#highlighted-code .syntax-comment")).toHaveCSS(
+    "color",
+    "rgb(44, 55, 66)",
+  );
+});
+
 test("editor shortcuts run the shared emulator in the panel and a new tab", async ({
   page,
   context,
