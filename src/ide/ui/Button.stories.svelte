@@ -12,8 +12,8 @@
   <Button type="button">Button</Button>
 </Story>
 
-<Story name="Menu trigger" asChild>
-  <Button type="button" variant="menu-trigger" aria-expanded="false">
+<Story name="Ternary" asChild>
+  <Button type="button" variant="ternary" aria-expanded="false">
     File
   </Button>
 </Story>
@@ -22,8 +22,8 @@
   <Button type="button" variant="inverted">Close</Button>
 </Story>
 
-<Story name="Panel close" asChild>
-  <Button type="button" variant="panel-close" aria-label="Close panel">
+<Story name="Icon button" asChild>
+  <Button type="button" variant="icon-button" aria-label="Close panel">
     ×
   </Button>
 </Story>

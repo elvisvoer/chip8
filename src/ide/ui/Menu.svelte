@@ -21,7 +21,7 @@
 
 <div class="menu-group">
   <Button
-    variant="menu-trigger"
+    variant="ternary"
     type="button"
     aria-haspopup="menu"
     aria-expanded={open}

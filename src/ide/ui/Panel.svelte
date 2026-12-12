@@ -152,7 +152,7 @@
         </span>
       {/if}
       <Button
-        variant="panel-close"
+        variant="icon-button"
         type="button"
         aria-label={header.closeLabel}
         onclick={header.onClose}

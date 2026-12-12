@@ -125,7 +125,7 @@ export function createDockLayout(
       event.button !== 0 ||
       drag ||
       !(event.target instanceof Element) ||
-      event.target.closest('[data-variant="panel-close"]')
+      event.target.closest('[data-variant="icon-button"]')
     ) {
       return;
     }

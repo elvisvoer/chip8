@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
 
-  type Variant = "default" | "menu-trigger" | "inverted" | "panel-close";
+  type Variant = "default" | "ternary" | "inverted" | "icon-button";
 
   let {
     children,
@@ -28,16 +28,16 @@
     cursor: pointer;
   }
 
-  button:is([data-variant="menu-trigger"], [data-variant="inverted"]) {
+  button:is([data-variant="ternary"], [data-variant="inverted"]) {
     color: var(--theme-accent);
   }
 
-  button[data-variant="menu-trigger"] {
+  button[data-variant="ternary"] {
     padding: 0 12px;
   }
 
   button:not([data-variant="default"]):hover,
-  button[data-variant="menu-trigger"][aria-expanded="true"] {
+  button[data-variant="ternary"][aria-expanded="true"] {
     color: var(--theme-accent-bright);
   }
 
@@ -45,17 +45,17 @@
     color: var(--theme-inverted-hover, var(--theme-accent-bright));
   }
 
-  button[data-variant="menu-trigger"]:hover,
-  button[data-variant="menu-trigger"][aria-expanded="true"] {
+  button[data-variant="ternary"]:hover,
+  button[data-variant="ternary"][aria-expanded="true"] {
     background: var(--theme-hover-background);
   }
 
-  button[data-variant="menu-trigger"]:disabled {
+  button[data-variant="ternary"]:disabled {
     color: var(--theme-disabled-text);
     cursor: default;
   }
 
-  button[data-variant="panel-close"] {
+  button[data-variant="icon-button"] {
     padding: 0 4px;
     font-size: 1.1rem;
     line-height: 1;
