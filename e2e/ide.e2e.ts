@@ -4,6 +4,33 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+test("menu and dialog button variants use the active theme", async ({ page }) => {
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty("--theme-accent", "rgb(11, 22, 33)");
+    document.documentElement.style.setProperty("--theme-accent-bright", "rgb(44, 55, 66)");
+    document.documentElement.style.setProperty("--theme-control-border", "rgb(77, 88, 99)");
+  });
+
+  const file = page.getByRole("button", { name: "File" });
+  await expect(file).toHaveCSS("color", "rgb(11, 22, 33)");
+  await file.click();
+  await expect(file).toHaveCSS("color", "rgb(44, 55, 66)");
+  const examples = page.getByRole("menuitem", { name: /Examples/ });
+  await expect(examples).toHaveCSS("color", "rgb(11, 22, 33)");
+  await examples.hover();
+  await expect(examples).toHaveCSS("color", "rgb(44, 55, 66)");
+  const example = page.getByRole("menuitem", { name: /chip8-picture\.tc8/ });
+  await example.hover();
+  await expect(example).toHaveCSS("color", "rgb(44, 55, 66)");
+
+  await page.keyboard.press("Control+Shift+Period");
+  const close = page.getByRole("dialog", { name: "TinyC8 IDE" }).getByRole("button", { name: "Close" });
+  await expect(close).toHaveCSS("border-color", "rgb(77, 88, 99)");
+  await close.hover();
+  await expect(close).toHaveCSS("color", "rgb(44, 55, 66)");
+  await close.click();
+});
+
 test("the examples submenu opens a bundled program", async ({ page }) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();");

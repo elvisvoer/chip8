@@ -19,7 +19,7 @@
 
 <div class="menu-group">
   <Button
-    class="menu-trigger"
+    variant="menu-trigger"
     type="button"
     aria-haspopup="menu"
     aria-expanded={open}

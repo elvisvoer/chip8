@@ -195,14 +195,14 @@
         onpointerenter={openSubmenuOnDesktop}
         onpointerleave={closeSubmenuOnDesktop}
       >
-        <Button type="button" role="menuitem" aria-haspopup="menu" aria-expanded={examplesOpen} aria-controls="examples-menu" aria-keyshortcuts={shortcuts.examples.aria} onclick={toggleSubmenuForTouch}>
+        <Button variant="menu-item" type="button" role="menuitem" aria-haspopup="menu" aria-expanded={examplesOpen} aria-controls="examples-menu" aria-keyshortcuts={shortcuts.examples.aria} onclick={toggleSubmenuForTouch}>
           <span>{shortcuts.examples.label}</span><kbd>{shortcuts.examples.keys}</kbd>
         </Button>
         {#if examplesOpen}
           <div class="submenu-dropdown" id="examples-menu" role="menu">
             {#each programs as program, index}
               {@const shortcut = exampleProgramShortcut(index)}
-              <Button type="button" role="menuitem" aria-keyshortcuts={shortcut.aria} onclick={() => void openProgram(program)}>
+              <Button variant="menu-item" type="button" role="menuitem" aria-keyshortcuts={shortcut.aria} onclick={() => void openProgram(program)}>
                 <span>{program}</span><kbd>{shortcut.keys}</kbd>
               </Button>
             {/each}
@@ -211,23 +211,23 @@
       </div>
     </Menu>
     <Menu label="Edit" id="edit-menu" open={activeMenu === "edit"} onToggle={() => toggleMenu("edit")}>
-      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.comment.aria} onclick={() => void applyToggleComment()}>
+      <Button variant="menu-item" type="button" role="menuitem" aria-keyshortcuts={shortcuts.comment.aria} onclick={() => void applyToggleComment()}>
         <span>{shortcuts.comment.label}</span><kbd>{shortcuts.comment.keys}</kbd>
       </Button>
     </Menu>
     <Menu label="Run" id="run-menu" open={activeMenu === "run"} onToggle={() => toggleMenu("run")}>
-      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.run.aria} onclick={() => runProgram(false)}>
+      <Button variant="menu-item" type="button" role="menuitem" aria-keyshortcuts={shortcuts.run.aria} onclick={() => runProgram(false)}>
         <span>{shortcuts.run.label}</span><kbd>{shortcuts.run.keys}</kbd>
       </Button>
-      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts["run-tab"].aria} onclick={() => runProgram(true)}>
+      <Button variant="menu-item" type="button" role="menuitem" aria-keyshortcuts={shortcuts["run-tab"].aria} onclick={() => runProgram(true)}>
         <span>{shortcuts["run-tab"].label}</span><kbd>{shortcuts["run-tab"].keys}</kbd>
       </Button>
     </Menu>
     <Menu label="Help" id="help-menu" open={activeMenu === "help"} onToggle={() => toggleMenu("help")}>
-      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts["keyboard-shortcuts"].aria} onclick={showShortcutsDialog}>
+      <Button variant="menu-item" type="button" role="menuitem" aria-keyshortcuts={shortcuts["keyboard-shortcuts"].aria} onclick={showShortcutsDialog}>
         <span>{shortcuts["keyboard-shortcuts"].label}</span><kbd>{shortcuts["keyboard-shortcuts"].keys}</kbd>
       </Button>
-      <Button type="button" role="menuitem" aria-keyshortcuts={shortcuts.about.aria} onclick={showAboutDialog}>
+      <Button variant="menu-item" type="button" role="menuitem" aria-keyshortcuts={shortcuts.about.aria} onclick={showAboutDialog}>
         <span>{shortcuts.about.label}</span><kbd>{shortcuts.about.keys}</kbd>
       </Button>
     </Menu>
@@ -268,7 +268,7 @@
       <section class="emulator-panel" aria-label="Emulator">
         <div class="panel-heading">
           <span>Emulator</span>
-          <Button class="panel-close" type="button" aria-label="Close emulator" onclick={() => runningRom = null}>×</Button>
+          <Button variant="panel-close" type="button" aria-label="Close emulator" onclick={() => runningRom = null}>×</Button>
         </div>
         {#key runningRom}
           <Standalone rom={runningRom} />
@@ -280,7 +280,7 @@
       <section class="error-panel" aria-label="Run errors" role="alert">
         <div class="panel-heading">
           <span>Run errors</span>
-          <Button class="panel-close" type="button" aria-label="Close errors" onclick={() => compileError = ""}>×</Button>
+          <Button variant="panel-close" type="button" aria-label="Close errors" onclick={() => compileError = ""}>×</Button>
         </div>
         <pre>{compileError}</pre>
       </section>
@@ -292,7 +292,7 @@
   <div>
     <h2 id="about-dialog-title">TinyC8 IDE</h2>
     <div class="dialog-actions">
-      <Button type="button" onclick={() => aboutDialog.close()}>Close</Button>
+      <Button variant="dialog" type="button" onclick={() => aboutDialog.close()}>Close</Button>
     </div>
   </div>
 </Dialog>
@@ -310,6 +310,6 @@
     <div><dt>Close menus or this dialog</dt><dd><kbd>Esc</kbd></dd></div>
   </dl>
   <div class="dialog-actions">
-    <Button type="button" onclick={() => shortcutsDialog.close()}>Close</Button>
+    <Button variant="dialog" type="button" onclick={() => shortcutsDialog.close()}>Close</Button>
   </div>
 </Dialog>

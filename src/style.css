@@ -54,7 +54,6 @@ body {
   height: 100%;
 }
 
-button,
 select {
   font: inherit;
 }
@@ -81,32 +80,6 @@ select {
   display: flex;
 }
 
-.menu-trigger,
-.menu-dropdown button,
-.dialog-actions button {
-  color: inherit;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
-.menu-trigger {
-  padding: 0 12px;
-  color: var(--theme-accent);
-}
-
-.menu-trigger:hover,
-.menu-trigger[aria-expanded="true"],
-.menu-dropdown button:hover {
-  color: var(--theme-accent-bright);
-  background: var(--theme-hover-background);
-}
-
-.menu-trigger:disabled {
-  color: var(--theme-disabled-text);
-  cursor: default;
-}
-
 .menu-dropdown {
   position: absolute;
   top: 100%;
@@ -118,18 +91,6 @@ select {
   border: 1px solid var(--theme-border);
   border-radius: 4px;
   box-shadow: 0 8px 20px var(--theme-shadow);
-}
-
-.menu-dropdown button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  width: 100%;
-  padding: 7px 10px;
-  color: var(--theme-accent);
-  text-align: left;
-  border-radius: 3px;
 }
 
 .submenu-dropdown {
@@ -147,40 +108,6 @@ select {
 
 .submenu-menu-group {
   position: relative;
-}
-
-.submenu-dropdown button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  width: 100%;
-  padding: 7px 10px;
-  color: var(--theme-accent);
-  text-align: left;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.submenu-dropdown button:hover {
-  color: var(--theme-accent-bright);
-  background: var(--theme-hover-background);
-}
-
-.menu-dropdown kbd {
-  color: var(--theme-text-muted);
-  font: inherit;
-  font-size: 0.75em;
-  white-space: nowrap;
-}
-
-.submenu-dropdown kbd {
-  color: var(--theme-text-muted);
-  font: inherit;
-  font-size: 0.75em;
-  white-space: nowrap;
 }
 
 .workspace {
@@ -275,20 +202,6 @@ select {
 
 .standalone-display canvas:focus {
   outline: none;
-}
-
-.panel-close {
-  padding: 0 4px;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-.panel-close:hover {
-  color: var(--theme-accent-bright);
 }
 
 .error-panel {
@@ -514,22 +427,4 @@ select {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 20px;
-}
-
-.dialog-actions button {
-  padding: 7px 12px;
-  color: var(--theme-accent);
-  border: 1px solid var(--theme-control-border);
-  border-radius: 4px;
-}
-
-.dialog-actions button:hover {
-  color: var(--theme-accent-bright);
-  border-color: var(--theme-accent-dark);
-}
-
-.dialog-actions button[type="submit"] {
-  color: var(--theme-panel-background);
-  background: var(--theme-accent-bright);
-  border-color: var(--theme-accent-bright);
 }
