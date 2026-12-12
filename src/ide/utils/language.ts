@@ -1,4 +1,4 @@
-import { writable } from "svelte/store";
+import { createPreference } from "./preference.ts";
 
 export type Language = "en" | "ro";
 
@@ -107,8 +107,6 @@ export function translate(language: Language, key: TranslationKey): string {
   return translations[language][key];
 }
 
-const storageKey = "tinyc8-language";
-
 function parseLanguage(value: string | null): Language {
   if (value === "en" || value === "ro") {
     return value;
@@ -119,38 +117,8 @@ function parseLanguage(value: string | null): Language {
   return "en";
 }
 
-function loadLanguage(): Language {
-  try {
-    return parseLanguage(localStorage.getItem(storageKey));
-  } catch (error) {
-    console.error("Could not load the language preference.", error);
-    return "en";
-  }
-}
-
-const selected = writable<Language>(loadLanguage());
-selected.subscribe((value) => {
+export const language = createPreference("language", parseLanguage);
+language.subscribe((value) => {
   document.documentElement.lang = value;
   document.documentElement.dataset.language = value;
-});
-
-export const language = {
-  subscribe: selected.subscribe,
-  set(value: Language) {
-    selected.set(value);
-    try {
-      localStorage.setItem(storageKey, value);
-    } catch (error) {
-      console.error("Could not save the language preference.", error);
-    }
-  },
-};
-
-window.addEventListener("storage", (event) => {
-  if (
-    event.storageArea === localStorage &&
-    (event.key === storageKey || event.key === null)
-  ) {
-    selected.set(parseLanguage(event.newValue));
-  }
 });

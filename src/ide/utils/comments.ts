@@ -4,18 +4,22 @@ interface CommentResult {
   selectionEnd: number;
 }
 
+function lineOffsets(lines: string[]): number[] {
+  const offsets: number[] = [];
+  for (let index = 0, offset = 0; index < lines.length; index += 1) {
+    offsets.push(offset);
+    offset += lines[index].length + 1;
+  }
+  return offsets;
+}
+
 export function toggleComment(
   source: string,
   selectionStart: number,
   selectionEnd: number,
 ): CommentResult {
   const lines = source.split("\n");
-  const originalLineOffsets: number[] = [];
-
-  for (let index = 0, offset = 0; index < lines.length; index += 1) {
-    originalLineOffsets.push(offset);
-    offset += lines[index].length + 1;
-  }
+  const originalLineOffsets = lineOffsets(lines);
 
   const lineIndexAtOffset = (offset: number) => {
     for (let index = originalLineOffsets.length - 1; index >= 0; index -= 1) {
@@ -37,11 +41,10 @@ export function toggleComment(
   }
 
   const selectedLines = lines.slice(firstSelectedLine, lastSelectedLine + 1);
+  const nonEmptyLines = selectedLines.filter((line) => line.trim().length > 0);
   const shouldUncomment =
-    selectedLines.some((line) => line.trim().length > 0) &&
-    selectedLines
-      .filter((line) => line.trim().length > 0)
-      .every((line) => /^\s*\/\//.test(line));
+    nonEmptyLines.length > 0 &&
+    nonEmptyLines.every((line) => /^\s*\/\//.test(line));
   const lineEdits = new Map<
     number,
     { indent: number; removed: number; delta: number }
@@ -71,11 +74,7 @@ export function toggleComment(
     }
   }
 
-  const updatedLineOffsets: number[] = [];
-  for (let index = 0, offset = 0; index < lines.length; index += 1) {
-    updatedLineOffsets.push(offset);
-    offset += lines[index].length + 1;
-  }
+  const updatedLineOffsets = lineOffsets(lines);
 
   const mapSelectionOffset = (offset: number) => {
     const lineIndex = lineIndexAtOffset(offset);

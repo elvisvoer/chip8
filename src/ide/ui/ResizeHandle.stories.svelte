@@ -16,11 +16,8 @@
 </script>
 
 <Story name="Vertical" asChild>
-  <div
-    bind:this={verticalContainer}
-    style="display: flex; width: min(100%, 700px); height: 200px; border: 1px solid var(--theme-border)"
-  >
-    <div style={`flex: 1; padding: 12px`}>Main content</div>
+  <div bind:this={verticalContainer} class="story-container">
+    <div class="story-content">Main content</div>
     <ResizeHandle
       orientation="vertical"
       label="Resize panel"
@@ -30,7 +27,8 @@
     />
     <div
       id="storybook-panel"
-      style={`box-sizing: border-box; width: ${verticalSize}%; padding: 12px; background: var(--theme-panel-background)`}
+      class="story-panel"
+      style:width={`${verticalSize}%`}
     >
       Panel content
     </div>
@@ -38,11 +36,8 @@
 </Story>
 
 <Story name="Horizontal" asChild>
-  <div
-    bind:this={horizontalContainer}
-    style="display: flex; flex-direction: column; width: min(100%, 700px); height: 400px; border: 1px solid var(--theme-border)"
-  >
-    <div style="flex: 1; padding: 12px">Main content</div>
+  <div bind:this={horizontalContainer} class="story-container horizontal">
+    <div class="story-content">Main content</div>
     <ResizeHandle
       orientation="horizontal"
       label="Resize panel"
@@ -52,9 +47,35 @@
     />
     <div
       id="storybook-panel"
-      style={`box-sizing: border-box; height: ${horizontalSize}%; padding: 12px; background: var(--theme-panel-background)`}
+      class="story-panel"
+      style:height={`${horizontalSize}%`}
     >
       Panel content
     </div>
   </div>
 </Story>
+
+<style>
+  .story-container {
+    display: flex;
+    width: min(100%, 700px);
+    height: 200px;
+    border: 1px solid var(--theme-border);
+  }
+
+  .story-container.horizontal {
+    flex-direction: column;
+    height: 400px;
+  }
+
+  .story-content {
+    flex: 1;
+    padding: 12px;
+  }
+
+  .story-panel {
+    box-sizing: border-box;
+    padding: 12px;
+    background: var(--theme-panel-background);
+  }
+</style>

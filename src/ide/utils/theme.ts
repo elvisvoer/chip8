@@ -1,8 +1,7 @@
-import { writable } from "svelte/store";
+import { createPreference } from "./preference.ts";
 
 export type Theme = "system" | "dark" | "light";
 
-const storageKey = "tinyc8-theme";
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 let selectedTheme: Theme;
 
@@ -16,17 +15,8 @@ function parseTheme(value: string | null): Theme {
   return "system";
 }
 
-function loadTheme(): Theme {
-  try {
-    return parseTheme(localStorage.getItem(storageKey));
-  } catch (error) {
-    console.error("Could not load the theme preference.", error);
-    return "system";
-  }
-}
-
-const selected = writable<Theme>(loadTheme());
-selected.subscribe((value) => {
+export const theme = createPreference("theme", parseTheme);
+theme.subscribe((value) => {
   selectedTheme = value;
   document.documentElement.dataset.theme =
     value === "system" ? (systemDark.matches ? "dark" : "light") : value;
@@ -37,26 +27,5 @@ systemDark.addEventListener("change", () => {
     document.documentElement.dataset.theme = systemDark.matches
       ? "dark"
       : "light";
-  }
-});
-
-export const theme = {
-  subscribe: selected.subscribe,
-  set(value: Theme) {
-    selected.set(value);
-    try {
-      localStorage.setItem(storageKey, value);
-    } catch (error) {
-      console.error("Could not save the theme preference.", error);
-    }
-  },
-};
-
-window.addEventListener("storage", (event) => {
-  if (
-    event.storageArea === localStorage &&
-    (event.key === storageKey || event.key === null)
-  ) {
-    selected.set(parseTheme(event.newValue));
   }
 });

@@ -126,11 +126,11 @@ describe("theme preference", () => {
         Object.assign(new Event("storage"), { key, newValue, storageArea }),
       );
 
-    dispatch("other", "light", storage);
-    dispatch("tinyc8-theme", "light", {});
+    dispatch("other", "dark", storage);
+    dispatch("tinyc8-theme", "dark", {});
     expect(root.dataset.theme).toBe("light");
-    dispatch("tinyc8-theme", "light", storage);
-    expect(root.dataset.theme).toBe("light");
+    dispatch("tinyc8-theme", "dark", storage);
+    expect(root.dataset.theme).toBe("dark");
     dispatch(null, null, storage);
     expect(root.dataset.theme).toBe("light");
     expect(storage.setItem).not.toHaveBeenCalled();

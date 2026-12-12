@@ -1,4 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function setStoryTheme(page: Page, theme: "dark" | "light") {
+  await page.locator("html").evaluate((element, value) => {
+    element.dataset.theme = value;
+  }, theme);
+}
 
 test("menu opens and closes when an item is selected", async ({ page }) => {
   await page.goto("iframe.html?id=ide-ui-menu--interactive&viewMode=story");
@@ -78,9 +84,7 @@ for (const [theme, hoverColor] of [
     page,
   }) => {
     await page.goto("iframe.html?id=ide-ui-button--inverted&viewMode=story");
-    await page.locator("html").evaluate((element, value) => {
-      element.dataset.theme = value;
-    }, theme);
+    await setStoryTheme(page, theme);
     const button = page.getByRole("button", { name: "Close" });
     const styles = (element: HTMLElement) => {
       const style = getComputedStyle(element);
@@ -119,9 +123,7 @@ for (const [theme, hoverColor] of [
 for (const theme of ["dark", "light"] as const) {
   test(`icon button has no ${theme} hover background`, async ({ page }) => {
     await page.goto("iframe.html?id=ide-ui-button--icon-button&viewMode=story");
-    await page.locator("html").evaluate((element, value) => {
-      element.dataset.theme = value;
-    }, theme);
+    await setStoryTheme(page, theme);
     const button = page.getByRole("button", { name: "Close panel" });
     await page.mouse.move(0, 0);
     await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -146,9 +148,7 @@ test("panel switches tabs and can be closed and restored", async ({ page }) => {
 
 test("dark panel tabs retain their colors on hover", async ({ page }) => {
   await page.goto("iframe.html?id=ide-ui-panel--tabbed&viewMode=story");
-  await page.locator("html").evaluate((element) => {
-    element.dataset.theme = "dark";
-  });
+  await setStoryTheme(page, "dark");
   const active = page.getByRole("tab", { name: "Move First panel" });
   const inactive = page.getByRole("tab", { name: "Second" });
   await page.mouse.move(0, 0);

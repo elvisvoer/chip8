@@ -93,22 +93,12 @@
     if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
-    const increase =
-      edge === "left"
-        ? "ArrowRight"
-        : edge === "right"
-          ? "ArrowLeft"
-          : edge === "top"
-            ? "ArrowDown"
-            : "ArrowUp";
-    const decrease =
-      edge === "left"
-        ? "ArrowLeft"
-        : edge === "right"
-          ? "ArrowRight"
-          : edge === "top"
-            ? "ArrowUp"
-            : "ArrowDown";
+    const [increase, decrease] = {
+      left: ["ArrowRight", "ArrowLeft"],
+      right: ["ArrowLeft", "ArrowRight"],
+      top: ["ArrowDown", "ArrowUp"],
+      bottom: ["ArrowUp", "ArrowDown"],
+    }[edge];
     const step = event.shiftKey ? 10 : 1;
     if (event.key === increase) {
       value = clamp(value + step);
