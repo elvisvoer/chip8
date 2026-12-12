@@ -4,13 +4,14 @@
   import { compileProgram, romToHash } from "./utils/run.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
+  import { language, translate, type Language } from "./utils/language.ts";
   import MenuBar from "./MenuBar.svelte";
   import IdeDialogs from "./IdeDialogs.svelte";
   import Workspace from "./Workspace.svelte";
 
   let source = $state("");
   let currentFile = $state("");
-  let status = $state("Ready");
+  let status = $state(translate($language, "ready"));
   let isError = $state(false);
   let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
@@ -24,6 +25,7 @@
     showExamplesMenu: () => void;
     showPreferencesMenu: () => void;
     showThemeMenu: () => void;
+    showLanguageMenu: () => void;
   };
   let workspaceView: { cancelDrag: () => boolean };
 
@@ -84,6 +86,15 @@
       case "theme-light":
         selectTheme("light");
         break;
+      case "language":
+        menuBar.showLanguageMenu();
+        break;
+      case "language-en":
+        selectLanguage("en");
+        break;
+      case "language-ro":
+        selectLanguage("ro");
+        break;
       case "comment":
         closeMenus();
         void applyToggleComment();
@@ -112,6 +123,12 @@
   function selectTheme(value: Theme) {
     closeMenus();
     theme.set(value);
+  }
+
+  function selectLanguage(value: Language) {
+    closeMenus();
+    language.set(value);
+    status = translate(value, "ready");
   }
 
   function toggleEmulator() {
@@ -146,7 +163,7 @@
     );
     source = result.text;
     isError = false;
-    status = "Ready";
+    status = translate($language, "ready");
     await tick();
     editor.setSelectionRange(result.selectionStart, result.selectionEnd);
     editor.focus();
@@ -165,7 +182,7 @@
       source = await response.text();
       currentFile = filename;
       isError = false;
-      status = "Opened";
+      status = translate($language, "opened");
       await tick();
       editor.focus();
     } catch (error) {
@@ -176,7 +193,7 @@
   }
 
   function editorActivity() {
-    status = "Ready";
+    status = translate($language, "ready");
     isError = false;
   }
 
@@ -201,8 +218,7 @@
       url.hash = romToHash(rom);
       const tab = window.open(url.href, "_blank");
       if (!tab) {
-        compileError =
-          "Could not open a new tab. Check your browser's pop-up settings.";
+        compileError = translate($language, "popupBlocked");
         errorsVisible = true;
       } else {
         tab.opener = null;
@@ -222,6 +238,7 @@
     {emulatorVisible}
     {errorsVisible}
     currentTheme={$theme}
+    currentLanguage={$language}
     onOpenProgram={openProgram}
     onComment={applyToggleComment}
     onRun={runProgram}
@@ -230,6 +247,7 @@
     onShowShortcuts={showShortcutsDialog}
     onShowAbout={showAboutDialog}
     onSelectTheme={selectTheme}
+    onSelectLanguage={selectLanguage}
   />
   <Workspace
     bind:this={workspaceView}

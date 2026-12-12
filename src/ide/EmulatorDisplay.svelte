@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import Emulator from "../lib/emulator.ts";
   import { CanvasDisplay } from "../lib/display.ts";
+  import { language, translate } from "./utils/language.ts";
 
   let { rom }: { rom: Uint8Array } = $props();
   let canvas: HTMLCanvasElement;
@@ -124,11 +125,18 @@
 </script>
 
 <div class="emulator-display">
-  <canvas bind:this={canvas} tabindex="0" aria-label="CHIP-8 display"></canvas>
+  <canvas
+    bind:this={canvas}
+    tabindex="0"
+    aria-label={translate($language, "chip8Display")}
+  ></canvas>
   {#if runtimeError}
-    <div class="runtime-error" role="alert">Emulator error: {runtimeError}</div>
+    <div class="runtime-error" role="alert">
+      {translate($language, "emulatorError")}
+      {runtimeError}
+    </div>
   {/if}
-  <p>Click the display to play.</p>
+  <p>{translate($language, "clickDisplay")}</p>
   <pre class="key-mapping">___________________
 | CHIP-8 |   PC   |
 ‾‾‾‾‾‾‾‾‾|‾‾‾‾‾‾‾‾‾

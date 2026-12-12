@@ -1,5 +1,6 @@
 <script lang="ts">
   import { highlightTinyC8 } from "./utils/tinyc8.ts";
+  import { language, translate } from "./utils/language.ts";
   import Panel from "./ui/Panel.svelte";
 
   let {
@@ -25,7 +26,7 @@
   let highlighted = $derived(highlightTinyC8(source));
 </script>
 
-<Panel variant="editor" label="TinyC8 editor" {style}>
+<Panel variant="editor" label={translate($language, "tinyc8Editor")} {style}>
   <div class="editor-container">
     <pre id="syntax-highlight" aria-hidden="true"><code
         id="highlighted-code"
@@ -36,7 +37,7 @@
       id="code-editor"
       bind:this={element}
       bind:value={source}
-      aria-label="TinyC8 source editor"
+      aria-label={translate($language, "sourceEditor")}
       autocomplete="off"
       autocapitalize="off"
       autocorrect="off"
@@ -51,7 +52,9 @@
   </div>
   <div class="status-bar" role="status" aria-live="polite" data-error={isError}>
     <span>{status}</span>
-    <span id="current-file">{currentFile || "No file open"}</span>
+    <span id="current-file">
+      {currentFile || translate($language, "noFileOpen")}
+    </span>
   </div>
 </Panel>
 

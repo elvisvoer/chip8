@@ -1,0 +1,146 @@
+import { writable } from "svelte/store";
+
+export type Language = "en" | "ro";
+
+const translations = {
+  en: {
+    mainMenu: "Main menu",
+    file: "File",
+    edit: "Edit",
+    run: "Run",
+    runInNewTab: "Run in a new tab",
+    view: "View",
+    help: "Help",
+    examples: "Examples",
+    preferences: "Preferences",
+    theme: "Theme",
+    dark: "Dark",
+    light: "Light",
+    language: "Language",
+    english: "English",
+    romanian: "Romanian",
+    comment: "Toggle Comment",
+    emulator: "Emulator",
+    errors: "Errors",
+    keyboardShortcuts: "Keyboard Shortcuts",
+    about: "About",
+    close: "Close",
+    closeMenusOrDialog: "Close menus or this dialog",
+    tinyc8Editor: "TinyC8 editor",
+    sourceEditor: "TinyC8 source editor",
+    noFileOpen: "No file open",
+    ready: "Ready",
+    opened: "Opened",
+    noProgramRunning: "No program running.",
+    noRunErrors: "No run errors.",
+    closeEmulator: "Close emulator",
+    closeErrors: "Close errors",
+    chip8Display: "CHIP-8 display",
+    clickDisplay: "Click the display to play.",
+    emulatorError: "Emulator error:",
+    movePanel: "Move",
+    panel: "panel",
+    dragToMove:
+      "Drag to move; use arrows to move, Shift+arrow to dock, or Alt+arrow to resize",
+    resizeDock: "Resize docked panel split",
+    popupBlocked:
+      "Could not open a new tab. Check your browser's pop-up settings.",
+  },
+  ro: {
+    mainMenu: "Meniu principal",
+    file: "Fișier",
+    edit: "Editare",
+    run: "Rulează",
+    runInNewTab: "Rulează într-o filă nouă",
+    view: "Vizualizare",
+    help: "Ajutor",
+    examples: "Exemple",
+    preferences: "Preferințe",
+    theme: "Temă",
+    dark: "Întunecat",
+    light: "Luminos",
+    language: "Limba",
+    english: "Engleză",
+    romanian: "Română",
+    comment: "Comută comentariul",
+    emulator: "Emulator",
+    errors: "Erori",
+    keyboardShortcuts: "Comenzi rapide",
+    about: "Despre",
+    close: "Închide",
+    closeMenusOrDialog: "Închide meniurile sau această fereastră",
+    tinyc8Editor: "Editor TinyC8",
+    sourceEditor: "Editor sursă TinyC8",
+    noFileOpen: "Niciun fișier deschis",
+    ready: "Pregătit",
+    opened: "Deschis",
+    noProgramRunning: "Niciun program în execuție.",
+    noRunErrors: "Nicio eroare de execuție.",
+    closeEmulator: "Închide emulatorul",
+    closeErrors: "Închide erorile",
+    chip8Display: "Afișaj CHIP-8",
+    clickDisplay: "Apasă pe afișaj pentru a juca.",
+    emulatorError: "Eroare de emulator:",
+    movePanel: "Mută",
+    panel: "panoul",
+    dragToMove:
+      "Trage pentru mutare; folosește săgețile pentru mutare, Shift+săgeată pentru andocare sau Alt+săgeată pentru redimensionare",
+    resizeDock: "Redimensionează diviziunea panourilor",
+    popupBlocked:
+      "Nu s-a putut deschide o filă nouă. Verifică setările pentru ferestrele pop-up.",
+  },
+} as const;
+
+export type TranslationKey = keyof (typeof translations)["en"];
+
+export function translate(language: Language, key: TranslationKey): string {
+  return translations[language][key];
+}
+
+const storageKey = "tinyc8-language";
+
+function parseLanguage(value: string | null): Language {
+  if (value === "en" || value === "ro") {
+    return value;
+  }
+  if (value !== null) {
+    console.warn("Ignoring invalid saved language preference.");
+  }
+  return "en";
+}
+
+function loadLanguage(): Language {
+  try {
+    return parseLanguage(localStorage.getItem(storageKey));
+  } catch (error) {
+    console.error("Could not load the language preference.", error);
+    return "en";
+  }
+}
+
+const selected = writable<Language>(loadLanguage());
+selected.subscribe((value) => {
+  document.documentElement.lang = value;
+  document.documentElement.dataset.language = value;
+});
+
+export const language = {
+  subscribe: selected.subscribe,
+  set(value: Language) {
+    selected.set(value);
+    try {
+      localStorage.setItem(storageKey, value);
+    } catch (error) {
+      console.error("Could not save the language preference.", error);
+    }
+  },
+};
+
+window.addEventListener("storage", (event) => {
+  if (
+    event.storageArea === localStorage &&
+    (event.key === storageKey || event.key === null)
+  ) {
+    selected.set(parseLanguage(event.newValue));
+  }
+});

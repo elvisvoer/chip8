@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { language, translate } from "./utils/language.ts";
   import ResizeHandle from "./ui/ResizeHandle.svelte";
 
   let {
@@ -27,7 +28,7 @@
     <ResizeHandle
       orientation={horizontal ? "horizontal" : "vertical"}
       {edge}
-      label={`Resize ${members[0]}`}
+      label={`${translate($language, "resizeDock")} ${translate($language, members[0] === "emulator" ? "emulator" : "errors")}`}
       controls={`${members[0]}-panel`}
       {container}
       {reserved}
@@ -48,7 +49,7 @@
     {#if members.length === 2}
       <ResizeHandle
         orientation={horizontal ? "vertical" : "horizontal"}
-        label="Resize docked panel split"
+        label={translate($language, "resizeDock")}
         controls="errors-panel"
         container={element}
         bind:value={split}

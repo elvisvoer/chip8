@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Button from "./Button.svelte";
+  import { language, translate } from "../utils/language.ts";
 
   let {
     variant,
@@ -74,8 +75,8 @@
         class="panel-title"
         role="button"
         tabindex="0"
-        aria-label={`Move ${header.title} panel`}
-        title="Drag to move; use arrows to move, Shift+arrow to dock, or Alt+arrow to resize"
+        aria-label={`${translate($language, "movePanel")} ${header.title} ${translate($language, "panel")}`}
+        title={translate($language, "dragToMove")}
         onkeydown={onMoveKey}
       >
         {header.title}

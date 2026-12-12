@@ -28,6 +28,9 @@ describe("menu shortcuts", () => {
       },
       "theme-light",
     ],
+    [{ key: "G", code: "KeyG", altKey: true, shiftKey: true }, "language"],
+    [{ key: "E", code: "KeyE", altKey: true, shiftKey: true }, "language-en"],
+    [{ key: "R", code: "KeyR", altKey: true, shiftKey: true }, "language-ro"],
     [{ key: "P", code: "KeyP", altKey: true }, undefined],
     [
       { key: "P", code: "KeyP", altKey: true, shiftKey: true, ctrlKey: false },

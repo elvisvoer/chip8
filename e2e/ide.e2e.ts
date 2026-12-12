@@ -68,6 +68,42 @@ test("the examples submenu opens a bundled program", async ({ page }) => {
   await expect(editor).toBeFocused();
 });
 
+test("language preferences apply and persist", async ({ page, context }) => {
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("lang", "en");
+  await expect(root).toHaveAttribute("data-language", "en");
+
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  await page.locator('[aria-controls="preferences-menu"]').hover();
+  await page.locator('[aria-controls="language-menu"]').hover();
+  await expect(page.locator("#language-menu")).toBeVisible();
+
+  const english = page.getByRole("menuitemradio", { name: /^English/ });
+  const romanian = page.getByRole("menuitemradio", { name: /^Romanian/ });
+  await expect(english).toHaveAttribute("aria-checked", "true");
+  await expect(romanian).toHaveAttribute("aria-checked", "false");
+  await romanian.click();
+  await expect(root).toHaveAttribute("lang", "ro");
+  await expect(root).toHaveAttribute("data-language", "ro");
+  await expect(
+    page.getByRole("button", { name: "Fișier", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Fișier", exact: true }).click();
+  await page.locator('[aria-controls="preferences-menu"]').hover();
+  await expect(
+    page.getByRole("menuitem", { name: /Preferințe/ }),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(root).toHaveAttribute("lang", "ro");
+  await expect(root).toHaveAttribute("data-language", "ro");
+
+  const secondPage = await context.newPage();
+  await secondPage.goto("./");
+  await expect(secondPage.locator("html")).toHaveAttribute("lang", "ro");
+  await secondPage.close();
+});
+
 test("desktop menus switch on hover only while a menu is open", async ({
   page,
 }) => {
@@ -422,6 +458,9 @@ test("help lists each menu shortcut and opens by menu and keyboard", async ({
     ["Theme", "Ctrl/Cmd+Alt+Shift+T"],
     ["Dark", "Ctrl/Cmd+Alt+Shift+D"],
     ["Light", "Ctrl/Cmd+Alt+Shift+L"],
+    ["Language", "Ctrl/Cmd+Alt+Shift+G"],
+    ["English", "Ctrl/Cmd+Alt+Shift+E"],
+    ["Romanian", "Ctrl/Cmd+Alt+Shift+R"],
   ]) {
     const row = dialog
       .locator("dl > div")

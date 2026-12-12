@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createDockLayout } from "./dock-layout.svelte.ts";
+  import { language, translate } from "./utils/language.ts";
   import Standalone from "./Standalone.svelte";
   import Editor from "./Editor.svelte";
   import DockArea from "./DockArea.svelte";
@@ -133,7 +134,7 @@
   {/if}
   <Panel
     variant="standard"
-    label="Emulator"
+    label={translate($language, "emulator")}
     id="emulator-panel"
     hidden={!emulatorVisible}
     target={dockTarget("emulator")}
@@ -145,8 +146,8 @@
     onFloatingResize={(width, height) =>
       resizeFloatingPanel("emulator", width, height)}
     header={{
-      title: "Emulator",
-      closeLabel: "Close emulator",
+      title: translate($language, "emulator"),
+      closeLabel: translate($language, "closeEmulator"),
       onClose: () => (emulatorVisible = false),
     }}
   >
@@ -155,12 +156,12 @@
         <Standalone rom={runningRom} />
       {/key}
     {:else}
-      <p class="panel-empty">No program running.</p>
+      <p class="panel-empty">{translate($language, "noProgramRunning")}</p>
     {/if}
   </Panel>
   <Panel
     variant="standard"
-    label="Errors"
+    label={translate($language, "errors")}
     id="errors-panel"
     hidden={!errorsVisible}
     target={dockTarget("errors")}
@@ -173,15 +174,15 @@
     onFloatingResize={(width, height) =>
       resizeFloatingPanel("errors", width, height)}
     header={{
-      title: "Errors",
-      closeLabel: "Close errors",
+      title: translate($language, "errors"),
+      closeLabel: translate($language, "closeErrors"),
       onClose: () => (errorsVisible = false),
     }}
   >
     {#if compileError}
       <pre class="compile-error">{compileError}</pre>
     {:else}
-      <p class="panel-empty">No run errors.</p>
+      <p class="panel-empty">{translate($language, "noRunErrors")}</p>
     {/if}
   </Panel>
 </main>

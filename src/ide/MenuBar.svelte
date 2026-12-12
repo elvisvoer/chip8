@@ -2,6 +2,8 @@
   import { programs } from "./utils/tinyc8.ts";
   import { exampleProgramShortcut, shortcuts } from "./utils/shortcuts.ts";
   import type { Theme } from "./utils/theme.ts";
+  import type { Language } from "./utils/language.ts";
+  import { language, translate } from "./utils/language.ts";
   import Button from "./ui/Button.svelte";
   import Menu from "./ui/Menu.svelte";
 
@@ -11,6 +13,7 @@
     emulatorVisible,
     errorsVisible,
     currentTheme,
+    currentLanguage,
     onOpenProgram,
     onComment,
     onRun,
@@ -19,10 +22,12 @@
     onShowShortcuts,
     onShowAbout,
     onSelectTheme,
+    onSelectLanguage,
   }: {
     emulatorVisible: boolean;
     errorsVisible: boolean;
     currentTheme: Theme;
+    currentLanguage: Language;
     onOpenProgram: (filename: string) => void;
     onComment: () => void;
     onRun: (newTab: boolean) => void;
@@ -31,19 +36,23 @@
     onShowShortcuts: () => void;
     onShowAbout: () => void;
     onSelectTheme: (theme: Theme) => void;
+    onSelectLanguage: (language: Language) => void;
   } = $props();
 
   let activeMenu = $state<MenuName | null>(null);
   let examplesOpen = $state(false);
   let preferencesOpen = $state(false);
   let themeOpen = $state(false);
+  let languageOpen = $state(false);
   const themes: Theme[] = ["dark", "light"];
+  const languages: Language[] = ["en", "ro"];
 
   function openMenu(menu: MenuName) {
     activeMenu = menu;
     examplesOpen = false;
     preferencesOpen = false;
     themeOpen = false;
+    languageOpen = false;
   }
 
   function toggleMenu(menu: MenuName) {
@@ -70,6 +79,7 @@
     examplesOpen = false;
     preferencesOpen = false;
     themeOpen = false;
+    languageOpen = false;
   }
 
   function handleDocumentClick(event: MouseEvent) {
@@ -86,6 +96,7 @@
     examplesOpen = true;
     preferencesOpen = false;
     themeOpen = false;
+    languageOpen = false;
   }
 
   export function showPreferencesMenu() {
@@ -98,6 +109,13 @@
   export function showThemeMenu() {
     showPreferencesMenu();
     themeOpen = true;
+    languageOpen = false;
+  }
+
+  export function showLanguageMenu() {
+    showPreferencesMenu();
+    languageOpen = true;
+    themeOpen = false;
   }
 
   function setFileSubmenu(submenu: "examples" | "preferences", open: boolean) {
@@ -113,6 +131,7 @@
         examplesOpen = false;
       } else {
         themeOpen = false;
+        languageOpen = false;
       }
     }
   }
@@ -137,20 +156,65 @@
 
   function toggleThemeSubmenu() {
     themeOpen = desktopPointer() || !themeOpen;
+    if (themeOpen) {
+      languageOpen = false;
+    }
   }
 
   function setThemeSubmenuOnDesktop(open: boolean) {
     if (desktopPointer()) {
       themeOpen = open;
+      if (open) {
+        languageOpen = false;
+      }
     }
+  }
+
+  function toggleLanguageSubmenu() {
+    languageOpen = desktopPointer() || !languageOpen;
+    if (languageOpen) {
+      themeOpen = false;
+    }
+  }
+
+  function setLanguageSubmenuOnDesktop(open: boolean) {
+    if (desktopPointer()) {
+      languageOpen = open;
+      if (open) {
+        themeOpen = false;
+      }
+    }
+  }
+
+  function shortcutLabel(key: string): string {
+    const labels: Record<string, Parameters<typeof translate>[1]> = {
+      examples: "examples",
+      preferences: "preferences",
+      theme: "theme",
+      "theme-dark": "dark",
+      "theme-light": "light",
+      language: "language",
+      "language-en": "english",
+      "language-ro": "romanian",
+      comment: "comment",
+      run: "run",
+      "run-tab": "runInNewTab",
+      "view-emulator": "emulator",
+      "view-errors": "errors",
+      "keyboard-shortcuts": "keyboardShortcuts",
+      about: "about",
+    };
+    return labels[key]
+      ? translate($language, labels[key])
+      : shortcuts[key as keyof typeof shortcuts].label;
   }
 </script>
 
 <svelte:document onclick={handleDocumentClick} />
 
-<header class="menu-bar" aria-label="Main menu">
+<header class="menu-bar" aria-label={translate($language, "mainMenu")}>
   <Menu
-    label="File"
+    label={translate($language, "file")}
     id="file-menu"
     open={activeMenu === "file"}
     onToggle={() => toggleMenu("file")}
@@ -172,7 +236,7 @@
         aria-keyshortcuts={shortcuts.examples.aria}
         onclick={() => toggleFileSubmenu("examples")}
       >
-        <span>{shortcuts.examples.label}</span><kbd>
+        <span>{shortcutLabel("examples")}</span><kbd>
           {shortcuts.examples.keys}
         </kbd>
       </Button>
@@ -209,7 +273,7 @@
         aria-keyshortcuts={shortcuts.preferences.aria}
         onclick={() => toggleFileSubmenu("preferences")}
       >
-        <span>{shortcuts.preferences.label}</span><kbd>
+        <span>{shortcutLabel("preferences")}</span><kbd>
           {shortcuts.preferences.keys}
         </kbd>
       </Button>
@@ -231,7 +295,7 @@
               aria-keyshortcuts={shortcuts.theme.aria}
               onclick={toggleThemeSubmenu}
             >
-              <span>{shortcuts.theme.label}</span><kbd>
+              <span>{shortcutLabel("theme")}</span><kbd>
                 {shortcuts.theme.keys}
               </kbd>
             </Button>
@@ -251,7 +315,57 @@
                     aria-keyshortcuts={shortcut.aria}
                     onclick={() => onSelectTheme(option)}
                   >
-                    <span>{shortcut.label}</span><kbd>{shortcut.keys}</kbd>
+                    <span>
+                      {shortcutLabel(
+                        option === "dark" ? "theme-dark" : "theme-light",
+                      )}
+                    </span><kbd>{shortcut.keys}</kbd>
+                  </Button>
+                {/each}
+              </div>
+            {/if}
+          </div>
+          <div
+            class="submenu-menu-group"
+            role="presentation"
+            onpointerenter={() => setLanguageSubmenuOnDesktop(true)}
+            onpointerleave={() => setLanguageSubmenuOnDesktop(false)}
+          >
+            <Button
+              variant="menu-item"
+              type="button"
+              role="menuitem"
+              aria-haspopup="menu"
+              aria-expanded={languageOpen}
+              aria-controls="language-menu"
+              aria-keyshortcuts={shortcuts.language.aria}
+              onclick={toggleLanguageSubmenu}
+            >
+              <span>{shortcutLabel("language")}</span><kbd>
+                {shortcuts.language.keys}
+              </kbd>
+            </Button>
+            {#if languageOpen}
+              <div class="submenu-dropdown" id="language-menu" role="menu">
+                {#each languages as option}
+                  {@const shortcut =
+                    option === "en"
+                      ? shortcuts["language-en"]
+                      : shortcuts["language-ro"]}
+                  <Button
+                    variant="menu-item"
+                    type="button"
+                    role="menuitemradio"
+                    aria-label={shortcut.label}
+                    aria-checked={currentLanguage === option}
+                    aria-keyshortcuts={shortcut.aria}
+                    onclick={() => onSelectLanguage(option)}
+                  >
+                    <span>
+                      {shortcutLabel(
+                        option === "en" ? "language-en" : "language-ro",
+                      )}
+                    </span><kbd>{shortcut.keys}</kbd>
                   </Button>
                 {/each}
               </div>
@@ -262,7 +376,7 @@
     </div>
   </Menu>
   <Menu
-    label="Edit"
+    label={translate($language, "edit")}
     id="edit-menu"
     open={activeMenu === "edit"}
     onToggle={() => toggleMenu("edit")}
@@ -275,13 +389,13 @@
       aria-keyshortcuts={shortcuts.comment.aria}
       onclick={() => void onComment()}
     >
-      <span>{shortcuts.comment.label}</span><kbd>
+      <span>{shortcutLabel("comment")}</span><kbd>
         {shortcuts.comment.keys}
       </kbd>
     </Button>
   </Menu>
   <Menu
-    label="Run"
+    label={translate($language, "run")}
     id="run-menu"
     open={activeMenu === "run"}
     onToggle={() => toggleMenu("run")}
@@ -294,7 +408,7 @@
       aria-keyshortcuts={shortcuts.run.aria}
       onclick={() => onRun(false)}
     >
-      <span>{shortcuts.run.label}</span><kbd>{shortcuts.run.keys}</kbd>
+      <span>{shortcutLabel("run")}</span><kbd>{shortcuts.run.keys}</kbd>
     </Button>
     <Button
       variant="menu-item"
@@ -303,13 +417,13 @@
       aria-keyshortcuts={shortcuts["run-tab"].aria}
       onclick={() => onRun(true)}
     >
-      <span>{shortcuts["run-tab"].label}</span><kbd>
+      <span>{shortcutLabel("run-tab")}</span><kbd>
         {shortcuts["run-tab"].keys}
       </kbd>
     </Button>
   </Menu>
   <Menu
-    label="View"
+    label={translate($language, "view")}
     id="view-menu"
     open={activeMenu === "view"}
     onToggle={() => toggleMenu("view")}
@@ -323,7 +437,7 @@
       aria-keyshortcuts={shortcuts["view-emulator"].aria}
       onclick={onToggleEmulator}
     >
-      <span>{shortcuts["view-emulator"].label}</span><kbd>
+      <span>{shortcutLabel("view-emulator")}</span><kbd>
         {shortcuts["view-emulator"].keys}
       </kbd>
     </Button>
@@ -335,13 +449,13 @@
       aria-keyshortcuts={shortcuts["view-errors"].aria}
       onclick={onToggleErrors}
     >
-      <span>{shortcuts["view-errors"].label}</span><kbd>
+      <span>{shortcutLabel("view-errors")}</span><kbd>
         {shortcuts["view-errors"].keys}
       </kbd>
     </Button>
   </Menu>
   <Menu
-    label="Help"
+    label={translate($language, "help")}
     id="help-menu"
     open={activeMenu === "help"}
     onToggle={() => toggleMenu("help")}
@@ -354,7 +468,7 @@
       aria-keyshortcuts={shortcuts["keyboard-shortcuts"].aria}
       onclick={onShowShortcuts}
     >
-      <span>{shortcuts["keyboard-shortcuts"].label}</span><kbd>
+      <span>{shortcutLabel("keyboard-shortcuts")}</span><kbd>
         {shortcuts["keyboard-shortcuts"].keys}
       </kbd>
     </Button>
@@ -365,7 +479,7 @@
       aria-keyshortcuts={shortcuts.about.aria}
       onclick={onShowAbout}
     >
-      <span>{shortcuts.about.label}</span><kbd>{shortcuts.about.keys}</kbd>
+      <span>{shortcutLabel("about")}</span><kbd>{shortcuts.about.keys}</kbd>
     </Button>
   </Menu>
 </header>

@@ -16,6 +16,21 @@ export const shortcuts = {
     keys: "Ctrl/Cmd+Alt+Shift+T",
     aria: "Control+Alt+Shift+T Meta+Alt+Shift+T",
   },
+  language: {
+    label: "Language",
+    keys: "Ctrl/Cmd+Alt+Shift+G",
+    aria: "Control+Alt+Shift+G Meta+Alt+Shift+G",
+  },
+  "language-en": {
+    label: "English",
+    keys: "Ctrl/Cmd+Alt+Shift+E",
+    aria: "Control+Alt+Shift+E Meta+Alt+Shift+E",
+  },
+  "language-ro": {
+    label: "Romanian",
+    keys: "Ctrl/Cmd+Alt+Shift+R",
+    aria: "Control+Alt+Shift+R Meta+Alt+Shift+R",
+  },
   "theme-dark": {
     label: "Dark",
     keys: "Ctrl/Cmd+Alt+Shift+D",
@@ -81,6 +96,12 @@ export function shortcutAction(
           return "theme-dark";
         case "KeyL":
           return "theme-light";
+        case "KeyG":
+          return "language";
+        case "KeyE":
+          return "language-en";
+        case "KeyR":
+          return "language-ro";
       }
     }
     return undefined;

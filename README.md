@@ -25,6 +25,11 @@ remembered across reloads and tabs. Shortcuts are **Ctrl/Cmd+Alt+Shift+P** for
 Preferences, **Ctrl/Cmd+Alt+Shift+T** for Theme, **Ctrl/Cmd+Alt+Shift+D** for
 Dark, and **Ctrl/Cmd+Alt+Shift+L** for Light.
 
+Use **File > Preferences > Language** to choose English or Romanian. The choice is
+remembered across reloads and tabs. Shortcuts are **Ctrl/Cmd+Alt+Shift+G** for
+Language, **Ctrl/Cmd+Alt+Shift+E** for English, and
+**Ctrl/Cmd+Alt+Shift+R** for Romanian.
+
 Use **Run > Run** to compile and run the current editor contents in the
 side panel, or **Run > Run in a new tab** to open the compiled program in a
 separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8

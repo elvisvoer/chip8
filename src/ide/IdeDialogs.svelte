@@ -4,6 +4,7 @@
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import ListBox from "./ui/ListBox.svelte";
+  import { language, translate } from "./utils/language.ts";
 
   let {
     aboutDialog = $bindable(),
@@ -12,6 +13,27 @@
     aboutDialog: HTMLDialogElement;
     shortcutsDialog: HTMLDialogElement;
   } = $props();
+
+  function shortcutLabel(key: string): string {
+    const labels: Record<string, Parameters<typeof translate>[1]> = {
+      examples: "examples",
+      preferences: "preferences",
+      theme: "theme",
+      "theme-dark": "dark",
+      "theme-light": "light",
+      language: "language",
+      "language-en": "english",
+      "language-ro": "romanian",
+      comment: "comment",
+      run: "run",
+      "run-tab": "runInNewTab",
+      "view-emulator": "emulator",
+      "view-errors": "errors",
+      "keyboard-shortcuts": "keyboardShortcuts",
+      about: "about",
+    };
+    return labels[key] ? translate($language, labels[key]) : key;
+  }
 </script>
 
 <Dialog
@@ -27,7 +49,7 @@
         type="button"
         onclick={() => aboutDialog.close()}
       >
-        Close
+        {translate($language, "close")}
       </Button>
     </div>
   </div>
@@ -38,11 +60,13 @@
   labelledBy="shortcuts-dialog-title"
   bind:element={shortcutsDialog}
 >
-  <h2 id="shortcuts-dialog-title">Keyboard Shortcuts</h2>
+  <h2 id="shortcuts-dialog-title">
+    {translate($language, "keyboardShortcuts")}
+  </h2>
   <ListBox>
-    {#each Object.values(shortcuts) as shortcut}
+    {#each Object.entries(shortcuts) as [key, shortcut]}
       <div>
-        <dt>{shortcut.label}</dt>
+        <dt>{shortcutLabel(key)}</dt>
         <dd><kbd>{shortcut.keys}</kbd></dd>
       </div>
     {/each}
@@ -54,7 +78,7 @@
       </div>
     {/each}
     <div>
-      <dt>Close menus or this dialog</dt>
+      <dt>{translate($language, "closeMenusOrDialog")}</dt>
       <dd><kbd>Esc</kbd></dd>
     </div>
   </ListBox>
@@ -64,7 +88,7 @@
       type="button"
       onclick={() => shortcutsDialog.close()}
     >
-      Close
+      {translate($language, "close")}
     </Button>
   </div>
 </Dialog>
