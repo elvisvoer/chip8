@@ -112,6 +112,50 @@ test("editor shortcuts run the shared emulator in the panel and a new tab", asyn
   await expect(standalone.locator(".key-mapping")).toContainText("A 0 B F | z x c v");
 });
 
+test("emulator and error panels preserve their content and close actions", async ({ page }) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();");
+  await editor.press("Control+Enter");
+  const emulator = page.getByRole("region", { name: "Emulator" });
+  await expect(emulator.getByLabel("CHIP-8 display")).toBeVisible();
+
+  await editor.fill("V0 =");
+  await editor.press("Control+Enter");
+  const errors = page.getByRole("alert", { name: "Run errors" });
+  await expect(errors).toContainText("Incomplete TinyC8 program.");
+  await expect(emulator).toBeVisible();
+  const layout = (element: HTMLElement) => {
+    const style = getComputedStyle(element);
+    return {
+      display: style.display, direction: style.flexDirection, overflow: style.overflow, minWidth: style.minWidth,
+      borderTop: style.borderTop, borderLeft: style.borderLeft, background: style.backgroundColor,
+    };
+  };
+  expect(await errors.evaluate(layout)).toEqual(await emulator.evaluate(layout));
+  const headingStyle = (element: HTMLElement) => {
+    const style = getComputedStyle(element);
+    return {
+      display: style.display, padding: style.padding, color: style.color, background: style.backgroundColor,
+      font: style.font, border: style.borderBottom, height: style.height,
+    };
+  };
+  expect(await errors.locator(".panel-heading").evaluate(headingStyle))
+    .toEqual(await emulator.locator(".panel-heading").evaluate(headingStyle));
+  const topBorder = await errors.evaluate((element) => getComputedStyle(element).borderTop);
+  const separator = await errors.locator(".panel-heading").evaluate((element) => getComputedStyle(element).borderBottom);
+  expect(topBorder).toBe(separator);
+  await expect(errors).toHaveCSS("border-top-width", "1px");
+  const bounds = await errors.boundingBox();
+  const workArea = await page.locator(".work-area").boundingBox();
+  expect(bounds!.y).toBeGreaterThanOrEqual(workArea!.y + workArea!.height);
+  expect(bounds!.height).toBeGreaterThanOrEqual(100);
+  await errors.getByRole("button", { name: "Close errors" }).click();
+  await expect(errors).toBeHidden();
+  await emulator.getByRole("button", { name: "Close emulator" }).click();
+  await expect(emulator).toBeHidden();
+  await expect(editor).toHaveValue("V0 =");
+});
+
 test("standalone emulator maps the PC keyboard to CHIP-8 keys", async ({ page }) => {
   await page.goto("./#rom=f00a61006200f029d125120a");
   await page.reload();

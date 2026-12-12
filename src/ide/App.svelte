@@ -8,6 +8,7 @@
   import Dialog from "./ui/Dialog.svelte";
   import ListBox from "./ui/ListBox.svelte";
   import Menu from "./ui/Menu.svelte";
+  import Panel from "./ui/Panel.svelte";
 
   type MenuName = "file" | "edit" | "run" | "help";
 
@@ -236,7 +237,7 @@
 
   <main class="workspace">
     <div class="work-area">
-    <section class="editor-panel" aria-label="TinyC8 editor">
+    <Panel variant="editor" label="TinyC8 editor">
       <div class="editor-container">
         <pre id="syntax-highlight" aria-hidden="true"><code
             id="highlighted-code"
@@ -264,27 +265,21 @@
         <span>{status}</span>
         <span id="current-file">{currentFile || "No file open"}</span>
       </div>
-    </section>
+    </Panel>
     {#if runningRom}
-      <section class="emulator-panel" aria-label="Emulator">
-        <div class="panel-heading">
-          <span>Emulator</span>
-          <Button variant="panel-close" type="button" aria-label="Close emulator" onclick={() => runningRom = null}>×</Button>
-        </div>
+      <Panel variant="standard" label="Emulator" header={{ title: "Emulator", closeLabel: "Close emulator", onClose: () => runningRom = null }}>
         {#key runningRom}
           <Standalone rom={runningRom} />
         {/key}
-      </section>
+      </Panel>
     {/if}
     </div>
     {#if compileError}
-      <section class="error-panel" aria-label="Run errors" role="alert">
-        <div class="panel-heading">
-          <span>Run errors</span>
-          <Button variant="panel-close" type="button" aria-label="Close errors" onclick={() => compileError = ""}>×</Button>
-        </div>
-        <pre>{compileError}</pre>
-      </section>
+      <div class="bottom-panel">
+        <Panel variant="standard" label="Run errors" role="alert" header={{ title: "Run errors", closeLabel: "Close errors", onClose: () => compileError = "" }}>
+          <pre class="compile-error">{compileError}</pre>
+        </Panel>
+      </div>
     {/if}
   </main>
 </div>
@@ -325,5 +320,21 @@
     padding: 0 10px;
     background: var(--theme-background);
     border-bottom: 1px solid var(--theme-border);
+  }
+
+  .bottom-panel {
+    display: flex;
+    flex: 0 0 25%;
+    min-width: 0;
+    min-height: 100px;
+  }
+
+  .compile-error {
+    margin: 0;
+    padding: 12px;
+    color: var(--theme-error);
+    font-family: monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

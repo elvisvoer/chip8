@@ -14,7 +14,6 @@
   --theme-key-mapping: green;
   --theme-status-muted: #a3bda3;
   --theme-error: #ff8a80;
-  --theme-error-border: #b8584e;
   --theme-dialog-backdrop: #0009;
   --theme-shadow: #0009;
   --theme-selection: #396e398c;
@@ -68,18 +67,8 @@ select {
   display: flex;
   flex: 1;
   min-height: 0;
-}
-
-.editor-panel,
-.workspace {
-  display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.editor-panel {
-  flex: 1;
-  background: var(--theme-panel-background);
 }
 
 .work-area {
@@ -87,20 +76,6 @@ select {
   flex: 1;
   min-height: 0;
   min-width: 0;
-}
-
-.work-area > .editor-panel {
-  min-width: 0;
-}
-
-.emulator-panel {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  overflow: auto;
-  background: var(--theme-panel-background);
-  border-left: 1px solid var(--theme-border);
 }
 
 .emulator-display {
@@ -158,15 +133,6 @@ select {
   outline: none;
 }
 
-.error-panel {
-  flex: 0 0 25%;
-  min-height: 100px;
-  overflow: auto;
-  border-top: 1px solid var(--theme-error-border);
-  background: var(--theme-panel-background);
-}
-
-.error-panel pre,
 .runtime-error {
   margin: 0;
   padding: 12px;
@@ -174,17 +140,6 @@ select {
   font-family: monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.panel-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  color: var(--theme-accent-bright);
-  background: var(--theme-panel-background);
-  border-bottom: 1px solid var(--theme-border);
-  font-size: 0.85rem;
 }
 
 #current-file {
