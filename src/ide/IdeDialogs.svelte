@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { programs } from "./tinyc8.ts";
-  import { exampleProgramShortcut, shortcuts } from "./shortcuts.ts";
+  import { programs } from "./utils/tinyc8.ts";
+  import { exampleProgramShortcut, shortcuts } from "./utils/shortcuts.ts";
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import ListBox from "./ui/ListBox.svelte";

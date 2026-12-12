@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compileProgram, romFromHash, romToHash } from "./run.ts";
+import { compileProgram, romFromHash, romToHash } from "./utils/run.ts";
 
 describe("running TinyC8 programs", () => {
   it("compiles source into ROM bytes for the emulator", () => {

@@ -1,4 +1,4 @@
-import { compileTinyC8 } from "../lib/tinyc8/compiler.ts";
+import { compileTinyC8 } from "../../lib/tinyc8/compiler.ts";
 
 const maxRomSize = 4096 - 0x200;
 

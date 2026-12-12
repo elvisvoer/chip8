@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { programs } from "./tinyc8.ts";
-  import { exampleProgramShortcut, shortcuts } from "./shortcuts.ts";
-  import type { Theme } from "./theme.ts";
+  import { programs } from "./utils/tinyc8.ts";
+  import { exampleProgramShortcut, shortcuts } from "./utils/shortcuts.ts";
+  import type { Theme } from "./utils/theme.ts";
   import Button from "./ui/Button.svelte";
   import Menu from "./ui/Menu.svelte";
 

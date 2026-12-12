@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { highlightTinyC8 } from "./tinyc8.ts";
+  import { highlightTinyC8 } from "./utils/tinyc8.ts";
   import Panel from "./ui/Panel.svelte";
 
   let {
@@ -100,7 +100,6 @@
     display: block;
     width: max-content;
     min-width: 100%;
-    transform: translate(0, 0);
   }
 
   #highlighted-code::after {

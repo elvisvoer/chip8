@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { exampleProgramAction, shortcutAction } from "./shortcuts.ts";
-import { highlightTinyC8, toggleComment } from "./tinyc8.ts";
+import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
+import { highlightTinyC8, toggleComment } from "./utils/tinyc8.ts";
 
 describe("menu shortcuts", () => {
   const base = {
