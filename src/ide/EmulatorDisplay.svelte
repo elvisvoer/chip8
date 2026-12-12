@@ -145,3 +145,41 @@
  7 8 9 E | a s d f
  A 0 B F | z x c v</pre>
 </div>
+
+<style>
+  .emulator-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-height: 100%;
+  }
+
+  .emulator-display canvas {
+    display: block;
+    flex: 0 1 auto;
+    min-height: 64px;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    background: var(--theme-display-background);
+    image-rendering: pixelated;
+    object-fit: contain;
+  }
+
+  .emulator-display p {
+    margin: 8px 12px;
+    color: var(--theme-text-muted);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  .key-mapping {
+    margin: 0 12px 12px;
+    color: var(--theme-key-mapping);
+    font-family: monospace;
+    font-size: 1rem;
+    text-align: center;
+  }
+</style>

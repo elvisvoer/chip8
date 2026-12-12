@@ -10,7 +10,6 @@
   --theme-disabled-text: #858585;
   --theme-accent: #83d183;
   --theme-accent-bright: #ffd700;
-  --theme-accent-dark: #008000;
   --theme-status: #83c883;
   --theme-key-mapping: green;
   --theme-status-muted: #a3bda3;
@@ -53,7 +52,6 @@
   --theme-accent: #00465b;
   --theme-accent-bright: #32245f;
   --theme-inverted-hover: #806000;
-  --theme-accent-dark: #00465b;
   --theme-status: #00453d;
   --theme-key-mapping: #00453d;
   --theme-status-muted: #293c4f;
@@ -96,61 +94,6 @@ select {
   display: flex;
   flex-direction: column;
   height: 100%;
-}
-
-.emulator-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-height: 100%;
-}
-
-.emulator-display canvas {
-  display: block;
-  flex: 0 1 auto;
-  min-height: 64px;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  background: var(--theme-display-background);
-  image-rendering: pixelated;
-  object-fit: contain;
-}
-
-.emulator-display p {
-  margin: 8px 12px;
-  color: var(--theme-text-muted);
-  font-size: 0.78rem;
-  text-align: center;
-}
-
-.key-mapping {
-  margin: 0 12px 12px;
-  color: var(--theme-key-mapping);
-  font-family: monospace;
-  font-size: 1rem;
-  text-align: center;
-}
-
-.standalone-display {
-  display: flex;
-  flex: 1;
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-  overflow: auto;
-  background: var(--theme-background);
-}
-
-.standalone-display .emulator-display {
-  max-width: 1024px;
-  margin: auto;
-}
-
-.standalone-display canvas:focus {
-  outline: none;
 }
 
 .runtime-error {

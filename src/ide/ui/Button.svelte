@@ -66,9 +66,4 @@
     border: 1px solid currentColor;
     border-radius: 4px;
   }
-
-  button[data-variant="inverted"][type="submit"] {
-    color: var(--theme-panel-background);
-    background: var(--theme-accent-bright);
-  }
 </style>

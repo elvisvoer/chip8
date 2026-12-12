@@ -26,3 +26,24 @@
     <p class="runtime-error" role="alert">{result.error}</p>
   {/if}
 </svelte:element>
+
+<style>
+  .standalone-display {
+    display: flex;
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    background: var(--theme-background);
+  }
+
+  .standalone-display :global(.emulator-display) {
+    max-width: 1024px;
+    margin: auto;
+  }
+
+  .standalone-display :global(canvas:focus) {
+    outline: none;
+  }
+</style>

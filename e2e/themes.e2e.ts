@@ -41,12 +41,6 @@ test("menu and dialog button variants use the active theme", async ({
   await expect(close).toHaveCSS("color", "rgb(44, 55, 66)");
   await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(close).toHaveCSS("border-color", "rgb(44, 55, 66)");
-  await close.evaluate((button: HTMLButtonElement) => {
-    button.type = "submit";
-  });
-  await expect(close).toHaveCSS("color", "rgb(26, 26, 26)");
-  await expect(close).toHaveCSS("background-color", "rgb(44, 55, 66)");
-  await expect(close).toHaveCSS("border-color", "rgb(26, 26, 26)");
   await close.click();
 });
 
@@ -96,12 +90,10 @@ test("inverted button hover changes text and border in both themes", async ({
       button.blur();
     });
     const submit = await close.evaluate(styles);
+    expect(submit).toEqual(normal);
     await close.hover();
     const hoveredSubmit = await close.evaluate(styles);
-    expect(hoveredSubmit.background).toBe(submit.background);
-    expect(hoveredSubmit.color).toBe(submit.color);
-    expect(hoveredSubmit.border).toBe(submit.border);
-    expect(hoveredSubmit.shadow).toBe("none");
+    expect(hoveredSubmit).toEqual(hovered);
     await close.evaluate((button: HTMLButtonElement) => {
       button.type = "button";
     });
