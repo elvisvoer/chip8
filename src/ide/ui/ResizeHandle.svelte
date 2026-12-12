@@ -18,7 +18,9 @@
   let pointerId: number | undefined;
   let handle: HTMLDivElement;
   let minimum = $derived(
-    containerSize === 0 ? 0 : Math.min(50, minimumPaneSize / containerSize * 100),
+    containerSize === 0
+      ? 0
+      : Math.min(50, (minimumPaneSize / containerSize) * 100),
   );
 
   function clamp(size: number) {
@@ -26,7 +28,9 @@
   }
 
   $effect(() => {
-    if (!container) return;
+    if (!container) {
+      return;
+    }
     const observer = new ResizeObserver((entries) => {
       const rect = entries[0].contentRect;
       containerSize = orientation === "vertical" ? rect.width : rect.height;
@@ -37,16 +41,21 @@
   });
 
   function resizeFromPointer(event: PointerEvent) {
-    if (!container || containerSize === 0) return;
+    if (!container || containerSize === 0) {
+      return;
+    }
     const bounds = container.getBoundingClientRect();
-    const distance = orientation === "vertical"
-      ? bounds.right - event.clientX
-      : bounds.bottom - event.clientY;
-    value = clamp(distance / containerSize * 100);
+    const distance =
+      orientation === "vertical"
+        ? bounds.right - event.clientX
+        : bounds.bottom - event.clientY;
+    value = clamp((distance / containerSize) * 100);
   }
 
   function handlePointerDown(event: PointerEvent) {
-    if (event.button !== 0 || pointerId !== undefined) return;
+    if (event.button !== 0 || pointerId !== undefined) {
+      return;
+    }
     event.preventDefault();
     pointerId = event.pointerId;
     handle.setPointerCapture(event.pointerId);
@@ -54,23 +63,35 @@
   }
 
   function handlePointerMove(event: PointerEvent) {
-    if (event.pointerId === pointerId) resizeFromPointer(event);
+    if (event.pointerId === pointerId) {
+      resizeFromPointer(event);
+    }
   }
 
   function finishPointer(event: PointerEvent) {
-    if (event.pointerId === pointerId) pointerId = undefined;
+    if (event.pointerId === pointerId) {
+      pointerId = undefined;
+    }
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
     const increase = orientation === "vertical" ? "ArrowLeft" : "ArrowUp";
     const decrease = orientation === "vertical" ? "ArrowRight" : "ArrowDown";
     const step = event.shiftKey ? 10 : 1;
-    if (event.key === increase) value = clamp(value + step);
-    else if (event.key === decrease) value = clamp(value - step);
-    else if (event.key === "Home") value = minimum;
-    else if (event.key === "End") value = 100 - minimum;
-    else return;
+    if (event.key === increase) {
+      value = clamp(value + step);
+    } else if (event.key === decrease) {
+      value = clamp(value - step);
+    } else if (event.key === "Home") {
+      value = minimum;
+    } else if (event.key === "End") {
+      value = 100 - minimum;
+    } else {
+      return;
+    }
     event.preventDefault();
   }
 </script>

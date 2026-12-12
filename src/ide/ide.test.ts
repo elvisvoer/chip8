@@ -3,7 +3,14 @@ import { exampleProgramAction, shortcutAction } from "./shortcuts.ts";
 import { highlightTinyC8, toggleComment } from "./tinyc8.ts";
 
 describe("menu shortcuts", () => {
-  const base = { ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, key: "", code: "" };
+  const base = {
+    ctrlKey: true,
+    metaKey: false,
+    altKey: false,
+    shiftKey: false,
+    key: "",
+    code: "",
+  };
 
   it.each([
     [{ key: "e", code: "KeyE" }, "examples"],
@@ -11,12 +18,24 @@ describe("menu shortcuts", () => {
     [{ key: "Enter", code: "Enter" }, "run"],
     [{ key: "Enter", code: "Enter", shiftKey: true }, "run-tab"],
     [{ key: "F7", code: "F7", shiftKey: true }, "view-emulator"],
-    [{ key: "F8", code: "F8", shiftKey: true, ctrlKey: false, metaKey: true }, "view-errors"],
+    [
+      { key: "F8", code: "F8", shiftKey: true, ctrlKey: false, metaKey: true },
+      "view-errors",
+    ],
     [{ key: "F7", code: "F7" }, undefined],
     [{ key: "F8", code: "F8", shiftKey: true, altKey: true }, undefined],
     [{ key: "<", code: "Comma", shiftKey: true }, "keyboard-shortcuts"],
     [{ key: ",", code: "Comma" }, undefined],
-    [{ key: "<", code: "Comma", shiftKey: true, ctrlKey: false, metaKey: true }, "keyboard-shortcuts"],
+    [
+      {
+        key: "<",
+        code: "Comma",
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: true,
+      },
+      "keyboard-shortcuts",
+    ],
     [{ key: ">", code: "Period", shiftKey: true }, "about"],
     [{ key: ".", code: "Period" }, undefined],
     [{ key: "Enter", code: "Enter", altKey: true }, undefined],
@@ -27,13 +46,28 @@ describe("menu shortcuts", () => {
   });
 
   describe("example shortcuts", () => {
-    const base = { ctrlKey: true, metaKey: false, altKey: true, shiftKey: false, key: "", code: "" };
+    const base = {
+      ctrlKey: true,
+      metaKey: false,
+      altKey: true,
+      shiftKey: false,
+      key: "",
+      code: "",
+    };
 
     it("maps numbered example shortcuts and ignores indexes outside the list", () => {
-      expect(exampleProgramAction({ ...base, key: "1", code: "Digit1" }, 11)).toBe(0);
-      expect(exampleProgramAction({ ...base, key: "0", code: "Digit0" }, 11)).toBe(9);
-      expect(exampleProgramAction({ ...base, key: "-", code: "Minus" }, 11)).toBe(10);
-      expect(exampleProgramAction({ ...base, key: "2", code: "Digit2" }, 1)).toBeUndefined();
+      expect(
+        exampleProgramAction({ ...base, key: "1", code: "Digit1" }, 11),
+      ).toBe(0);
+      expect(
+        exampleProgramAction({ ...base, key: "0", code: "Digit0" }, 11),
+      ).toBe(9);
+      expect(
+        exampleProgramAction({ ...base, key: "-", code: "Minus" }, 11),
+      ).toBe(10);
+      expect(
+        exampleProgramAction({ ...base, key: "2", code: "Digit2" }, 1),
+      ).toBeUndefined();
     });
   });
 });
@@ -67,7 +101,9 @@ describe("toggleComment", () => {
 
 describe("highlightTinyC8", () => {
   it("highlights TinyC8 tokens and safely escapes source text", () => {
-    const highlighted = highlightTinyC8('if (V0 == 0x01) { draw(V0, V1, 0x1); } // <note>');
+    const highlighted = highlightTinyC8(
+      "if (V0 == 0x01) { draw(V0, V1, 0x1); } // <note>",
+    );
 
     expect(highlighted).toContain('<span class="syntax-keyword">if</span>');
     expect(highlighted).toContain('<span class="syntax-register">V0</span>');

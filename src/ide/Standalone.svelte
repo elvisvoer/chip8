@@ -4,12 +4,17 @@
 
   let { rom: providedRom }: { rom?: Uint8Array } = $props();
   let result = $derived.by(() => {
-    if (providedRom) return { rom: providedRom, error: "" };
+    if (providedRom) {
+      return { rom: providedRom, error: "" };
+    }
     try {
       return { rom: romFromHash(window.location.hash), error: "" };
     } catch (cause) {
       console.error(cause);
-      return { rom: undefined, error: cause instanceof Error ? cause.message : String(cause) };
+      return {
+        rom: undefined,
+        error: cause instanceof Error ? cause.message : String(cause),
+      };
     }
   });
 </script>

@@ -27,7 +27,14 @@
   {#if header}
     <div class="panel-heading">
       <span>{header.title}</span>
-      <Button variant="panel-close" type="button" aria-label={header.closeLabel} onclick={header.onClose}>×</Button>
+      <Button
+        variant="panel-close"
+        type="button"
+        aria-label={header.closeLabel}
+        onclick={header.onClose}
+      >
+        ×
+      </Button>
     </div>
   {/if}
   {@render children()}

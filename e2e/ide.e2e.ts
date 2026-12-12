@@ -4,10 +4,18 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("menu and dialog button variants use the active theme", async ({ page }) => {
+test("menu and dialog button variants use the active theme", async ({
+  page,
+}) => {
   await page.evaluate(() => {
-    document.documentElement.style.setProperty("--theme-accent", "rgb(11, 22, 33)");
-    document.documentElement.style.setProperty("--theme-accent-bright", "rgb(44, 55, 66)");
+    document.documentElement.style.setProperty(
+      "--theme-accent",
+      "rgb(11, 22, 33)",
+    );
+    document.documentElement.style.setProperty(
+      "--theme-accent-bright",
+      "rgb(44, 55, 66)",
+    );
   });
 
   const file = page.getByRole("button", { name: "File" });
@@ -23,14 +31,20 @@ test("menu and dialog button variants use the active theme", async ({ page }) =>
   await expect(example).toHaveCSS("color", "rgb(44, 55, 66)");
 
   await page.keyboard.press("Control+Shift+Period");
-  const close = page.getByRole("dialog", { name: "TinyC8 IDE" }).getByRole("button", { name: "Close" });
+  const close = page
+    .getByRole("dialog", { name: "TinyC8 IDE" })
+    .getByRole("button", { name: "Close" });
   await expect(close).toHaveCSS("color", "rgb(11, 22, 33)");
   await expect(close).toHaveCSS("border-color", "rgb(11, 22, 33)");
   await close.hover();
   await expect(close).toHaveCSS("color", "rgb(44, 55, 66)");
   await expect(close).toHaveCSS("border-color", "rgb(44, 55, 66)");
-  await close.evaluate((button: HTMLButtonElement) => { button.type = "submit"; });
-  const submitColor = await close.evaluate((button) => getComputedStyle(button).color);
+  await close.evaluate((button: HTMLButtonElement) => {
+    button.type = "submit";
+  });
+  const submitColor = await close.evaluate(
+    (button) => getComputedStyle(button).color,
+  );
   await expect(close).toHaveCSS("border-color", submitColor);
   await close.click();
 });
@@ -41,35 +55,50 @@ test("the examples submenu opens a bundled program", async ({ page }) => {
   await page.getByRole("button", { name: "File" }).click();
   await expect(page.locator("#file-menu")).toHaveCSS("position", "absolute");
   await page.getByRole("menuitem", { name: /Examples/ }).hover();
-  await expect(page.locator("#examples-menu")).toHaveCSS("position", "absolute");
-  await expect(page.locator(".submenu-menu-group")).toHaveCSS("position", "relative");
+  await expect(page.locator("#examples-menu")).toHaveCSS(
+    "position",
+    "absolute",
+  );
+  await expect(page.locator(".submenu-menu-group")).toHaveCSS(
+    "position",
+    "relative",
+  );
   await page.getByRole("menuitem", { name: /chip8-picture\.tc8/ }).click();
   await expect(page.getByRole("status")).toContainText("chip8-picture.tc8");
   await expect(editor).toHaveValue(/pictureData/);
   await expect(editor).toBeFocused();
 });
 
-test("help lists each menu shortcut and opens by menu and keyboard", async ({ page }) => {
+test("help lists each menu shortcut and opens by menu and keyboard", async ({
+  page,
+}) => {
   const menuItems: { label: string; keys: string }[] = [];
   for (const menu of ["File", "Edit", "Run", "View", "Help"]) {
     await page.getByRole("button", { name: menu, exact: true }).click();
     const items = page.locator('[role="menuitem"], [role="menuitemcheckbox"]');
-    for (let i = 0; i < await items.count(); i++) {
+    for (let i = 0; i < (await items.count()); i++) {
       const item = items.nth(i);
-      await expect(item).toHaveAttribute("aria-keyshortcuts", /Control\+.*Meta\+/);
+      await expect(item).toHaveAttribute(
+        "aria-keyshortcuts",
+        /Control\+.*Meta\+/,
+      );
       menuItems.push({
         label: await item.locator("span").innerText(),
         keys: await item.locator("kbd").innerText(),
       });
     }
-    if (menu !== "Help") await page.keyboard.press("Escape");
+    if (menu !== "Help") {
+      await page.keyboard.press("Escape");
+    }
   }
 
   await page.getByRole("menuitem", { name: /Keyboard Shortcuts/ }).click();
   const dialog = page.getByRole("dialog", { name: "Keyboard Shortcuts" });
   await expect(dialog).toBeVisible();
   for (const item of menuItems) {
-    const row = dialog.locator("dl > div").filter({ has: page.getByText(item.label, { exact: true }) });
+    const row = dialog
+      .locator("dl > div")
+      .filter({ has: page.getByText(item.label, { exact: true }) });
     await expect(row.locator("kbd")).toHaveText(item.keys);
   }
   await expect(dialog).toContainText("Esc");
@@ -83,7 +112,13 @@ test("help lists each menu shortcut and opens by menu and keyboard", async ({ pa
 });
 
 test("View toggles panels and retains their contents", async ({ page }) => {
-  await expect(page.locator(".menu-bar > .menu-group > button")).toHaveText(["File", "Edit", "Run", "View", "Help"]);
+  await expect(page.locator(".menu-bar > .menu-group > button")).toHaveText([
+    "File",
+    "Edit",
+    "Run",
+    "View",
+    "Help",
+  ]);
   const view = page.getByRole("button", { name: "View", exact: true });
   const emulator = page.locator("#emulator-panel");
   await expect(emulator).toBeHidden();
@@ -97,7 +132,9 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await view.click();
   await expect(emulatorItem).toHaveAttribute("aria-checked", "true");
   await errorsItem.click();
-  await expect(page.getByRole("region", { name: "Run errors" })).toContainText("No run errors.");
+  await expect(page.getByRole("region", { name: "Run errors" })).toContainText(
+    "No run errors.",
+  );
   await page.keyboard.press("Control+Shift+F8");
   await expect(page.getByRole("region", { name: "Run errors" })).toHaveCount(0);
 
@@ -106,10 +143,14 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await editor.press("Control+Enter");
   const canvas = emulator.getByLabel("CHIP-8 display");
   await expect(canvas).toBeVisible();
-  await canvas.evaluate((element) => { element.dataset.original = "yes"; });
+  await canvas.evaluate((element) => {
+    element.dataset.original = "yes";
+  });
   await page.keyboard.press("Control+Shift+F7");
   await expect(emulator).toBeHidden();
-  await expect(page.getByRole("separator", { name: "Resize emulator" })).toHaveCount(0);
+  await expect(
+    page.getByRole("separator", { name: "Resize emulator" }),
+  ).toHaveCount(0);
   await view.click();
   await expect(emulatorItem).toHaveAttribute("aria-checked", "false");
   await emulatorItem.click();
@@ -137,7 +178,10 @@ test("View toggles panels and retains their contents", async ({ page }) => {
   await expect(errors).toHaveCount(0);
 });
 
-test("editor shortcuts run the shared emulator in the panel and a new tab", async ({ page, context }) => {
+test("editor shortcuts run the shared emulator in the panel and a new tab", async ({
+  page,
+  context,
+}) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();\nfor (;;) {}");
   await editor.press("Control+/");
@@ -151,10 +195,17 @@ test("editor shortcuts run the shared emulator in the panel and a new tab", asyn
   await expect(panel).toContainText("A 0 B F | z x c v");
 
   await page.setViewportSize({ width: 1200, height: 400 });
-  const bounds = await panel.locator(".standalone-display").evaluate((element) => {
-    const canvas = element.querySelector("canvas")!;
-    return { viewportHeight: element.clientHeight, scrollHeight: element.scrollHeight, width: canvas.clientWidth, height: canvas.clientHeight };
-  });
+  const bounds = await panel
+    .locator(".standalone-display")
+    .evaluate((element) => {
+      const canvas = element.querySelector("canvas")!;
+      return {
+        viewportHeight: element.clientHeight,
+        scrollHeight: element.scrollHeight,
+        width: canvas.clientWidth,
+        height: canvas.clientHeight,
+      };
+    });
   expect(bounds.scrollHeight).toBeLessThanOrEqual(bounds.viewportHeight);
   expect(bounds.width / bounds.height).toBeCloseTo(2, 1);
 
@@ -164,10 +215,14 @@ test("editor shortcuts run the shared emulator in the panel and a new tab", asyn
   await standalone.waitForLoadState();
   await expect(standalone).toHaveURL(/#rom=[0-9a-f]+$/);
   await expect(standalone.getByLabel("CHIP-8 display")).toBeVisible();
-  await expect(standalone.locator(".key-mapping")).toContainText("A 0 B F | z x c v");
+  await expect(standalone.locator(".key-mapping")).toContainText(
+    "A 0 B F | z x c v",
+  );
 });
 
-test("emulator and error panels preserve their content and close actions", async ({ page }) => {
+test("emulator and error panels preserve their content and close actions", async ({
+  page,
+}) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();");
   await editor.press("Control+Enter");
@@ -182,25 +237,47 @@ test("emulator and error panels preserve their content and close actions", async
   const layout = (element: HTMLElement) => {
     const style = getComputedStyle(element);
     return {
-      display: style.display, direction: style.flexDirection, overflow: style.overflow,
-      borderTop: style.borderTop, borderLeft: style.borderLeft, background: style.backgroundColor,
+      display: style.display,
+      direction: style.flexDirection,
+      overflow: style.overflow,
+      borderTop: style.borderTop,
+      borderLeft: style.borderLeft,
+      background: style.backgroundColor,
     };
   };
-  expect(await errors.evaluate(layout)).toEqual(await emulator.evaluate(layout));
+  expect(await errors.evaluate(layout)).toEqual(
+    await emulator.evaluate(layout),
+  );
   const headingStyle = (element: HTMLElement) => {
     const style = getComputedStyle(element);
     return {
-      display: style.display, padding: style.padding, color: style.color, background: style.backgroundColor,
-      font: style.font, border: style.borderBottom, height: style.height,
+      display: style.display,
+      padding: style.padding,
+      color: style.color,
+      background: style.backgroundColor,
+      font: style.font,
+      border: style.borderBottom,
+      height: style.height,
     };
   };
-  expect(await errors.locator(".panel-heading").evaluate(headingStyle))
-    .toEqual(await emulator.locator(".panel-heading").evaluate(headingStyle));
-  await expect(errors.locator(".panel-heading span")).toHaveCSS("user-select", "none");
-  await expect(emulator.locator(".panel-heading span")).toHaveCSS("user-select", "none");
+  expect(await errors.locator(".panel-heading").evaluate(headingStyle)).toEqual(
+    await emulator.locator(".panel-heading").evaluate(headingStyle),
+  );
+  await expect(errors.locator(".panel-heading span")).toHaveCSS(
+    "user-select",
+    "none",
+  );
+  await expect(emulator.locator(".panel-heading span")).toHaveCSS(
+    "user-select",
+    "none",
+  );
   await expect(errors.locator("pre")).not.toHaveCSS("user-select", "none");
-  const topBorder = await errors.evaluate((element) => getComputedStyle(element).borderTop);
-  const separator = await errors.locator(".panel-heading").evaluate((element) => getComputedStyle(element).borderBottom);
+  const topBorder = await errors.evaluate(
+    (element) => getComputedStyle(element).borderTop,
+  );
+  const separator = await errors
+    .locator(".panel-heading")
+    .evaluate((element) => getComputedStyle(element).borderBottom);
   expect(topBorder).toBe(separator);
   await expect(errors).toHaveCSS("border-top-width", "1px");
   const bounds = await errors.boundingBox();
@@ -214,9 +291,16 @@ test("emulator and error panels preserve their content and close actions", async
   await expect(editor).toHaveValue("V0 =");
 });
 
-test("panel dividers resize with pointer and keyboard while keeping both panes usable", async ({ page }) => {
+test("panel dividers resize with pointer and keyboard while keeping both panes usable", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1200, height: 700 });
-  await page.evaluate(() => document.documentElement.style.setProperty("--theme-accent", "rgb(11, 22, 33)"));
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty(
+      "--theme-accent",
+      "rgb(11, 22, 33)",
+    ),
+  );
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   await editor.fill("clear();");
   await editor.press("Control+Enter");
@@ -231,26 +315,45 @@ test("panel dividers resize with pointer and keyboard while keeping both panes u
 
   const initialWidth = (await emulator.boundingBox())!.width;
   const verticalBounds = (await vertical.boundingBox())!;
-  const editorBounds = (await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!;
-  expect((await emulator.boundingBox())!.x).toBeCloseTo(editorBounds.x + editorBounds.width, 0);
+  const editorBounds = (await page
+    .getByRole("region", { name: "TinyC8 editor" })
+    .boundingBox())!;
+  expect((await emulator.boundingBox())!.x).toBeCloseTo(
+    editorBounds.x + editorBounds.width,
+    0,
+  );
   await page.mouse.move(0, 0);
   await expect(vertical).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(emulator).toHaveCSS("border-left-width", "1px");
-  await page.mouse.move(verticalBounds.x + 3, verticalBounds.y + verticalBounds.height / 2);
+  await page.mouse.move(
+    verticalBounds.x + 3,
+    verticalBounds.y + verticalBounds.height / 2,
+  );
   await expect(vertical).toHaveCSS("background-color", "rgb(11, 22, 33)");
   expect((await emulator.boundingBox())!.width).toBe(initialWidth);
   await page.mouse.down();
-  await page.mouse.move(verticalBounds.x - 100, verticalBounds.y + verticalBounds.height / 2, { steps: 5 });
+  await page.mouse.move(
+    verticalBounds.x - 100,
+    verticalBounds.y + verticalBounds.height / 2,
+    { steps: 5 },
+  );
   await page.mouse.up();
-  expect((await emulator.boundingBox())!.width).toBeGreaterThan(initialWidth + 80);
-  expect(Number(await vertical.getAttribute("aria-valuenow"))).toBeGreaterThan(50);
+  expect((await emulator.boundingBox())!.width).toBeGreaterThan(
+    initialWidth + 80,
+  );
+  expect(Number(await vertical.getAttribute("aria-valuenow"))).toBeGreaterThan(
+    50,
+  );
 
   const draggedWidth = (await emulator.boundingBox())!.width;
   await vertical.focus();
   await vertical.press("ArrowRight");
   expect((await emulator.boundingBox())!.width).toBeLessThan(draggedWidth);
   await vertical.press("End");
-  expect((await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!.width).toBeGreaterThanOrEqual(99);
+  expect(
+    (await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!
+      .width,
+  ).toBeGreaterThanOrEqual(99);
 
   await editor.fill("V0 =");
   await editor.press("Control+Enter");
@@ -261,18 +364,32 @@ test("panel dividers resize with pointer and keyboard while keeping both panes u
   const initialHeight = (await errors.boundingBox())!.height;
   const horizontalBounds = (await horizontal.boundingBox())!;
   const workAreaBounds = (await page.locator(".work-area").boundingBox())!;
-  expect((await errors.boundingBox())!.y).toBeCloseTo(workAreaBounds.y + workAreaBounds.height, 0);
+  expect((await errors.boundingBox())!.y).toBeCloseTo(
+    workAreaBounds.y + workAreaBounds.height,
+    0,
+  );
   await page.mouse.move(0, 0);
   await expect(horizontal).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(errors).toHaveCSS("border-top-width", "1px");
-  await page.mouse.move(horizontalBounds.x + horizontalBounds.width / 2, horizontalBounds.y + 3);
+  await page.mouse.move(
+    horizontalBounds.x + horizontalBounds.width / 2,
+    horizontalBounds.y + 3,
+  );
   await expect(horizontal).toHaveCSS("background-color", "rgb(11, 22, 33)");
   expect((await errors.boundingBox())!.height).toBe(initialHeight);
   await page.mouse.down();
-  await page.mouse.move(horizontalBounds.x + horizontalBounds.width / 2, horizontalBounds.y - 80, { steps: 5 });
+  await page.mouse.move(
+    horizontalBounds.x + horizontalBounds.width / 2,
+    horizontalBounds.y - 80,
+    { steps: 5 },
+  );
   await page.mouse.up();
-  expect((await errors.boundingBox())!.height).toBeGreaterThan(initialHeight + 60);
-  expect(Number(await horizontal.getAttribute("aria-valuenow"))).toBeGreaterThan(25);
+  expect((await errors.boundingBox())!.height).toBeGreaterThan(
+    initialHeight + 60,
+  );
+  expect(
+    Number(await horizontal.getAttribute("aria-valuenow")),
+  ).toBeGreaterThan(25);
   const draggedHeight = (await errors.boundingBox())!.height;
   await horizontal.focus();
   await horizontal.press("ArrowDown");
@@ -282,8 +399,13 @@ test("panel dividers resize with pointer and keyboard while keeping both panes u
 
   await page.setViewportSize({ width: 320, height: 300 });
   await horizontal.press("End");
-  expect((await page.locator(".work-area").boundingBox())!.height).toBeGreaterThanOrEqual(99);
-  expect((await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!.width).toBeGreaterThanOrEqual(99);
+  expect(
+    (await page.locator(".work-area").boundingBox())!.height,
+  ).toBeGreaterThanOrEqual(99);
+  expect(
+    (await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!
+      .width,
+  ).toBeGreaterThanOrEqual(99);
   expect((await emulator.boundingBox())!.width).toBeGreaterThanOrEqual(99);
   await errors.getByRole("button", { name: "Close errors" }).click();
   await expect(horizontal).toHaveCount(0);
@@ -292,7 +414,9 @@ test("panel dividers resize with pointer and keyboard while keeping both panes u
   await expect(editor).toHaveValue("V0 =");
 });
 
-test("standalone emulator maps the PC keyboard to CHIP-8 keys", async ({ page }) => {
+test("standalone emulator maps the PC keyboard to CHIP-8 keys", async ({
+  page,
+}) => {
   await page.goto("./#rom=f00a61006200f029d125120a");
   await page.reload();
   const canvas = page.getByLabel("CHIP-8 display");

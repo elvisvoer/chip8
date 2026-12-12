@@ -1,9 +1,14 @@
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
 
-  type Variant = "default" | "menu-trigger" | "menu-item" | "inverted" | "panel-close";
+  type Variant =
+    "default" | "menu-trigger" | "menu-item" | "inverted" | "panel-close";
 
-  let { children, variant = "default", ...attributes }: HTMLButtonAttributes & {
+  let {
+    children,
+    variant = "default",
+    ...attributes
+  }: HTMLButtonAttributes & {
     variant?: Variant;
   } = $props();
 </script>
@@ -24,7 +29,11 @@
     cursor: pointer;
   }
 
-  button:is([data-variant="menu-trigger"], [data-variant="menu-item"], [data-variant="inverted"]) {
+  button:is(
+    [data-variant="menu-trigger"],
+    [data-variant="menu-item"],
+    [data-variant="inverted"]
+  ) {
     color: var(--theme-accent);
   }
 

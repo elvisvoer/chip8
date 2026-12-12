@@ -8,10 +8,22 @@
   let runtimeError = $state("");
 
   const keys: Record<string, number> = {
-    "1": 0x1, "2": 0x2, "3": 0x3, "4": 0xc,
-    q: 0x4, w: 0x5, e: 0x6, r: 0xd,
-    a: 0x7, s: 0x8, d: 0x9, f: 0xe,
-    z: 0xa, x: 0x0, c: 0xb, v: 0xf,
+    "1": 0x1,
+    "2": 0x2,
+    "3": 0x3,
+    "4": 0xc,
+    q: 0x4,
+    w: 0x5,
+    e: 0x6,
+    r: 0xd,
+    a: 0x7,
+    s: 0x8,
+    d: 0x9,
+    f: 0xe,
+    z: 0xa,
+    x: 0x0,
+    c: 0xb,
+    v: 0xf,
   };
 
   onMount(() => {
@@ -25,14 +37,20 @@
     const timerInterval = 1000 / 60;
 
     const releaseKeys = () => {
-      for (const key of pressed) emulator.setKeyUp(key);
+      for (const key of pressed) {
+        emulator.setKeyUp(key);
+      }
       pressed.clear();
     };
 
     const keyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
       const key = keys[event.key.toLowerCase()];
-      if (key === undefined) return;
+      if (key === undefined) {
+        return;
+      }
       event.preventDefault();
       emulator.setKeyDown(key);
       pressed.add(key);
@@ -40,7 +58,9 @@
 
     const keyUp = (event: KeyboardEvent) => {
       const key = keys[event.key.toLowerCase()];
-      if (key === undefined) return;
+      if (key === undefined) {
+        return;
+      }
       emulator.setKeyUp(key);
       pressed.delete(key);
     };
@@ -58,9 +78,15 @@
           emulator.updateTimers();
           elapsed -= timerInterval;
         }
-        display.write(emulator.frameBuffer, emulator.framebufferWidth, emulator.framebufferHeight);
+        display.write(
+          emulator.frameBuffer,
+          emulator.framebufferWidth,
+          emulator.framebufferHeight,
+        );
         display.refresh();
-        if (running) frame = requestAnimationFrame(renderFrame);
+        if (running) {
+          frame = requestAnimationFrame(renderFrame);
+        }
       } catch (error) {
         console.error(error);
         runtimeError = error instanceof Error ? error.message : String(error);

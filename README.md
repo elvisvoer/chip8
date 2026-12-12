@@ -29,3 +29,8 @@ Drag a panel divider to resize it, or focus the divider and use the arrow keys
 
 Run unit tests with `npm test -- --run`. For browser tests, install Chromium
 with `npx playwright install chromium`, then run `npm run test:e2e`.
+Run `npm run format` to format the project and `npm run format:check` to check
+formatting without changing files.
+Run `npm run lint` to check that JavaScript, TypeScript, and Svelte control-flow
+statements use curly braces, or `npm run lint -- --fix` to fix them automatically.
+Generated parsers and JavaScript embedded in Nearley grammar files are not linted.

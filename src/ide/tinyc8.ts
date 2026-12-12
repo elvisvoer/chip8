@@ -90,18 +90,27 @@ export function highlightTinyC8(source: string): string {
       className = "syntax-keyword";
     } else if (builtins.has(token)) {
       className = "syntax-builtin";
-    } else if (/^V[0-9A-F]$/i.test(token) || ["I", "DT", "ST", "KEY"].includes(token)) {
+    } else if (
+      /^V[0-9A-F]$/i.test(token) ||
+      ["I", "DT", "ST", "KEY"].includes(token)
+    ) {
       className = "syntax-register";
     } else if (opcodes.has(token)) {
       className = "syntax-opcode";
     } else if (
-      /^\s*$/.test(source.slice(source.lastIndexOf("\n", offset - 1) + 1, offset)) &&
+      /^\s*$/.test(
+        source.slice(source.lastIndexOf("\n", offset - 1) + 1, offset),
+      ) &&
       /^\s*:/.test(source.slice(offset + token.length))
     ) {
       className = "syntax-label";
     } else if (/^\s*\(/.test(source.slice(offset + token.length))) {
       className = "syntax-function";
-    } else if (/^(?:<<=|>>=|\+=|-=|~=|&=|\|=|\^=|\+\+|--|==|!=|&&|\|\||[=+\-*/%<>!&|^~])$/.test(token)) {
+    } else if (
+      /^(?:<<=|>>=|\+=|-=|~=|&=|\|=|\^=|\+\+|--|==|!=|&&|\|\||[=+\-*/%<>!&|^~])$/.test(
+        token,
+      )
+    ) {
       className = "syntax-operator";
     } else if (/^[\[\]{}(),;:]$/.test(token)) {
       className = "syntax-punctuation";
@@ -133,7 +142,9 @@ export function toggleComment(
 
   const lineAt = (offset: number) => {
     for (let index = lineStarts.length - 1; index >= 0; index -= 1) {
-      if (lineStarts[index] <= offset) return index;
+      if (lineStarts[index] <= offset) {
+        return index;
+      }
     }
     return 0;
   };
@@ -154,18 +165,28 @@ export function toggleComment(
     selectedLines
       .filter((line) => line.trim().length > 0)
       .every((line) => /^\s*\/\//.test(line));
-  const edits = new Map<number, { indent: number; removed: number; delta: number }>();
+  const edits = new Map<
+    number,
+    { indent: number; removed: number; delta: number }
+  >();
 
   for (let index = firstLine; index <= lastLine; index += 1) {
     const line = lines[index];
-    if (!line.trim()) continue;
+    if (!line.trim()) {
+      continue;
+    }
 
     const indent = line.match(/^\s*/)?.[0].length ?? 0;
     if (uncomment) {
       const marker = line.slice(indent).match(/^\/\/ ?/)?.[0];
       if (marker) {
-        lines[index] = line.slice(0, indent) + line.slice(indent + marker.length);
-        edits.set(index, { indent, removed: marker.length, delta: -marker.length });
+        lines[index] =
+          line.slice(0, indent) + line.slice(indent + marker.length);
+        edits.set(index, {
+          indent,
+          removed: marker.length,
+          delta: -marker.length,
+        });
       }
     } else if (!/^\s*\/\//.test(line)) {
       lines[index] = `${line.slice(0, indent)}// ${line.slice(indent)}`;

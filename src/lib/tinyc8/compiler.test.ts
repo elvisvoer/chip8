@@ -247,9 +247,9 @@ V1 = 0x02; /* trailing block comment */`;
     });
 
     test("compiles binary literals in raw assembler operands", () => {
-      expect(
-        bufferToAsm(compileTinyC8("0x200 RAND V0 0b10101010;")),
-      ).toEqual("0x200 RAND V0 0xaa");
+      expect(bufferToAsm(compileTinyC8("0x200 RAND V0 0b10101010;"))).toEqual(
+        "0x200 RAND V0 0xaa",
+      );
     });
 
     test("emits static byte arrays and resolves their address in I", () => {
@@ -433,12 +433,12 @@ clear();`;
     });
 
     test("accepts binary literals as draw heights and rand masks", () => {
-      expect(
-        bufferToAsm(compileTinyC8("draw(V0, V1, 0b0110);")),
-      ).toEqual("0x200 DRAW V0 V1 0x6");
-      expect(
-        bufferToAsm(compileTinyC8("V7 = rand(0b00010111);")),
-      ).toEqual("0x200 RAND V7 0x17");
+      expect(bufferToAsm(compileTinyC8("draw(V0, V1, 0b0110);"))).toEqual(
+        "0x200 DRAW V0 V1 0x6",
+      );
+      expect(bufferToAsm(compileTinyC8("V7 = rand(0b00010111);"))).toEqual(
+        "0x200 RAND V7 0x17",
+      );
     });
 
     test("compiles rand() assignment to RAND with the destination register", () => {
@@ -678,11 +678,7 @@ V1 = 0x01;`,
         name: "for loop",
         source: `for (;;) { break; }
 V1 = 0x01;`,
-        expected: [
-          `0x200 JUMP 0x204`,
-          `0x202 JUMP 0x200`,
-          `0x204 V1 := 0x01`,
-        ],
+        expected: [`0x200 JUMP 0x204`, `0x202 JUMP 0x200`, `0x204 V1 := 0x01`],
       },
     ])("exits a $name", ({ source, expected }) => {
       expect(bufferToAsm(compileTinyC8(source))).toEqual(expected.join("\n"));
@@ -755,9 +751,7 @@ main:
 V0 = 0x01;`;
 
       expect(bufferToAsm(compileTinyC8(source))).toEqual(
-        ["0x200 JUMP 0x204", "0x202 JUMP 0x204", "0x204 V0 := 0x01"].join(
-          "\n",
-        ),
+        ["0x200 JUMP 0x204", "0x202 JUMP 0x204", "0x204 V0 := 0x01"].join("\n"),
       );
     });
 
@@ -963,9 +957,7 @@ done:
   describe("for loop", () => {
     test("can have an empty infinite loop", () => {
       const testCode = `for(;;){}`;
-      const expectedResult = [
-        `0x200 JUMP 0x200`,
-      ].join("\n");
+      const expectedResult = [`0x200 JUMP 0x200`].join("\n");
       const disassembledResult = bufferToAsm(compileTinyC8(testCode));
 
       expect(disassembledResult).toEqual(expectedResult);
@@ -973,10 +965,9 @@ done:
 
     test("can have a loop only with initializer", () => {
       const testCode = `for(V0 = 0xff;;){}`;
-      const expectedResult = [
-        `0x200 V0 := 0xff`,
-        `0x202 JUMP 0x202`,
-      ].join("\n");
+      const expectedResult = [`0x200 V0 := 0xff`, `0x202 JUMP 0x202`].join(
+        "\n",
+      );
       const disassembledResult = bufferToAsm(compileTinyC8(testCode));
 
       expect(disassembledResult).toEqual(expectedResult);

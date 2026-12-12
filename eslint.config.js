@@ -1,0 +1,34 @@
+import babelParser from "@babel/eslint-parser";
+import svelteParser from "svelte-eslint-parser";
+
+const parserOptions = {
+  requireConfigFile: false,
+  babelOptions: { plugins: ["@babel/plugin-syntax-typescript"] },
+};
+
+export default [
+  {
+    ignores: [
+      "dist/**",
+      "dist-ssr/**",
+      "coverage/**",
+      "playwright-report/**",
+      "test-results/**",
+      "src/lib/asm/asm.js",
+      "src/lib/tinyc8/tinyc8.js",
+    ],
+  },
+  {
+    files: ["**/*.{js,ts}"],
+    languageOptions: { parser: babelParser, parserOptions },
+    rules: { curly: ["error", "all"] },
+  },
+  {
+    files: ["**/*.svelte"],
+    languageOptions: {
+      parser: svelteParser,
+      parserOptions: { ...parserOptions, parser: babelParser },
+    },
+    rules: { curly: ["error", "all"] },
+  },
+];

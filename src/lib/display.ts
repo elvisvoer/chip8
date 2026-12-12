@@ -48,7 +48,11 @@ export class CanvasDisplay {
   }
 
   public refresh() {
-    this.render(this.frameBuffer, this.frameBufferWidth, this.frameBufferHeight);
+    this.render(
+      this.frameBuffer,
+      this.frameBufferWidth,
+      this.frameBufferHeight,
+    );
   }
 
   private render(data: Uint8Array | undefined, width: number, height: number) {

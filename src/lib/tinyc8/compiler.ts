@@ -49,15 +49,11 @@ function resolveLoopControl(
 }
 
 function isDrawCall(node: any): boolean {
-  return (
-    node?.type === "call_expression" && node.fun_name.value === "draw"
-  );
+  return node?.type === "call_expression" && node.fun_name.value === "draw";
 }
 
 function isRandCall(node: any): boolean {
-  return (
-    node?.type === "call_expression" && node.fun_name.value === "rand"
-  );
+  return node?.type === "call_expression" && node.fun_name.value === "rand";
 }
 
 function isReadCall(node: any): boolean {
@@ -124,10 +120,7 @@ function registerCallToAsm(
   const match =
     register?.type === "var_reference" &&
     /^V([0-9a-f])$/i.exec(register.var_name.value);
-  if (
-    node.arguments.length !== 1 ||
-    !match
-  ) {
+  if (node.arguments.length !== 1 || !match) {
     throw new Error(`${name}() expects one V-register`);
   }
 
@@ -186,9 +179,7 @@ function byteArrayValueToAsm(node: any, arrayName: string): string {
 }
 
 function literalToAsm(node: any): string {
-  return node.type === "binary_literal"
-    ? binaryLiteralToAsm(node)
-    : node.value;
+  return node.type === "binary_literal" ? binaryLiteralToAsm(node) : node.value;
 }
 
 function expressionValueToAsm(node: any): string {
@@ -291,8 +282,7 @@ function conditionInstructionCount(item: any): number {
   }
 
   return (
-    conditionInstructionCount(item.left) +
-    conditionInstructionCount(item.right)
+    conditionInstructionCount(item.left) + conditionInstructionCount(item.right)
   );
 }
 
@@ -311,8 +301,7 @@ function conditionBranchLines(
     ];
   }
 
-  const rightStart =
-    start + conditionInstructionCount(item.left) * 2;
+  const rightStart = start + conditionInstructionCount(item.left) * 2;
   const leftLines =
     item.operator.value === "&&"
       ? conditionBranchLines(item.left, rightStart, falseTarget, start)
@@ -340,8 +329,7 @@ function uncontrolledLoopToAsm(
   const conditionCount = branchCondition
     ? conditionInstructionCount(node.condition)
     : 2;
-  const endOffset =
-    initialOffset + byteLength(body) + conditionCount * 2;
+  const endOffset = initialOffset + byteLength(body) + conditionCount * 2;
 
   const conditionStart = initialOffset + byteLength(body);
   acc.push(...resolveLoopControl(body, endOffset, conditionStart));
@@ -367,8 +355,7 @@ function whileLoopToAsm(node: any, acc: string[], baseAddress: number) {
     const bodyStart = start + conditionCount * 2;
     const body: any[] = [];
     astNodeToAsm(node.body, body, bodyStart);
-    const end =
-      start + conditionCount * 2 + byteLength(body) + 2;
+    const end = start + conditionCount * 2 + byteLength(body) + 2;
 
     acc.push(
       ...conditionBranchLines(node.condition, bodyStart, end, start),
@@ -403,10 +390,8 @@ function forLoopToAsm(node: any, acc: string[], baseAddress: number) {
   }
 
   if (node.condition && requiresBranchCondition(node.condition)) {
-    const conditionStart =
-      start + byteLength(body) + byteLength(increment);
-    const end =
-      conditionStart + conditionInstructionCount(node.condition) * 2;
+    const conditionStart = start + byteLength(body) + byteLength(increment);
+    const end = conditionStart + conditionInstructionCount(node.condition) * 2;
     acc.push(
       ...resolveLoopControl(body, end, start + byteLength(body)),
       ...increment,
@@ -444,7 +429,11 @@ function ifStatementToAsm(node: any, acc: string[], baseAddress: number) {
     const body: any[] = [];
     astNodeToAsm(node.body, body, start + (drawLines.length + 1) * 2);
     if (body.length === 1 && body[0].startsWith("GOTO ")) {
-      acc.push(...drawLines, conditionInstruction(node.condition, true), ...body);
+      acc.push(
+        ...drawLines,
+        conditionInstruction(node.condition, true),
+        ...body,
+      );
       return;
     }
   }
@@ -488,10 +477,10 @@ function ifStatementToAsm(node: any, acc: string[], baseAddress: number) {
     if (hasKeyCondition) {
       const keyBodyStatements = node.body.statements.flat(3);
       if (
-          keyBodyStatements.length === 1 &&
-          ["var_assignment", "postfix_update", "call_expression"].includes(
-            keyBodyStatements[0].type,
-          )
+        keyBodyStatements.length === 1 &&
+        ["var_assignment", "postfix_update", "call_expression"].includes(
+          keyBodyStatements[0].type,
+        )
       ) {
         acc.push(conditionInstruction(node.condition, true), ...body);
         return;
@@ -583,8 +572,7 @@ function astNodeToAsm(node: any, acc: string[], baseAddress = 0x200): void {
       }
       break;
     case "var_assignment": {
-      const operator =
-        node.operator.value === "=" ? ":=" : node.operator.value;
+      const operator = node.operator.value === "=" ? ":=" : node.operator.value;
       if (isRandCall(node.value)) {
         if (node.operator.value !== "=") {
           throw new Error("rand() can only be used with = assignment");
@@ -596,7 +584,10 @@ function astNodeToAsm(node: any, acc: string[], baseAddress = 0x200): void {
           `${node.var_name.value} ${operator} VF`,
         );
       } else if (isReadCall(node.value)) {
-        if (node.operator.value !== "=" || !/^V[0-9a-f]$/i.test(node.var_name.value)) {
+        if (
+          node.operator.value !== "=" ||
+          !/^V[0-9a-f]$/i.test(node.var_name.value)
+        ) {
           throw new Error("read() can only be assigned to a V-register");
         }
         if (node.value.arguments.length !== 0) {
@@ -604,11 +595,10 @@ function astNodeToAsm(node: any, acc: string[], baseAddress = 0x200): void {
         }
         acc.push(`READ ${node.var_name.value}`);
       } else if (isSaveLoadCall(node.value)) {
-        throw new Error(`${node.value.fun_name.value}() does not return a value`);
-      } else if (
-        node.var_name.value === "I" &&
-        node.operator.value === "+="
-      ) {
+        throw new Error(
+          `${node.value.fun_name.value}() does not return a value`,
+        );
+      } else if (node.var_name.value === "I" && node.operator.value === "+=") {
         if (
           node.value.type !== "var_reference" ||
           !/^V[0-9a-f]$/i.test(node.value.var_name.value)
@@ -726,7 +716,9 @@ function astToAsm(astNodes: any[]): string {
       throw new Error(`Duplicate TinyC8 static array '${name}'`);
     }
     if (functionNames.has(name)) {
-      throw new Error(`TinyC8 static array '${name}' conflicts with a function`);
+      throw new Error(
+        `TinyC8 static array '${name}' conflicts with a function`,
+      );
     }
     arrayNames.add(name);
     staticArrayLengths.set(name, array.values.length);
@@ -796,9 +788,7 @@ function astToAsm(astNodes: any[]): string {
     if (arrayReference && arrayNames.has(arrayReference[1])) {
       const baseAddress = labels.get(arrayReference[1]);
       if (!baseAddress) {
-        throw new Error(
-          `Unknown TinyC8 static array '${arrayReference[1]}'`,
-        );
+        throw new Error(`Unknown TinyC8 static array '${arrayReference[1]}'`);
       }
 
       const relativeOffset = arrayReference[2]
@@ -831,7 +821,9 @@ function astToAsm(astNodes: any[]): string {
 }
 
 export function compileTinyC8(data: string): Uint8Array {
-  const parser = new nearley.Parser(nearley.Grammar.fromCompiled(tinyC8Grammar));
+  const parser = new nearley.Parser(
+    nearley.Grammar.fromCompiled(tinyC8Grammar),
+  );
   parser.feed(data);
 
   if (parser.results.length === 0) {

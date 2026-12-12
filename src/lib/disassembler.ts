@@ -13,12 +13,7 @@ function isSupportedOpcode(op: number): boolean {
 
   switch (type) {
     case 0x0:
-      return (
-        op === 0x0000 ||
-        op === 0x00e0 ||
-        op === 0x00ee ||
-        op === 0x00ff
-      );
+      return op === 0x0000 || op === 0x00e0 || op === 0x00ee || op === 0x00ff;
     case 0x1:
     case 0x2:
     case 0x3:
