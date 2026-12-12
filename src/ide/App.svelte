@@ -42,21 +42,19 @@
 
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === "Escape") {
+      const dialog = [shortcutsDialog, aboutDialog].find(
+        (element) => element.open,
+      );
+      if (dialog) {
+        event.preventDefault();
+        dialog.close();
+        return;
+      }
       if (workspaceView.cancelDrag()) {
         event.preventDefault();
         return;
       }
       closeMenus();
-      const target = event.target;
-      if (target instanceof Node) {
-        const dialog = [shortcutsDialog, aboutDialog].find(
-          (element) => element.open && element.contains(target),
-        );
-        if (dialog) {
-          event.preventDefault();
-          dialog.close();
-        }
-      }
       return;
     }
 

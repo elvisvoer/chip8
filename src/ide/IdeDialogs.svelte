@@ -37,33 +37,45 @@
   }
 </script>
 
+{#snippet aboutFooter()}
+  <div class="dialog-actions">
+    <Button
+      variant="inverted"
+      type="button"
+      onclick={() => aboutDialog.close()}
+    >
+      {translate($language, "close")}
+    </Button>
+  </div>
+{/snippet}
+
+{#snippet shortcutsFooter()}
+  <div class="dialog-actions">
+    <Button
+      variant="inverted"
+      type="button"
+      onclick={() => shortcutsDialog.close()}
+    >
+      {translate($language, "close")}
+    </Button>
+  </div>
+{/snippet}
+
 <Dialog
   className="about-dialog"
   labelledBy="about-dialog-title"
+  title="TinyC8 IDE"
+  footer={aboutFooter}
   bind:element={aboutDialog}
->
-  <div>
-    <h2 id="about-dialog-title">TinyC8 IDE</h2>
-    <div class="dialog-actions">
-      <Button
-        variant="inverted"
-        type="button"
-        onclick={() => aboutDialog.close()}
-      >
-        {translate($language, "close")}
-      </Button>
-    </div>
-  </div>
-</Dialog>
+/>
 
 <Dialog
   className="shortcuts-dialog"
   labelledBy="shortcuts-dialog-title"
+  title={translate($language, "keyboardShortcuts")}
+  footer={shortcutsFooter}
   bind:element={shortcutsDialog}
 >
-  <h2 id="shortcuts-dialog-title">
-    {translate($language, "keyboardShortcuts")}
-  </h2>
   <ListBox>
     {#each Object.entries(shortcuts) as [key, shortcut]}
       <div>
@@ -83,13 +95,4 @@
       <dd><kbd>Esc</kbd></dd>
     </div>
   </ListBox>
-  <div class="dialog-actions">
-    <Button
-      variant="inverted"
-      type="button"
-      onclick={() => shortcutsDialog.close()}
-    >
-      {translate($language, "close")}
-    </Button>
-  </div>
 </Dialog>

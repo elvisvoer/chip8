@@ -5,22 +5,49 @@
     element = $bindable(),
     className,
     labelledBy,
+    title,
     children,
+    footer,
   }: {
     element?: HTMLDialogElement;
     className: string;
     labelledBy: string;
-    children: Snippet;
+    title: string;
+    children?: Snippet;
+    footer?: Snippet;
   } = $props();
+
 </script>
 
-<dialog class={className} aria-labelledby={labelledBy} bind:this={element}>
-  {@render children()}
+<dialog
+  class={className}
+  aria-labelledby={labelledBy}
+  bind:this={element}
+>
+  <header class="dialog-header">
+    <h2 id={labelledBy}>{title}</h2>
+  </header>
+  {#if children}
+    <div class="dialog-body">
+      {@render children()}
+    </div>
+  {/if}
+  {#if footer}
+    <footer class="dialog-footer">
+      {@render footer()}
+    </footer>
+  {/if}
 </dialog>
 
 <style>
   dialog {
-    width: min(420px, calc(100vw - 48px));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(640px, calc(100vw - 48px));
+    max-height: min(80vh, calc(100vh - 48px));
+    max-height: min(80dvh, calc(100dvh - 48px));
+    overflow: hidden;
     padding: 20px;
     color: var(--theme-text);
     background: var(--theme-panel-background);
@@ -28,14 +55,35 @@
     border-radius: 6px;
   }
 
+  dialog:not([open]) {
+    display: none;
+  }
+
   dialog::backdrop {
     background: var(--theme-dialog-backdrop);
   }
 
-  dialog :global(h2) {
-    margin: 0 0 18px;
+  dialog :global(.dialog-header h2) {
+    margin: 0;
     color: var(--theme-accent-bright);
     font-size: 1.1rem;
+  }
+
+  dialog :global(.dialog-header) {
+    flex: none;
+  }
+
+  dialog :global(.dialog-body) {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 18px;
+    padding-inline-end: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  dialog :global(.dialog-footer) {
+    flex: none;
   }
 
   dialog:global(.about-dialog) {
