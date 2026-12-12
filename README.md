@@ -11,14 +11,11 @@ The `FileSystem` frontend depends on the `FsBackend` interface, with
 returned as `Uint8Array` values in this browser-compatible implementation.
 
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
-**File > New file** to create a named file in the `tinyc8` directory of the
-browser's private storage,
-**File > Open file** to reopen one, and **File > Save** to save changes.
-Existing files are replaced only after
-confirmation; unsaved changes prompt for confirmation before switching files.
-Files remain in browser storage after reload. Browser storage requires a secure
-context and support for the Origin Private File System and Web Locks; it may be
-cleared with site data.
+**File > New file** to create a named file in the `/tinyc8` directory of the
+in-memory filesystem, **File > Open file** to reopen one, and **File > Save** to
+save changes. Existing files are replaced only after confirmation; unsaved
+changes prompt for confirmation before switching files. Files are held in
+memory and are cleared when the page is reloaded.
 Use **File > Examples** to choose a bundled program and **Edit > Toggle Comment** to
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
 **Ctrl/Cmd+Alt+Shift+N** for a new file, **Ctrl/Cmd+Alt+Shift+O** to open a

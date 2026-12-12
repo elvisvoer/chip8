@@ -4,7 +4,6 @@
   import { toggleComment } from "./utils/comments.ts";
   import {
     createFile,
-    FileStorageUnavailableError,
     listFiles,
     openFile,
     saveFile,
@@ -29,7 +28,7 @@
 
   let source = $state("");
   let currentFile = $state("");
-  let fileHandle = $state<FileSystemFileHandle>();
+  let filePath = $state<string>();
   let savedSource = $state("");
   let fileBusy = $state(false);
   let hasUnsavedChanges = $derived(source !== savedSource);
@@ -244,12 +243,9 @@
 
   function reportFileError(error: unknown) {
     console.error(error);
-    status =
-      error instanceof FileStorageUnavailableError
-        ? translate($language, "fileStorageUnavailable")
-        : `${translate($language, "fileOperationFailed")}: ${
-            error instanceof Error ? error.message : String(error)
-          }`;
+    status = `${translate($language, "fileOperationFailed")}: ${
+      error instanceof Error ? error.message : String(error)
+    }`;
     isError = true;
   }
 
@@ -291,7 +287,7 @@
       if (!file) {
         return;
       }
-      fileHandle = file;
+      filePath = file;
       source = "";
       savedSource = "";
       currentFile = filename;
@@ -311,7 +307,7 @@
       return;
     }
     closeMenus();
-    if (!fileHandle) {
+    if (!filePath) {
       status = translate($language, "noFileToSave");
       isError = true;
       return;
@@ -320,7 +316,7 @@
     try {
       const contents = source;
       await tick();
-      await saveFile(fileHandle, contents);
+      await saveFile(filePath, contents);
       savedSource = contents;
       status = translate($language, "fileSaved");
       isError = false;
@@ -374,7 +370,7 @@
     try {
       await tick();
       const file = await openFile(selectedFile);
-      fileHandle = file.handle;
+      filePath = file.path;
       source = file.contents;
       savedSource = file.contents;
       currentFile = selectedFile;
@@ -411,7 +407,7 @@
 
       source = await response.text();
       savedSource = source;
-      fileHandle = undefined;
+      filePath = undefined;
       currentFile = filename;
       isError = false;
       status = translate($language, "opened");
@@ -427,7 +423,7 @@
   }
 
   function handleBeforeUnload(event: BeforeUnloadEvent) {
-    if (fileHandle && hasUnsavedChanges) {
+    if (filePath && hasUnsavedChanges) {
       event.preventDefault();
       event.returnValue = "";
     }

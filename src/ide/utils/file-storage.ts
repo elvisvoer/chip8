@@ -1,93 +1,64 @@
-export class FileStorageUnavailableError extends Error {
-  constructor() {
-    super("Browser file storage is unavailable.");
+import { Dirent, fs } from "../../lib/fs/index.ts";
+
+const directoryPath = "/tinyc8";
+
+function getFilePath(name: string): string {
+  if (!name || name === "." || name === ".." || /[/\\\0]/.test(name)) {
+    throw new Error("Enter a valid filename without path separators.");
   }
+  return `${directoryPath}/${name}`;
 }
 
-const directoryName = "tinyc8";
-
-function withFileStorage<T>(operation: () => Promise<T>): Promise<T> {
-  if (!navigator.storage?.getDirectory || !navigator.locks) {
-    throw new FileStorageUnavailableError();
-  }
-  return navigator.locks.request("tinyc8-file-storage", operation);
+function ensureDirectory() {
+  fs.mkdirSync(directoryPath, { recursive: true });
 }
 
-async function writeContents(file: FileSystemFileHandle, contents: string) {
-  const writable = await file.createWritable();
-  try {
-    await writable.write(contents);
-    await writable.close();
-  } catch (error) {
-    try {
-      await writable.abort();
-    } catch (abortError) {
-      console.error("Could not abort the file write.", abortError);
-    }
-    throw error;
-  }
-}
-
-export function createFile(
+export async function createFile(
   name: string,
   confirmReplacement: () => boolean,
-): Promise<FileSystemFileHandle | null> {
-  return withFileStorage(async () => {
-    const root = await navigator.storage.getDirectory();
-    const directory = await root.getDirectoryHandle(directoryName, {
-      create: true,
-    });
-    let existing: FileSystemFileHandle;
-    try {
-      existing = await directory.getFileHandle(name);
-    } catch (error) {
-      if (!(error instanceof DOMException) || error.name !== "NotFoundError") {
-        throw error;
-      }
-      return directory.getFileHandle(name, { create: true });
-    }
+): Promise<string | null> {
+  const path = getFilePath(name);
+  ensureDirectory();
 
+  if (fs.existsSync(path)) {
     if (!confirmReplacement()) {
       return null;
     }
-    await writeContents(existing, "");
-    return existing;
-  });
+    await fs.promises.writeFile(path, "");
+  } else {
+    await fs.promises.writeFile(path, "", { flag: "wx" });
+  }
+  return path;
 }
 
-export function listFiles(): Promise<string[]> {
-  return withFileStorage(async () => {
-    const root = await navigator.storage.getDirectory();
-    let directory: FileSystemDirectoryHandle;
-    try {
-      directory = await root.getDirectoryHandle(directoryName);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "NotFoundError") {
-        return [];
-      }
-      throw error;
-    }
+export async function listFiles(): Promise<string[]> {
+  if (!fs.existsSync(directoryPath)) {
+    return [];
+  }
 
-    const names: string[] = [];
-    for await (const entry of directory.values()) {
-      if (entry.kind === "file") {
-        names.push(entry.name);
-      }
-    }
-    return names.sort();
-  });
+  const entries = fs.readdirSync(directoryPath, { withFileTypes: true });
+  return entries
+    .filter(
+      (entry): entry is Dirent => entry instanceof Dirent && entry.isFile(),
+    )
+    .map((entry) => entry.name)
+    .sort();
 }
 
-export function openFile(name: string) {
-  return withFileStorage(async () => {
-    const root = await navigator.storage.getDirectory();
-    const directory = await root.getDirectoryHandle(directoryName);
-    const handle = await directory.getFileHandle(name);
-    const contents = await (await handle.getFile()).text();
-    return { handle, contents };
-  });
+export async function openFile(name: string) {
+  const path = getFilePath(name);
+  const contents = await fs.promises.readFile(path, "utf8");
+  if (typeof contents !== "string") {
+    throw new TypeError("Expected text file contents.");
+  }
+  return { path, contents };
 }
 
-export function saveFile(file: FileSystemFileHandle, contents: string) {
-  return withFileStorage(() => writeContents(file, contents));
+export function saveFile(path: string, contents: string): Promise<void> {
+  const directoryPrefix = `${directoryPath}/`;
+  if (!path.startsWith(directoryPrefix)) {
+    throw new Error("File is outside the TinyC8 storage directory.");
+  }
+  getFilePath(path.slice(directoryPrefix.length));
+  return fs.promises.writeFile(path, contents);
 }

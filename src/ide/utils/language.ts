@@ -20,7 +20,6 @@ const translations = {
     fileCreated: "File created",
     fileSaved: "File saved",
     noFileToSave: "Create a file before saving.",
-    fileStorageUnavailable: "Browser file storage is unavailable.",
     fileOperationFailed: "File operation failed",
     edit: "Edit",
     run: "Run",
@@ -85,8 +84,6 @@ const translations = {
     fileCreated: "Fișier creat",
     fileSaved: "Fișier salvat",
     noFileToSave: "Creează un fișier înainte de a salva.",
-    fileStorageUnavailable:
-      "Stocarea fișierelor în browser nu este disponibilă.",
     fileOperationFailed: "Operația cu fișierul a eșuat",
     edit: "Editare",
     run: "Rulează",
