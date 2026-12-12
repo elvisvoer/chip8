@@ -14,6 +14,9 @@ a new tab opens the same view from a ROM encoded in the URL hash.
 `EmulatorDisplay.svelte` runs the emulator and handles keypad input; click the
 display to give it keyboard focus.
 
+Keep UI component-specific CSS alongside the component in its Svelte file.
+Keep shared theme variables and application-wide styles in `src/style.css`.
+
 Every menu item must have a keyboard shortcut. When adding or changing a menu
 action, wire its shortcut to the same behavior as the menu item, show it in the
 menu, expose it with `aria-keyshortcuts`, update the README, and test it. Avoid
