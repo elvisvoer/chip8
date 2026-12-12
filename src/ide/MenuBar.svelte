@@ -39,14 +39,29 @@
   let themeOpen = $state(false);
   const themes: Theme[] = ["dark", "light"];
 
+  function openMenu(menu: MenuName) {
+    activeMenu = menu;
+    examplesOpen = false;
+    preferencesOpen = false;
+    themeOpen = false;
+  }
+
   function toggleMenu(menu: MenuName) {
     if (activeMenu === menu) {
       closeMenus();
     } else {
-      activeMenu = menu;
-      examplesOpen = false;
-      preferencesOpen = false;
-      themeOpen = false;
+      openMenu(menu);
+    }
+  }
+
+  function hoverMenu(menu: MenuName, event: PointerEvent) {
+    if (
+      activeMenu !== null &&
+      activeMenu !== menu &&
+      event.pointerType !== "touch" &&
+      desktopPointer()
+    ) {
+      openMenu(menu);
     }
   }
 
@@ -139,6 +154,7 @@
     id="file-menu"
     open={activeMenu === "file"}
     onToggle={() => toggleMenu("file")}
+    onHover={(event) => hoverMenu("file", event)}
   >
     <div
       class="submenu-menu-group"
@@ -250,6 +266,7 @@
     id="edit-menu"
     open={activeMenu === "edit"}
     onToggle={() => toggleMenu("edit")}
+    onHover={(event) => hoverMenu("edit", event)}
   >
     <Button
       variant="menu-item"
@@ -268,6 +285,7 @@
     id="run-menu"
     open={activeMenu === "run"}
     onToggle={() => toggleMenu("run")}
+    onHover={(event) => hoverMenu("run", event)}
   >
     <Button
       variant="menu-item"
@@ -295,6 +313,7 @@
     id="view-menu"
     open={activeMenu === "view"}
     onToggle={() => toggleMenu("view")}
+    onHover={(event) => hoverMenu("view", event)}
   >
     <Button
       variant="menu-item"
@@ -326,6 +345,7 @@
     id="help-menu"
     open={activeMenu === "help"}
     onToggle={() => toggleMenu("help")}
+    onHover={(event) => hoverMenu("help", event)}
   >
     <Button
       variant="menu-item"

@@ -15,6 +15,8 @@ keyboard shortcuts dialog. Bundled examples also have **Ctrl/Cmd+Alt+1**
 through **Ctrl/Cmd+Alt+9**, **Ctrl/Cmd+Alt+0**, and **Ctrl/Cmd+Alt+-**.
 Shortcuts are also shown in the menus and under
 **Help > Keyboard Shortcuts**.
+On desktop, click a menu to open it, then hover over other menus or submenus
+to switch between them.
 In the program selection dialog, use Tab to move between controls, Enter to
 open the selected program, and Escape to cancel.
 

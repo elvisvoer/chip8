@@ -7,12 +7,14 @@
     id,
     open,
     onToggle,
+    onHover,
     children,
   }: {
     label: string;
     id: string;
     open: boolean;
     onToggle: () => void;
+    onHover: (event: PointerEvent) => void;
     children: Snippet;
   } = $props();
 </script>
@@ -25,6 +27,7 @@
     aria-expanded={open}
     aria-controls={id}
     onclick={onToggle}
+    onpointerenter={onHover}
   >
     {label}
   </Button>

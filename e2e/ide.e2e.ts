@@ -68,6 +68,51 @@ test("the examples submenu opens a bundled program", async ({ page }) => {
   await expect(editor).toBeFocused();
 });
 
+test("desktop menus switch on hover only while a menu is open", async ({
+  page,
+}) => {
+  const menu = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const file = menu("File");
+  await file.hover();
+  await expect(file).toHaveAttribute("aria-expanded", "false");
+
+  await file.click();
+  await menu("Edit").dispatchEvent("pointerenter", { pointerType: "touch" });
+  await expect(file).toHaveAttribute("aria-expanded", "true");
+  await expect(menu("Edit")).toHaveAttribute("aria-expanded", "false");
+  await page.locator('[aria-controls="preferences-menu"]').hover();
+  await page.locator('[aria-controls="theme-menu"]').hover();
+  await expect(page.locator("#theme-menu")).toBeVisible();
+
+  for (const name of ["Edit", "Run", "View", "Help", "File"]) {
+    const trigger = menu(name);
+    await trigger.hover();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      page.locator(".menu-bar > .menu-group > button[aria-expanded=true]"),
+    ).toHaveCount(1);
+  }
+  await expect(page.locator("#preferences-menu")).toHaveCount(0);
+  await page.getByRole("menuitem", { name: /Examples/ }).hover();
+  await expect(page.locator("#examples-menu")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "TinyC8 source editor" }).click();
+  await menu("Run").hover();
+  await expect(menu("Run")).toHaveAttribute("aria-expanded", "false");
+
+  await file.click();
+  await menu("Help").hover();
+  await page.keyboard.press("Escape");
+  await menu("Edit").hover();
+  await expect(menu("Edit")).toHaveAttribute("aria-expanded", "false");
+
+  await file.click();
+  await file.click();
+  await menu("View").hover();
+  await expect(menu("View")).toHaveAttribute("aria-expanded", "false");
+});
+
 test("theme preferences apply, persist, and synchronize across emulator tabs", async ({
   page,
   context,
@@ -310,6 +355,9 @@ test("nested theme preferences remain usable on a narrow touch screen", async ({
   try {
     const mobile = await context.newPage();
     await mobile.goto(page.url());
+    await mobile.getByRole("button", { name: "File", exact: true }).tap();
+    await mobile.getByRole("button", { name: "Edit", exact: true }).tap();
+    await expect(mobile.locator("#edit-menu")).toBeVisible();
     await mobile.getByRole("button", { name: "File", exact: true }).tap();
     await mobile.locator('[aria-controls="preferences-menu"]').tap();
     await mobile.locator('[aria-controls="theme-menu"]').tap();
