@@ -150,7 +150,7 @@ test("light panel headers use the main menu colors", async ({ page }) => {
   const close = assembly.getByRole("button", { name: "Close assembly" });
   await close.hover();
   await expect(close).toHaveCSS("color", hoveredMenu.color);
-  await expect(close).toHaveCSS("background-color", hoveredMenu.background);
+  await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
   await page.mouse.move(0, 0);
   await page.keyboard.press("Control+Alt+Shift+D");

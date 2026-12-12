@@ -116,11 +116,8 @@ for (const [theme, hoverColor] of [
   });
 }
 
-for (const [theme, hoverBackground] of [
-  ["dark", "rgba(0, 0, 0, 0)"],
-  ["light", "rgb(198, 218, 236)"],
-] as const) {
-  test(`icon button uses the ${theme} hover background`, async ({ page }) => {
+for (const theme of ["dark", "light"] as const) {
+  test(`icon button has no ${theme} hover background`, async ({ page }) => {
     await page.goto("iframe.html?id=ide-ui-button--icon-button&viewMode=story");
     await page.locator("html").evaluate((element, value) => {
       element.dataset.theme = value;
@@ -129,7 +126,7 @@ for (const [theme, hoverBackground] of [
     await page.mouse.move(0, 0);
     await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await button.hover();
-    await expect(button).toHaveCSS("background-color", hoverBackground);
+    await expect(button).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 }
 

@@ -4,6 +4,43 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
+test("panel titles and tabs match the menu height and tabs start at the edge", async ({
+  page,
+}) => {
+  const menu = page.locator(".menu-bar");
+  const menuButton = page.getByRole("button", { name: "File", exact: true });
+  await page.keyboard.press("Control+Shift+F7");
+
+  const emulator = page.locator("#emulator-panel");
+  const heading = emulator.locator(".panel-heading");
+  const title = emulator.locator(".panel-title");
+  await expect(title).toBeVisible();
+  const menuHeight = (await menu.boundingBox())!.height;
+  const menuButtonHeight = (await menuButton.boundingBox())!.height;
+  expect((await heading.boundingBox())!.height).toBe(menuHeight);
+  expect((await title.boundingBox())!.height).toBe(menuButtonHeight);
+
+  await page.keyboard.press("Control+Alt+Shift+A");
+  const assembly = page.locator("#asm-panel");
+  await expect(assembly).toBeVisible();
+  expect((await assembly.locator(".panel-heading").boundingBox())!.height).toBe(
+    menuHeight,
+  );
+  const tabs = assembly.getByRole("tab");
+  await expect(tabs).toHaveCount(2);
+  expect((await tabs.first().boundingBox())!.x).toBe(
+    (await assembly.locator(".panel-heading").boundingBox())!.x,
+  );
+  for (const tab of await tabs.all()) {
+    expect((await tab.boundingBox())!.height).toBe(menuButtonHeight);
+  }
+  expect(
+    (await assembly
+      .getByRole("button", { name: "Close assembly" })
+      .boundingBox())!.height,
+  ).toBe(menuButtonHeight);
+});
+
 test("panel visibility, docking, and size persist across reloads", async ({
   page,
 }) => {

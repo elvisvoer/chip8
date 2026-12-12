@@ -1,11 +1,11 @@
 :root {
+  --ide-bar-height: 42px;
   --theme-background: #242424;
   --theme-panel-background: #1a1a1a;
   --theme-panel-heading-background: var(--theme-panel-background);
   --theme-display-background: #1a1a1a;
   --theme-hover-background: #242b24;
   --theme-panel-tab-hover-background: transparent;
-  --theme-icon-button-hover-background: transparent;
   --theme-border: #383838;
   --theme-control-border: #484848;
   --theme-text: #e6e6e6;
@@ -51,7 +51,6 @@
   --theme-panel-heading-background: var(--theme-background);
   --theme-hover-background: #c6daec;
   --theme-panel-tab-hover-background: var(--theme-hover-background);
-  --theme-icon-button-hover-background: var(--theme-hover-background);
   --theme-border: #53677a;
   --theme-control-border: #40586c;
   --theme-text: #101d2c;

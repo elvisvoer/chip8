@@ -212,7 +212,8 @@
     flex: none;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 12px;
+    min-height: var(--ide-bar-height);
+    padding: 0 12px 0 0;
     color: var(--theme-panel-heading-text);
     background: var(--theme-panel-heading-background);
     border-bottom: 1px solid var(--theme-border);
@@ -226,6 +227,9 @@
   }
 
   .panel-heading span {
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
     user-select: none;
     flex: 1;
   }
@@ -239,7 +243,6 @@
 
   .panel-tabs button {
     padding: 0 8px;
-    min-height: 24px;
     border: 0;
     border-bottom: 2px solid transparent;
     color: inherit;

@@ -232,7 +232,7 @@
     display: flex;
     align-items: stretch;
     gap: 2px;
-    min-height: 42px;
+    min-height: var(--ide-bar-height);
     padding: 0 10px;
     background: var(--theme-background);
     border-bottom: 1px solid var(--theme-border);
