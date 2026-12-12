@@ -11,6 +11,7 @@ export default [
     ignores: [
       "dist/**",
       "dist-ssr/**",
+      "storybook-static/**",
       "coverage/**",
       "playwright-report/**",
       "test-results/**",
