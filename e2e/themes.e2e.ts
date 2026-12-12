@@ -154,6 +154,49 @@ test("light panel headers use the main menu colors", async ({ page }) => {
   expect(await heading(errors).evaluate(colors)).toEqual(darkColors);
 });
 
+test("embedded emulator uses the panel background in both themes", async ({
+  page,
+  context,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();\nfor (;;) {}");
+  await editor.press("Control+Enter");
+  await page.keyboard.press("Control+Shift+F8");
+  const emulator = page.locator("#emulator-panel .emulator-view");
+  const errors = page.locator("#errors-panel");
+  await expect(emulator).toBeVisible();
+  await expect(errors).toBeVisible();
+
+  const newTab = context.waitForEvent("page");
+  await editor.press("Control+Shift+Enter");
+  const standalone = await newTab;
+  const standaloneView = standalone.locator("main.emulator-view");
+  await expect(standaloneView).toBeVisible();
+
+  for (const [theme, shortcut] of [
+    ["dark", "Control+Alt+Shift+D"],
+    ["light", "Control+Alt+Shift+L"],
+  ] as const) {
+    await page.keyboard.press(shortcut);
+    await expect(standalone.locator("html")).toHaveAttribute(
+      "data-theme",
+      theme,
+    );
+    const panelBackground = await errors.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    const menuBackground = await page
+      .locator(".menu-bar")
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    await expect(emulator).toHaveCSS("background-color", panelBackground);
+    await expect(standaloneView).toHaveCSS("background-color", menuBackground);
+    await expect(emulator.getByLabel("CHIP-8 display")).toHaveCSS(
+      "background-color",
+      "rgb(26, 26, 26)",
+    );
+  }
+});
+
 test("theme preferences apply, persist, and synchronize across emulator tabs", async ({
   page,
   context,

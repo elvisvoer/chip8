@@ -19,7 +19,11 @@
   });
 </script>
 
-<svelte:element this={providedRom ? "div" : "main"} class="emulator-view">
+<svelte:element
+  this={providedRom ? "div" : "main"}
+  class="emulator-view"
+  class:embedded={!!providedRom}
+>
   {#if romLoadResult.rom}
     <EmulatorDisplay rom={romLoadResult.rom} />
   {:else}
@@ -36,6 +40,10 @@
     min-width: 0;
     overflow: auto;
     background: var(--theme-background);
+  }
+
+  .emulator-view.embedded {
+    background: var(--theme-panel-background);
   }
 
   .emulator-view :global(.emulator-display) {
