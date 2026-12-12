@@ -17,6 +17,8 @@ theme persistence and synchronization, and `language.ts` owns language
 persistence and UI translations. The editor uses bundled TinyC8 programs from
 `public/`.
 
+Place IDE utility unit tests alongside the utility they test.
+
 Run opens the shared `Standalone.svelte` emulator view in a side panel. Run in
 a new tab opens the same view from a ROM encoded in the URL hash.
 `EmulatorDisplay.svelte` runs the emulator and handles keypad input; click the

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
+import { exampleProgramAction, shortcutAction } from "./shortcuts.ts";
 
 describe("menu shortcuts", () => {
   const base = {
