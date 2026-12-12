@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { programs, toggleComment } from "./utils/tinyc8.ts";
+  import { programs } from "./utils/programs.ts";
+  import { toggleComment } from "./utils/comments.ts";
   import { compileProgram, romToHash } from "./utils/run.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";

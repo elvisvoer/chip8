@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { highlightTinyC8 } from "./utils/tinyc8.ts";
+  import { highlightTinyC8 } from "./utils/highlight.ts";
   import { language, translate } from "./utils/language.ts";
   import Panel from "./ui/Panel.svelte";
 
