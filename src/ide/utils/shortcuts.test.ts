@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { exampleProgramAction, shortcutAction } from "./shortcuts.ts";
+import {
+  exampleProgramAction,
+  exampleProgramShortcut,
+  shortcutAction,
+  shortcuts,
+} from "./shortcuts.ts";
 
 describe("menu shortcuts", () => {
   const base = {
@@ -109,6 +114,22 @@ describe("menu shortcuts", () => {
     expect(shortcutAction({ ...base, ...event })).toBe(expected);
   });
 
+  it.each([
+    ["comment", "Ctrl/Cmd+/", "Control+/ Meta+/"],
+    ["run-tab", "Ctrl/Cmd+Shift+Enter", "Control+Shift+Enter Meta+Shift+Enter"],
+    [
+      "view-asm",
+      "Ctrl/Cmd+Alt+Shift+A",
+      "Control+Alt+Shift+A Meta+Alt+Shift+A",
+    ],
+    ["keyboard-shortcuts", "Ctrl/Cmd+Shift+,", "Control+Shift+, Meta+Shift+,"],
+  ] as const)(
+    "formats %s for the menu and accessibility",
+    (name, keys, aria) => {
+      expect(shortcuts[name]).toMatchObject({ keys, aria });
+    },
+  );
+
   describe("example shortcuts", () => {
     const base = {
       ctrlKey: true,
@@ -132,6 +153,15 @@ describe("menu shortcuts", () => {
       expect(
         exampleProgramAction({ ...base, key: "2", code: "Digit2" }, 1),
       ).toBeUndefined();
+    });
+
+    it("formats numbered example shortcuts", () => {
+      expect(exampleProgramShortcut(0)).toEqual({
+        keys: "Ctrl/Cmd+Alt+1",
+        aria: "Control+Alt+1 Meta+Alt+1",
+      });
+      expect(exampleProgramShortcut(9).keys).toBe("Ctrl/Cmd+Alt+0");
+      expect(exampleProgramShortcut(10).aria).toBe("Control+Alt+- Meta+Alt+-");
     });
   });
 });

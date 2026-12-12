@@ -215,12 +215,7 @@
           {#if themeOpen}
             <div class="submenu-dropdown" id="theme-menu" role="menu">
               {#each themes as option}
-                {@const shortcut =
-                  option === "system"
-                    ? shortcuts["theme-system"]
-                    : option === "dark"
-                      ? shortcuts["theme-dark"]
-                      : shortcuts["theme-light"]}
+                {@const shortcut = shortcuts[`theme-${option}`]}
                 <MenuItem
                   role="menuitemradio"
                   aria-label={shortcut.label}
@@ -256,10 +251,7 @@
           {#if languageOpen}
             <div class="submenu-dropdown" id="language-menu" role="menu">
               {#each languages as option}
-                {@const shortcut =
-                  option === "en"
-                    ? shortcuts["language-en"]
-                    : shortcuts["language-ro"]}
+                {@const shortcut = shortcuts[`language-${option}`]}
                 <MenuItem
                   role="menuitemradio"
                   aria-label={shortcut.label}
@@ -268,9 +260,7 @@
                   onclick={() => onSelectLanguage(option)}
                 >
                   <span>
-                    {shortcutLabel(
-                      option === "en" ? "language-en" : "language-ro",
-                    )}
+                    {shortcutLabel(`language-${option}`)}
                   </span><kbd>{shortcut.keys}</kbd>
                 </MenuItem>
               {/each}

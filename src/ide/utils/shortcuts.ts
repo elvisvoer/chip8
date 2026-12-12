@@ -12,157 +12,108 @@ type ShortcutDefinition = {
   keys: string;
   aria: string;
   matches: (event: ShortcutEvent) => boolean;
-  priority?: number;
+  priority: number;
 };
 
-function altShift(code: string) {
-  return (event: ShortcutEvent) =>
-    event.altKey &&
-    event.shiftKey &&
-    !event.getModifierState?.("AltGraph") &&
-    event.code === code;
+function formatShortcut(keys: string) {
+  return {
+    keys: `Ctrl/Cmd+${keys}`,
+    aria: `Control+${keys} Meta+${keys}`,
+  };
+}
+
+function defineShortcut(
+  labelKey: TranslationKey,
+  label: string,
+  keys: string,
+  matches: ShortcutDefinition["matches"],
+  priority = 0,
+): ShortcutDefinition {
+  return { labelKey, label, ...formatShortcut(keys), matches, priority };
+}
+
+function altShift(labelKey: TranslationKey, label: string, key: string) {
+  return defineShortcut(
+    labelKey,
+    label,
+    `Alt+Shift+${key}`,
+    (event) =>
+      event.altKey &&
+      event.shiftKey &&
+      !event.getModifierState?.("AltGraph") &&
+      event.code === `Key${key}`,
+  );
 }
 
 function withoutAlt(match: (event: ShortcutEvent) => boolean) {
   return (event: ShortcutEvent) => !event.altKey && match(event);
 }
 
+function functionKey(labelKey: TranslationKey, label: string, key: string) {
+  return defineShortcut(
+    labelKey,
+    label,
+    `Shift+${key}`,
+    withoutAlt((event) => event.shiftKey && event.key === key),
+    1,
+  );
+}
+
 export const shortcuts = {
-  examples: {
-    label: "Examples",
-    labelKey: "examples",
-    keys: "Ctrl/Cmd+E",
-    aria: "Control+E Meta+E",
-    matches: withoutAlt((event) => event.key.toLowerCase() === "e"),
-  },
-  preferences: {
-    label: "Preferences",
-    labelKey: "preferences",
-    keys: "Ctrl/Cmd+Alt+Shift+P",
-    aria: "Control+Alt+Shift+P Meta+Alt+Shift+P",
-    matches: altShift("KeyP"),
-  },
-  theme: {
-    label: "Theme",
-    labelKey: "theme",
-    keys: "Ctrl/Cmd+Alt+Shift+T",
-    aria: "Control+Alt+Shift+T Meta+Alt+Shift+T",
-    matches: altShift("KeyT"),
-  },
-  language: {
-    label: "Language",
-    labelKey: "language",
-    keys: "Ctrl/Cmd+Alt+Shift+G",
-    aria: "Control+Alt+Shift+G Meta+Alt+Shift+G",
-    matches: altShift("KeyG"),
-  },
-  "language-en": {
-    label: "English",
-    labelKey: "english",
-    keys: "Ctrl/Cmd+Alt+Shift+E",
-    aria: "Control+Alt+Shift+E Meta+Alt+Shift+E",
-    matches: altShift("KeyE"),
-  },
-  "language-ro": {
-    label: "Romanian",
-    labelKey: "romanian",
-    keys: "Ctrl/Cmd+Alt+Shift+R",
-    aria: "Control+Alt+Shift+R Meta+Alt+Shift+R",
-    matches: altShift("KeyR"),
-  },
-  "theme-dark": {
-    label: "Dark",
-    labelKey: "dark",
-    keys: "Ctrl/Cmd+Alt+Shift+D",
-    aria: "Control+Alt+Shift+D Meta+Alt+Shift+D",
-    matches: altShift("KeyD"),
-  },
-  "theme-system": {
-    label: "System",
-    labelKey: "system",
-    keys: "Ctrl/Cmd+Alt+Shift+S",
-    aria: "Control+Alt+Shift+S Meta+Alt+Shift+S",
-    matches: altShift("KeyS"),
-  },
-  "theme-light": {
-    label: "Light",
-    labelKey: "light",
-    keys: "Ctrl/Cmd+Alt+Shift+L",
-    aria: "Control+Alt+Shift+L Meta+Alt+Shift+L",
-    matches: altShift("KeyL"),
-  },
-  comment: {
-    label: "Toggle Comment",
-    labelKey: "comment",
-    keys: "Ctrl/Cmd+/",
-    aria: "Control+/ Meta+/",
-    matches: withoutAlt((event) => event.key === "/" || event.code === "Slash"),
-  },
-  run: {
-    label: "Run",
-    labelKey: "run",
-    keys: "Ctrl/Cmd+Enter",
-    aria: "Control+Enter Meta+Enter",
-    matches: withoutAlt((event) => event.key === "Enter" && !event.shiftKey),
-  },
-  "run-tab": {
-    label: "Run in a new tab",
-    labelKey: "runInNewTab",
-    keys: "Ctrl/Cmd+Shift+Enter",
-    aria: "Control+Shift+Enter Meta+Shift+Enter",
-    matches: withoutAlt((event) => event.key === "Enter" && event.shiftKey),
-  },
-  "compile-asm": {
-    label: "Compile to Chip8 asm",
-    labelKey: "compileAsm",
-    keys: "Ctrl/Cmd+Shift+F9",
-    aria: "Control+Shift+F9 Meta+Shift+F9",
-    matches: withoutAlt((event) => event.shiftKey && event.key === "F9"),
-    priority: 1,
-  },
-  "view-emulator": {
-    label: "Emulator",
-    labelKey: "emulator",
-    keys: "Ctrl/Cmd+Shift+F7",
-    aria: "Control+Shift+F7 Meta+Shift+F7",
-    matches: withoutAlt((event) => event.shiftKey && event.key === "F7"),
-    priority: 1,
-  },
-  "view-errors": {
-    label: "Errors",
-    labelKey: "errors",
-    keys: "Ctrl/Cmd+Shift+F8",
-    aria: "Control+Shift+F8 Meta+Shift+F8",
-    matches: withoutAlt((event) => event.shiftKey && event.key === "F8"),
-    priority: 1,
-  },
-  "view-asm": {
-    label: "Assembly",
-    labelKey: "assembly",
-    keys: "Ctrl/Cmd+Alt+Shift+A",
-    aria: "Control+Alt+Shift+A Meta+Alt+Shift+A",
-    matches: altShift("KeyA"),
-  },
-  "keyboard-shortcuts": {
-    label: "Keyboard Shortcuts",
-    labelKey: "keyboardShortcuts",
-    keys: "Ctrl/Cmd+Shift+,",
-    aria: "Control+Shift+, Meta+Shift+,",
-    matches: withoutAlt(
+  examples: defineShortcut(
+    "examples",
+    "Examples",
+    "E",
+    withoutAlt((event) => event.key.toLowerCase() === "e"),
+  ),
+  preferences: altShift("preferences", "Preferences", "P"),
+  theme: altShift("theme", "Theme", "T"),
+  language: altShift("language", "Language", "G"),
+  "language-en": altShift("english", "English", "E"),
+  "language-ro": altShift("romanian", "Romanian", "R"),
+  "theme-dark": altShift("dark", "Dark", "D"),
+  "theme-system": altShift("system", "System", "S"),
+  "theme-light": altShift("light", "Light", "L"),
+  comment: defineShortcut(
+    "comment",
+    "Toggle Comment",
+    "/",
+    withoutAlt((event) => event.key === "/" || event.code === "Slash"),
+  ),
+  run: defineShortcut(
+    "run",
+    "Run",
+    "Enter",
+    withoutAlt((event) => event.key === "Enter" && !event.shiftKey),
+  ),
+  "run-tab": defineShortcut(
+    "runInNewTab",
+    "Run in a new tab",
+    "Shift+Enter",
+    withoutAlt((event) => event.key === "Enter" && event.shiftKey),
+  ),
+  "compile-asm": functionKey("compileAsm", "Compile to Chip8 asm", "F9"),
+  "view-emulator": functionKey("emulator", "Emulator", "F7"),
+  "view-errors": functionKey("errors", "Errors", "F8"),
+  "view-asm": altShift("assembly", "Assembly", "A"),
+  "keyboard-shortcuts": defineShortcut(
+    "keyboardShortcuts",
+    "Keyboard Shortcuts",
+    "Shift+,",
+    withoutAlt(
       (event) =>
         event.shiftKey && (event.key === "<" || event.code === "Comma"),
     ),
-  },
-  about: {
-    label: "About",
-    labelKey: "about",
-    keys: "Ctrl/Cmd+Shift+.",
-    aria: "Control+Shift+. Meta+Shift+.",
-    matches: withoutAlt(
+  ),
+  about: defineShortcut(
+    "about",
+    "About",
+    "Shift+.",
+    withoutAlt(
       (event) =>
         event.shiftKey && (event.key === ">" || event.code === "Period"),
     ),
-  },
+  ),
 } as const satisfies Record<string, ShortcutDefinition>;
 
 export type ShortcutName = keyof typeof shortcuts;
@@ -170,7 +121,7 @@ export type ShortcutName = keyof typeof shortcuts;
 // Function keys take precedence over physical-code matches on remapped keyboards.
 const matchingShortcuts = (
   Object.entries(shortcuts) as [ShortcutName, ShortcutDefinition][]
-).sort(([, a], [, b]) => (b.priority ?? 0) - (a.priority ?? 0));
+).sort(([, a], [, b]) => b.priority - a.priority);
 
 export function shortcutAction(event: ShortcutEvent): ShortcutName | undefined {
   if (!(event.ctrlKey || event.metaKey)) {
@@ -182,10 +133,7 @@ export function shortcutAction(event: ShortcutEvent): ShortcutName | undefined {
 
 export function exampleProgramShortcut(index: number) {
   const key = index < 9 ? String(index + 1) : index === 9 ? "0" : "-";
-  return {
-    keys: `Ctrl/Cmd+Alt+${key}`,
-    aria: `Control+Alt+${key} Meta+Alt+${key}`,
-  };
+  return formatShortcut(`Alt+${key}`);
 }
 
 export function exampleProgramAction(
