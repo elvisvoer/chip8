@@ -291,6 +291,223 @@ test("emulator and error panels preserve their content and close actions", async
   await expect(editor).toHaveValue("V0 =");
 });
 
+test("panels float, preview and dock at every workspace edge without restarting", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();\nfor (;;) {}");
+  await editor.press("Control+Enter");
+  const panel = page.getByRole("region", { name: "Emulator" });
+  const canvas = panel.getByLabel("CHIP-8 display");
+  await canvas.evaluate((element) => {
+    element.dataset.original = "yes";
+  });
+  const title = panel.getByRole("button", { name: "Move Emulator panel" });
+  const workspace = (await page.locator(".workspace").boundingBox())!;
+
+  for (const edge of ["left", "top", "right", "bottom"] as const) {
+    const heading = (await title.boundingBox())!;
+    await page.mouse.move(
+      heading.x + heading.width / 2,
+      heading.y + heading.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      workspace.x + workspace.width / 2,
+      workspace.y + workspace.height / 2,
+      { steps: 4 },
+    );
+    await expect(panel).toHaveAttribute("data-floating", "true");
+    const target = {
+      left: { x: workspace.x + 2, y: workspace.y + workspace.height / 2 },
+      right: {
+        x: workspace.x + workspace.width - 2,
+        y: workspace.y + workspace.height / 2,
+      },
+      top: { x: workspace.x + workspace.width / 2, y: workspace.y + 2 },
+      bottom: {
+        x: workspace.x + workspace.width / 2,
+        y: workspace.y + workspace.height - 2,
+      },
+    }[edge];
+    await page.mouse.move(target.x, target.y, { steps: 4 });
+    await expect(page.locator(".snap-preview")).toHaveAttribute(
+      "data-edge",
+      edge,
+    );
+    const preview = (await page.locator(".snap-preview").boundingBox())!;
+    await page.mouse.up();
+    await expect(page.locator(".snap-preview")).toHaveCount(0);
+    await expect(panel).toHaveAttribute("data-floating", "false");
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeCloseTo(preview.x, 0);
+    expect(box.y).toBeCloseTo(preview.y, 0);
+    expect(box.width).toBeCloseTo(preview.width, 0);
+    expect(box.height).toBeCloseTo(preview.height, 0);
+    const actual =
+      edge === "left"
+        ? box.x
+        : edge === "right"
+          ? box.x + box.width
+          : edge === "top"
+            ? box.y
+            : box.y + box.height;
+    const expected =
+      edge === "left"
+        ? workspace.x
+        : edge === "right"
+          ? workspace.x + workspace.width
+          : edge === "top"
+            ? workspace.y
+            : workspace.y + workspace.height;
+    expect(actual).toBeCloseTo(expected, 0);
+    await expect(canvas).toHaveAttribute("data-original", "yes");
+  }
+});
+
+test("panels share and resize a dock; floating movement and cancellation preserve state", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 =");
+  await editor.press("Control+Enter");
+  await page.keyboard.press("Control+Shift+F7");
+  const errors = page.getByRole("alert", { name: "Run errors" });
+  const emulator = page.getByRole("region", { name: "Emulator" });
+  const title = emulator.getByRole("button", { name: "Move Emulator panel" });
+  const workspace = (await page.locator(".workspace").boundingBox())!;
+  const initialHeading = (await title.boundingBox())!;
+  await page.mouse.move(
+    initialHeading.x + 40,
+    initialHeading.y + initialHeading.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    workspace.x + workspace.width / 2,
+    workspace.y + workspace.height / 2,
+    { steps: 4 },
+  );
+  await page.mouse.move(
+    workspace.x + workspace.width / 2,
+    workspace.y + workspace.height - 2,
+    { steps: 4 },
+  );
+  await expect(page.locator(".snap-preview")).toHaveAttribute(
+    "data-shared",
+    "true",
+  );
+  const preview = (await page.locator(".snap-preview").boundingBox())!;
+  await page.mouse.up();
+  await expect(emulator).toHaveAttribute("data-floating", "false");
+  const snapped = (await emulator.boundingBox())!;
+  expect(snapped.x).toBeCloseTo(preview.x, 0);
+  expect(snapped.y).toBeCloseTo(preview.y, 0);
+  expect(snapped.width).toBeCloseTo(preview.width, 0);
+  expect(snapped.height).toBeCloseTo(preview.height, 0);
+  await title.focus();
+  await title.press("Shift+ArrowLeft");
+  await title.press("Shift+ArrowDown");
+  await expect(title).toBeFocused();
+  const emulatorBox = (await emulator.boundingBox())!;
+  const errorsBox = (await errors.boundingBox())!;
+  expect(emulatorBox.y).toBeCloseTo(errorsBox.y, 0);
+  expect(emulatorBox.x + emulatorBox.width).toBeCloseTo(errorsBox.x, 0);
+  const split = page.getByRole("separator", {
+    name: "Resize docked panel split",
+  });
+  await split.focus();
+  await split.press("ArrowLeft");
+  expect((await errors.boundingBox())!.width).toBeGreaterThan(errorsBox.width);
+  await expect(errors).toContainText("Incomplete TinyC8 program.");
+
+  const errorsTitle = errors.getByRole("button", {
+    name: "Move Run errors panel",
+  });
+  await errorsTitle.focus();
+  await errorsTitle.press("Shift+ArrowRight");
+  await title.focus();
+  await title.press("Shift+ArrowRight");
+  const stackedEmulator = (await emulator.boundingBox())!;
+  const stackedErrors = (await errors.boundingBox())!;
+  expect(stackedEmulator.x).toBeCloseTo(stackedErrors.x, 0);
+  expect(stackedEmulator.y + stackedEmulator.height).toBeCloseTo(
+    stackedErrors.y,
+    0,
+  );
+  const verticalSplit = page.getByRole("separator", {
+    name: "Resize docked panel split",
+  });
+  await expect(verticalSplit).toHaveAttribute("aria-orientation", "horizontal");
+  await verticalSplit.focus();
+  await verticalSplit.press("ArrowUp");
+  expect((await errors.boundingBox())!.height).toBeGreaterThan(
+    stackedErrors.height,
+  );
+
+  await title.focus();
+  await title.press("ArrowUp");
+  await expect(emulator).toHaveAttribute("data-floating", "true");
+  await expect(title).toBeFocused();
+  for (let i = 0; i < 5; i++) {
+    await title.press("ArrowUp");
+  }
+  const beforeKeyboardResize = (await emulator.boundingBox())!;
+  await title.press("Alt+ArrowRight");
+  expect((await emulator.boundingBox())!.width).toBeGreaterThan(
+    beforeKeyboardResize.width,
+  );
+  const before = (await emulator.boundingBox())!;
+  await page.mouse.move(
+    before.x + before.width - 2,
+    before.y + before.height - 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    before.x + before.width + 70,
+    before.y + before.height + 40,
+    { steps: 5 },
+  );
+  await page.mouse.up();
+  const resized = (await emulator.boundingBox())!;
+  expect(resized.width).toBeGreaterThan(before.width + 50);
+  expect(resized.height).toBeGreaterThan(before.height + 20);
+  await title.click();
+  expect((await emulator.boundingBox())!.width).toBeCloseTo(resized.width, 0);
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(emulator).toBeHidden();
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(emulator).toBeVisible();
+  expect((await emulator.boundingBox())!.width).toBeCloseTo(resized.width, 0);
+
+  const heading = (await title.boundingBox())!;
+  await page.mouse.move(heading.x + 40, heading.y + heading.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(100, 150, { steps: 4 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  const restored = (await emulator.boundingBox())!;
+  expect(restored.x).toBeCloseTo(resized.x, 0);
+  expect(restored.y).toBeCloseTo(resized.y, 0);
+  await expect(errors).toContainText("Incomplete TinyC8 program.");
+
+  await errorsTitle.focus();
+  await errorsTitle.press("Shift+ArrowLeft");
+  await title.focus();
+  await title.press("Shift+ArrowRight");
+  await page.setViewportSize({ width: 320, height: 700 });
+  const divider = page.getByRole("separator", { name: "Resize emulator" });
+  await divider.focus();
+  await divider.press("End");
+  expect((await emulator.boundingBox())!.width).toBeGreaterThanOrEqual(99);
+  expect((await errors.boundingBox())!.width).toBeGreaterThanOrEqual(99);
+  expect(
+    (await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!
+      .width,
+  ).toBeGreaterThanOrEqual(99);
+});
+
 test("panel dividers resize with pointer and keyboard while keeping both panes usable", async ({
   page,
 }) => {

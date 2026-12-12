@@ -4,12 +4,18 @@
     label,
     controls,
     container,
+    edge = orientation === "vertical" ? "right" : "bottom",
+    style,
+    reserved = 0,
     value = $bindable(),
   }: {
     orientation: "horizontal" | "vertical";
     label: string;
     controls: string;
     container: HTMLElement | undefined;
+    edge?: "left" | "right" | "top" | "bottom";
+    style?: string;
+    reserved?: number;
     value: number;
   } = $props();
 
@@ -22,10 +28,15 @@
       ? 0
       : Math.min(50, (minimumPaneSize / containerSize) * 100),
   );
+  let maximum = $derived(Math.max(minimum, 100 - minimum - reserved));
 
   function clamp(size: number) {
-    return Math.max(minimum, Math.min(100 - minimum, size));
+    return Math.max(minimum, Math.min(maximum, size));
   }
+
+  $effect(() => {
+    value = clamp(value);
+  });
 
   $effect(() => {
     if (!container) {
@@ -47,8 +58,12 @@
     const bounds = container.getBoundingClientRect();
     const distance =
       orientation === "vertical"
-        ? bounds.right - event.clientX
-        : bounds.bottom - event.clientY;
+        ? edge === "left"
+          ? event.clientX - bounds.left
+          : bounds.right - event.clientX
+        : edge === "top"
+          ? event.clientY - bounds.top
+          : bounds.bottom - event.clientY;
     value = clamp((distance / containerSize) * 100);
   }
 
@@ -78,8 +93,22 @@
     if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
-    const increase = orientation === "vertical" ? "ArrowLeft" : "ArrowUp";
-    const decrease = orientation === "vertical" ? "ArrowRight" : "ArrowDown";
+    const increase =
+      edge === "left"
+        ? "ArrowRight"
+        : edge === "right"
+          ? "ArrowLeft"
+          : edge === "top"
+            ? "ArrowDown"
+            : "ArrowUp";
+    const decrease =
+      edge === "left"
+        ? "ArrowLeft"
+        : edge === "right"
+          ? "ArrowRight"
+          : edge === "top"
+            ? "ArrowUp"
+            : "ArrowDown";
     const step = event.shiftKey ? 10 : 1;
     if (event.key === increase) {
       value = clamp(value + step);
@@ -88,7 +117,7 @@
     } else if (event.key === "Home") {
       value = minimum;
     } else if (event.key === "End") {
-      value = 100 - minimum;
+      value = maximum;
     } else {
       return;
     }
@@ -107,8 +136,9 @@
   aria-orientation={orientation}
   aria-controls={controls}
   aria-valuemin={minimum}
-  aria-valuemax={100 - minimum}
+  aria-valuemax={maximum}
   aria-valuenow={value}
+  {style}
   onpointerdown={handlePointerDown}
   onpointermove={handlePointerMove}
   onpointerup={finishPointer}

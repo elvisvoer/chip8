@@ -11,6 +11,12 @@
     id,
     style,
     hidden = false,
+    target,
+    floating = false,
+    onMoveStart,
+    onMoveKey,
+    onActivate,
+    onFloatingResize,
   }: {
     variant: "editor" | "standard";
     label: string;
@@ -20,13 +26,60 @@
     id?: string;
     style?: string;
     hidden?: boolean;
+    target?: HTMLElement;
+    floating?: boolean;
+    onMoveStart?: (event: PointerEvent) => void;
+    onMoveKey?: (event: KeyboardEvent) => void;
+    onActivate?: () => void;
+    onFloatingResize?: (width: number, height: number) => void;
   } = $props();
+
+  // Moving the existing element preserves the state of projected content.
+  function place(node: HTMLElement, destination: HTMLElement | undefined) {
+    destination?.appendChild(node);
+    return {
+      update(next: HTMLElement | undefined) {
+        next?.appendChild(node);
+      },
+    };
+  }
+
+  function observeSize(node: HTMLElement) {
+    const observer = new ResizeObserver(() => {
+      if (floating && !hidden) {
+        const bounds = node.getBoundingClientRect();
+        onFloatingResize?.(bounds.width, bounds.height);
+      }
+    });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  }
 </script>
 
-<section data-variant={variant} aria-label={label} {role} {id} {style} {hidden}>
+<section
+  data-variant={variant}
+  data-floating={floating}
+  aria-label={label}
+  {role}
+  {id}
+  {style}
+  {hidden}
+  use:place={target}
+  use:observeSize
+  onpointerdown={onActivate}
+>
   {#if header}
-    <div class="panel-heading">
-      <span>{header.title}</span>
+    <div class="panel-heading" onpointerdown={onMoveStart} role="presentation">
+      <span
+        class="panel-title"
+        role="button"
+        tabindex="0"
+        aria-label={`Move ${header.title} panel`}
+        title="Drag to move; use arrows to move, Shift+arrow to dock, or Alt+arrow to resize"
+        onkeydown={onMoveKey}
+      >
+        {header.title}
+      </span>
       <Button
         variant="panel-close"
         type="button"
@@ -59,6 +112,19 @@
     border-top: 1px solid var(--theme-border);
   }
 
+  section[data-floating="true"] {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: auto;
+    resize: both;
+    min-width: min(180px, 100%);
+    min-height: min(100px, 100%);
+    max-width: 100%;
+    max-height: 100%;
+    border: 1px solid var(--theme-border);
+    box-shadow: 0 4px 16px var(--theme-shadow);
+  }
+
   .panel-heading {
     display: flex;
     justify-content: space-between;
@@ -68,9 +134,16 @@
     background: var(--theme-panel-background);
     border-bottom: 1px solid var(--theme-border);
     font-size: 0.85rem;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .panel-heading:active {
+    cursor: grabbing;
   }
 
   .panel-heading span {
     user-select: none;
+    flex: 1;
   }
 </style>

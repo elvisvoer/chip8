@@ -17,6 +17,10 @@
   import ResizeHandle from "./ui/ResizeHandle.svelte";
 
   type MenuName = "file" | "edit" | "run" | "view" | "help";
+  type PanelName = "emulator" | "errors";
+  type DockEdge = "top" | "bottom" | "left" | "right";
+  type PanelLocation = DockEdge | "floating";
+  type FloatingRect = { x: number; y: number; width: number; height: number };
 
   let source = $state("");
   let currentFile = $state("");
@@ -31,14 +35,377 @@
   let emulatorVisible = $state(false);
   let errorsVisible = $state(false);
   let examplesOpen = $state(false);
-  let emulatorWidth = $state(50);
-  let errorHeight = $state(25);
+  let locations = $state<Record<PanelName, PanelLocation>>({
+    emulator: "right",
+    errors: "bottom",
+  });
+  let dockSizes = $state<Record<DockEdge, number>>({
+    left: 25,
+    right: 50,
+    top: 25,
+    bottom: 25,
+  });
+  let splits = $state<Record<DockEdge, number>>({
+    left: 50,
+    right: 50,
+    top: 50,
+    bottom: 50,
+  });
+  let dockElements = $state<Record<DockEdge, HTMLElement | undefined>>({
+    left: undefined,
+    right: undefined,
+    top: undefined,
+    bottom: undefined,
+  });
+  let floatingRects = $state<Record<PanelName, FloatingRect>>({
+    emulator: { x: 0, y: 0, width: 480, height: 360 },
+    errors: { x: 0, y: 0, width: 480, height: 240 },
+  });
+  let zOrder = $state<Record<PanelName, number>>({ emulator: 2, errors: 2 });
+  let nextZ = 2;
+  let floatingLayer = $state<HTMLElement>();
+  let snapEdge = $state<DockEdge | null>(null);
   let workspace = $state<HTMLElement>();
   let workArea = $state<HTMLElement>();
+
+  let drag:
+    | {
+        panel: PanelName;
+        pointerId: number;
+        startX: number;
+        startY: number;
+        offsetX: number;
+        offsetY: number;
+        rect: FloatingRect;
+        originalLocation: PanelLocation;
+        originalRect: FloatingRect;
+        moved: boolean;
+      }
+    | undefined;
 
   let editor: HTMLTextAreaElement;
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
+
+  function isPanelVisible(panel: PanelName) {
+    return panel === "emulator" ? emulatorVisible : errorsVisible;
+  }
+
+  function panelsAt(edge: DockEdge): PanelName[] {
+    return (["emulator", "errors"] as const).filter(
+      (panel) => isPanelVisible(panel) && locations[panel] === edge,
+    );
+  }
+
+  function dockTarget(panel: PanelName) {
+    const location = locations[panel];
+    return location === "floating" ? floatingLayer : dockElements[location];
+  }
+
+  function panelStyle(panel: PanelName) {
+    const location = locations[panel];
+    if (location === "floating") {
+      const { x, y, width, height } = floatingRects[panel];
+      return `left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; z-index: ${zOrder[panel]}`;
+    }
+    const members = panelsAt(location);
+    const size =
+      members.length === 2
+        ? panel === "emulator"
+          ? 100 - splits[location]
+          : splits[location]
+        : 100;
+    return `order: ${panel === "emulator" ? 0 : 2}; flex: ${size} 1 0%; min-width: 0; min-height: 0`;
+  }
+
+  function activatePanel(panel: PanelName) {
+    zOrder[panel] = ++nextZ;
+  }
+
+  function resizeFloatingPanel(
+    panel: PanelName,
+    width: number,
+    height: number,
+  ) {
+    if (!workspace) {
+      return;
+    }
+    const previous = floatingRects[panel];
+    if (
+      Math.abs(previous.width - width) < 1 &&
+      Math.abs(previous.height - height) < 1
+    ) {
+      return;
+    }
+    floatingRects[panel] = clampRect(
+      { ...previous, width, height },
+      workspace.getBoundingClientRect(),
+    );
+  }
+
+  function clampRect(rect: FloatingRect, bounds: DOMRect): FloatingRect {
+    const width = Math.min(rect.width, bounds.width);
+    const height = Math.min(rect.height, bounds.height);
+    return {
+      width,
+      height,
+      x: Math.max(0, Math.min(rect.x, bounds.width - width)),
+      y: Math.max(0, Math.min(rect.y, bounds.height - height)),
+    };
+  }
+
+  function startPanelDrag(panel: PanelName, event: PointerEvent) {
+    if (
+      event.button !== 0 ||
+      drag ||
+      !(event.target instanceof Element) ||
+      event.target.closest("button")
+    ) {
+      return;
+    }
+    const section =
+      event.currentTarget instanceof Element
+        ? event.currentTarget.closest("section")
+        : null;
+    if (!workspace || !section) {
+      return;
+    }
+    const bounds = workspace.getBoundingClientRect();
+    const panelBounds = section.getBoundingClientRect();
+    const floating = locations[panel] === "floating";
+    const width = Math.min(floating ? panelBounds.width : 480, bounds.width);
+    const height = Math.min(
+      floating
+        ? panelBounds.height
+        : Math.max(180, Math.min(panelBounds.height, 360)),
+      bounds.height,
+    );
+    drag = {
+      panel,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: ((event.clientX - panelBounds.left) / panelBounds.width) * width,
+      offsetY: event.clientY - panelBounds.top,
+      rect: {
+        x: panelBounds.left - bounds.left,
+        y: panelBounds.top - bounds.top,
+        width,
+        height,
+      },
+      originalLocation: locations[panel],
+      originalRect: { ...floatingRects[panel] },
+      moved: false,
+    };
+    workspace.setPointerCapture(event.pointerId);
+    activatePanel(panel);
+    event.preventDefault();
+  }
+
+  function edgeAt(
+    clientX: number,
+    clientY: number,
+    bounds: DOMRect,
+  ): DockEdge | null {
+    const distances: [DockEdge, number][] = [
+      ["left", clientX - bounds.left],
+      ["right", bounds.right - clientX],
+      ["top", clientY - bounds.top],
+      ["bottom", bounds.bottom - clientY],
+    ];
+    if (distances.some(([, distance]) => distance < 0)) {
+      return null;
+    }
+    distances.sort((a, b) => a[1] - b[1]);
+    return distances[0][1] <= 32 ? distances[0][0] : null;
+  }
+
+  function movePanelDrag(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.pointerId || !workspace) {
+      return;
+    }
+    if (
+      !drag.moved &&
+      Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5
+    ) {
+      return;
+    }
+    drag.moved = true;
+    const bounds = workspace.getBoundingClientRect();
+    floatingRects[drag.panel] = clampRect(
+      {
+        ...drag.rect,
+        x: event.clientX - bounds.left - drag.offsetX,
+        y: event.clientY - bounds.top - drag.offsetY,
+      },
+      bounds,
+    );
+    locations[drag.panel] = "floating";
+    snapEdge = edgeAt(event.clientX, event.clientY, bounds);
+  }
+
+  function releasePanelCapture(pointerId: number) {
+    if (workspace?.hasPointerCapture(pointerId)) {
+      workspace.releasePointerCapture(pointerId);
+    }
+  }
+
+  function finishPanelDrag(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
+    if (drag.moved && snapEdge) {
+      locations[drag.panel] = snapEdge;
+    }
+    const pointerId = drag.pointerId;
+    drag = undefined;
+    snapEdge = null;
+    releasePanelCapture(pointerId);
+  }
+
+  function cancelPanelDrag(event?: PointerEvent) {
+    if (event && drag?.pointerId !== event.pointerId) {
+      return;
+    }
+    const pointerId = drag?.pointerId;
+    if (drag?.moved) {
+      locations[drag.panel] = drag.originalLocation;
+      floatingRects[drag.panel] = drag.originalRect;
+    }
+    drag = undefined;
+    snapEdge = null;
+    if (pointerId !== undefined) {
+      releasePanelCapture(pointerId);
+    }
+  }
+
+  function snapPreviewStyle(edge: DockEdge) {
+    if (!workspace || !workArea || !drag) {
+      return "";
+    }
+    const workspaceBounds = workspace.getBoundingClientRect();
+    const region = panelsAt(edge).length
+      ? dockElements[edge]?.getBoundingClientRect()
+      : undefined;
+    const workBounds = workArea.getBoundingClientRect();
+    let x = region ? region.left - workspaceBounds.left : 0;
+    let y = region ? region.top - workspaceBounds.top : 0;
+    let width = region?.width ?? workspaceBounds.width;
+    let height = region?.height ?? workspaceBounds.height;
+    if (!region && (edge === "left" || edge === "right")) {
+      y = workBounds.top - workspaceBounds.top;
+      height = workBounds.height;
+      width = (workBounds.width * dockSizes[edge]) / 100;
+      x = edge === "left" ? 0 : workspaceBounds.width - width;
+    } else if (!region) {
+      height = (workspaceBounds.height * dockSizes[edge]) / 100;
+      y = edge === "top" ? 0 : workspaceBounds.height - height;
+    } else if (edge === "left" || edge === "right") {
+      const firstHeight = (height * (100 - splits[edge])) / 100;
+      if (drag.panel === "emulator") {
+        height = firstHeight;
+      } else {
+        y += firstHeight;
+        height -= firstHeight;
+      }
+    } else {
+      const firstWidth = (width * (100 - splits[edge])) / 100;
+      if (drag.panel === "emulator") {
+        width = firstWidth;
+      } else {
+        x += firstWidth;
+        width -= firstWidth;
+      }
+    }
+    return `left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px`;
+  }
+
+  function handlePanelMoveKey(panel: PanelName, event: KeyboardEvent) {
+    const edges: Record<string, DockEdge> = {
+      ArrowLeft: "left",
+      ArrowRight: "right",
+      ArrowUp: "top",
+      ArrowDown: "bottom",
+    };
+    const edge = edges[event.key];
+    if (
+      !edge ||
+      event.ctrlKey ||
+      event.metaKey ||
+      (event.altKey && (event.shiftKey || locations[panel] !== "floating")) ||
+      !workspace ||
+      !(event.currentTarget instanceof HTMLElement)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const title = event.currentTarget;
+    const section = title.closest("section");
+    if (!section) {
+      return;
+    }
+    const bounds = workspace.getBoundingClientRect();
+    const panelBounds = section.getBoundingClientRect();
+    if (event.altKey) {
+      const rect = {
+        x: panelBounds.left - bounds.left,
+        y: panelBounds.top - bounds.top,
+        width: panelBounds.width,
+        height: panelBounds.height,
+      };
+      rect.width = Math.max(
+        Math.min(180, bounds.width),
+        rect.width + (edge === "left" ? -20 : edge === "right" ? 20 : 0),
+      );
+      rect.height = Math.max(
+        Math.min(100, bounds.height),
+        rect.height + (edge === "top" ? -20 : edge === "bottom" ? 20 : 0),
+      );
+      floatingRects[panel] = clampRect(rect, bounds);
+    } else if (event.shiftKey) {
+      locations[panel] = edge;
+    } else {
+      const rect =
+        locations[panel] === "floating"
+          ? {
+              x: panelBounds.left - bounds.left,
+              y: panelBounds.top - bounds.top,
+              width: panelBounds.width,
+              height: panelBounds.height,
+            }
+          : {
+              x: panelBounds.left - bounds.left,
+              y: panelBounds.top - bounds.top,
+              width: Math.min(480, bounds.width),
+              height: Math.min(360, bounds.height),
+            };
+      rect.x += edge === "left" ? -20 : edge === "right" ? 20 : 0;
+      rect.y += edge === "top" ? -20 : edge === "bottom" ? 20 : 0;
+      floatingRects[panel] = clampRect(rect, bounds);
+      locations[panel] = "floating";
+      activatePanel(panel);
+    }
+    void tick().then(() => title.focus());
+  }
+
+  $effect(() => {
+    if (!workspace) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (!workspace) {
+        return;
+      }
+      const bounds = workspace.getBoundingClientRect();
+      for (const panel of ["emulator", "errors"] as const) {
+        if (locations[panel] === "floating") {
+          floatingRects[panel] = clampRect(floatingRects[panel], bounds);
+        }
+      }
+    });
+    observer.observe(workspace);
+    return () => observer.disconnect();
+  });
 
   function toggleMenu(menu: MenuName) {
     if (activeMenu === menu) {
@@ -66,6 +433,11 @@
 
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === "Escape") {
+      if (drag) {
+        cancelPanelDrag();
+        event.preventDefault();
+        return;
+      }
       closeMenus();
       const target = event.target;
       if (target instanceof Node) {
@@ -248,6 +620,12 @@
 </script>
 
 <svelte:document onclick={handleDocumentClick} onkeydown={handleKeydown} />
+<svelte:window
+  onpointermove={movePanelDrag}
+  onpointerup={finishPanelDrag}
+  onpointercancel={cancelPanelDrag}
+  onblur={() => cancelPanelDrag()}
+/>
 
 <div class="page">
   <header class="menu-bar" aria-label="Main menu">
@@ -400,19 +778,79 @@
     </Menu>
   </header>
 
-  <main class="workspace" bind:this={workspace}>
+  <main
+    class="workspace"
+    bind:this={workspace}
+    onlostpointercapture={cancelPanelDrag}
+  >
+    <div
+      class="dock horizontal"
+      class:empty={panelsAt("top").length === 0}
+      bind:this={dockElements.top}
+      style:flex={`${dockSizes.top} 1 0%`}
+    >
+      {#if panelsAt("top").length === 2}
+        <ResizeHandle
+          orientation="vertical"
+          label="Resize docked panel split"
+          controls="errors-panel"
+          container={dockElements.top}
+          bind:value={splits.top}
+          style="order: 1"
+        />
+      {/if}
+    </div>
+    {#if panelsAt("top").length}
+      <ResizeHandle
+        orientation="horizontal"
+        edge="top"
+        label={`Resize ${panelsAt("top")[0]}`}
+        controls={`${panelsAt("top")[0]}-panel`}
+        container={workspace}
+        reserved={panelsAt("bottom").length ? dockSizes.bottom : 0}
+        bind:value={dockSizes.top}
+      />
+    {/if}
     <div
       class="work-area"
       bind:this={workArea}
-      style:flex={errorsVisible ? `${100 - errorHeight} 1 0%` : undefined}
-      style:min-height={errorsVisible ? "min(100px, 50%)" : undefined}
+      style:flex={`${100 - (panelsAt("top").length ? dockSizes.top : 0) - (panelsAt("bottom").length ? dockSizes.bottom : 0)} 1 0%`}
+      style:min-height={panelsAt("top").length || panelsAt("bottom").length
+        ? "min(100px, 50%)"
+        : undefined}
     >
+      <div
+        class="dock vertical"
+        class:empty={panelsAt("left").length === 0}
+        bind:this={dockElements.left}
+        style:flex={`${dockSizes.left} 1 0%`}
+      >
+        {#if panelsAt("left").length === 2}
+          <ResizeHandle
+            orientation="horizontal"
+            label="Resize docked panel split"
+            controls="errors-panel"
+            container={dockElements.left}
+            bind:value={splits.left}
+            style="order: 1"
+          />
+        {/if}
+      </div>
+      {#if panelsAt("left").length}
+        <ResizeHandle
+          orientation="vertical"
+          edge="left"
+          label={`Resize ${panelsAt("left")[0]}`}
+          controls={`${panelsAt("left")[0]}-panel`}
+          container={workArea}
+          reserved={panelsAt("right").length ? dockSizes.right : 0}
+          bind:value={dockSizes.left}
+        />
+      {/if}
       <Panel
         variant="editor"
         label="TinyC8 editor"
-        style={emulatorVisible
-          ? `flex: ${100 - emulatorWidth} 1 0%; min-width: min(100px, 50%)`
-          : undefined}
+        style={`flex: ${100 - (panelsAt("left").length ? dockSizes.left : 0) - (panelsAt("right").length ? dockSizes.right : 0)} 1 0%; min-width: min(100px, 50%)`}
       >
         <div class="editor-container">
           <pre id="syntax-highlight" aria-hidden="true"><code
@@ -447,64 +885,124 @@
           <span id="current-file">{currentFile || "No file open"}</span>
         </div>
       </Panel>
-      {#if emulatorVisible}
+      {#if panelsAt("right").length}
         <ResizeHandle
           orientation="vertical"
-          label="Resize emulator"
-          controls="emulator-panel"
+          label={`Resize ${panelsAt("right")[0]}`}
+          controls={`${panelsAt("right")[0]}-panel`}
           container={workArea}
-          bind:value={emulatorWidth}
+          reserved={panelsAt("left").length ? dockSizes.left : 0}
+          bind:value={dockSizes.right}
         />
       {/if}
-      <Panel
-        variant="standard"
-        label="Emulator"
-        id="emulator-panel"
-        hidden={!emulatorVisible}
-        style={`flex: ${emulatorWidth} 1 0%; min-width: min(100px, 50%)`}
-        header={{
-          title: "Emulator",
-          closeLabel: "Close emulator",
-          onClose: () => (emulatorVisible = false),
-        }}
+      <div
+        class="dock vertical"
+        class:empty={panelsAt("right").length === 0}
+        bind:this={dockElements.right}
+        style:flex={`${dockSizes.right} 1 0%`}
       >
-        {#if runningRom}
-          {#key runningRom}
-            <Standalone rom={runningRom} />
-          {/key}
-        {:else}
-          <p class="panel-empty">No program running.</p>
+        {#if panelsAt("right").length === 2}
+          <ResizeHandle
+            orientation="horizontal"
+            label="Resize docked panel split"
+            controls="errors-panel"
+            container={dockElements.right}
+            bind:value={splits.right}
+            style="order: 1"
+          />
         {/if}
-      </Panel>
+      </div>
     </div>
-    {#if errorsVisible}
+    {#if panelsAt("bottom").length}
       <ResizeHandle
         orientation="horizontal"
-        label="Resize errors"
-        controls="errors-panel"
+        label={`Resize ${panelsAt("bottom")[0]}`}
+        controls={`${panelsAt("bottom")[0]}-panel`}
         container={workspace}
-        bind:value={errorHeight}
+        reserved={panelsAt("top").length ? dockSizes.top : 0}
+        bind:value={dockSizes.bottom}
       />
-      <div class="bottom-panel" style:flex={`${errorHeight} 1 0%`}>
-        <Panel
-          variant="standard"
-          label="Run errors"
-          id="errors-panel"
-          role={compileError ? "alert" : undefined}
-          header={{
-            title: "Run errors",
-            closeLabel: "Close errors",
-            onClose: () => (errorsVisible = false),
-          }}
-        >
-          {#if compileError}
-            <pre class="compile-error">{compileError}</pre>
-          {:else}
-            <p class="panel-empty">No run errors.</p>
-          {/if}
-        </Panel>
-      </div>
     {/if}
+    <div
+      class="dock horizontal"
+      class:empty={panelsAt("bottom").length === 0}
+      bind:this={dockElements.bottom}
+      style:flex={`${dockSizes.bottom} 1 0%`}
+    >
+      {#if panelsAt("bottom").length === 2}
+        <ResizeHandle
+          orientation="vertical"
+          label="Resize docked panel split"
+          controls="errors-panel"
+          container={dockElements.bottom}
+          bind:value={splits.bottom}
+          style="order: 1"
+        />
+      {/if}
+    </div>
+    <div class="floating-layer" bind:this={floatingLayer}></div>
+    {#if snapEdge}
+      <div
+        class="snap-preview"
+        data-edge={snapEdge}
+        data-shared={panelsAt(snapEdge).length > 0}
+        style={snapPreviewStyle(snapEdge)}
+        aria-hidden="true"
+      ></div>
+    {/if}
+    <Panel
+      variant="standard"
+      label="Emulator"
+      id="emulator-panel"
+      hidden={!emulatorVisible}
+      target={dockTarget("emulator")}
+      floating={locations.emulator === "floating"}
+      style={panelStyle("emulator")}
+      onMoveStart={(event) => startPanelDrag("emulator", event)}
+      onMoveKey={(event) => handlePanelMoveKey("emulator", event)}
+      onActivate={() => activatePanel("emulator")}
+      onFloatingResize={(width, height) =>
+        resizeFloatingPanel("emulator", width, height)}
+      header={{
+        title: "Emulator",
+        closeLabel: "Close emulator",
+        onClose: () => (emulatorVisible = false),
+      }}
+    >
+      {#if runningRom}
+        {#key runningRom}
+          <Standalone rom={runningRom} />
+        {/key}
+      {:else}
+        <p class="panel-empty">No program running.</p>
+      {/if}
+    </Panel>
+    <Panel
+      variant="standard"
+      label="Run errors"
+      id="errors-panel"
+      hidden={!errorsVisible}
+      target={dockTarget("errors")}
+      floating={locations.errors === "floating"}
+      style={panelStyle("errors")}
+      role={compileError ? "alert" : undefined}
+      onMoveStart={(event) => startPanelDrag("errors", event)}
+      onMoveKey={(event) => handlePanelMoveKey("errors", event)}
+      onActivate={() => activatePanel("errors")}
+      onFloatingResize={(width, height) =>
+        resizeFloatingPanel("errors", width, height)}
+      header={{
+        title: "Run errors",
+        closeLabel: "Close errors",
+        onClose: () => (errorsVisible = false),
+      }}
+    >
+      {#if compileError}
+        <pre class="compile-error">{compileError}</pre>
+      {:else}
+        <p class="panel-empty">No run errors.</p>
+      {/if}
+    </Panel>
   </main>
 </div>
 
@@ -575,10 +1073,39 @@
     border-bottom: 1px solid var(--theme-border);
   }
 
-  .bottom-panel {
+  .dock {
     display: flex;
     min-width: 0;
+    min-height: 0;
+  }
+
+  .dock.horizontal {
     min-height: min(100px, 50%);
+  }
+
+  .dock.vertical {
+    flex-direction: column;
+    min-width: min(100px, 50%);
+  }
+
+  .dock.empty {
+    display: none;
+  }
+
+  .floating-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .snap-preview {
+    position: absolute;
+    z-index: 4;
+    box-sizing: border-box;
+    pointer-events: none;
+    border: 2px solid var(--theme-accent);
+    background: var(--theme-selection);
   }
 
   .compile-error {
