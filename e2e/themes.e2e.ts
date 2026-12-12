@@ -131,13 +131,16 @@ test("light panel headers use the main menu colors", async ({ page }) => {
     menuColors.background,
   );
   const emulatorTab = assembly.getByRole("tab", { name: "Emulator" });
+  const assemblyTab = assembly.getByRole("tab", {
+    name: "Move Assembly panel",
+  });
   await expect(emulatorTab).toHaveCSS("color", menuText);
+  await expect(assemblyTab).toHaveCSS("color", menuText);
 
   await file.hover();
   const hoveredMenu = await file.evaluate(colors);
-  await expect(
-    assembly.getByRole("tab", { name: "Move Assembly panel" }),
-  ).toHaveCSS("color", hoveredMenu.color);
+  await assemblyTab.hover();
+  await expect(assemblyTab).toHaveCSS("color", hoveredMenu.color);
   await emulatorTab.hover();
   await expect(emulatorTab).toHaveCSS("color", hoveredMenu.color);
   await expect(emulatorTab).toHaveCSS(
@@ -152,6 +155,8 @@ test("light panel headers use the main menu colors", async ({ page }) => {
   await page.mouse.move(0, 0);
   await page.keyboard.press("Control+Alt+Shift+D");
   expect(await heading(errors).evaluate(colors)).toEqual(darkColors);
+  await expect(emulatorTab).toHaveCSS("color", darkColors.color);
+  await expect(assemblyTab).toHaveCSS("color", darkColors.color);
 });
 
 test("embedded emulator uses the panel background in both themes", async ({

@@ -242,7 +242,7 @@
     min-height: 24px;
     border: 0;
     border-bottom: 2px solid transparent;
-    color: var(--theme-panel-tab-text);
+    color: inherit;
     background: transparent;
     font: inherit;
     user-select: none;
@@ -257,6 +257,5 @@
   .panel-tabs button.active,
   .panel-tabs button.panel-title:active {
     border-bottom-color: var(--theme-accent-bright);
-    color: var(--theme-accent-bright);
   }
 </style>

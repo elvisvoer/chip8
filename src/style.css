@@ -14,8 +14,7 @@
   --theme-accent: #83d183;
   --theme-accent-bright: #ffd700;
   --theme-panel-heading-text: var(--theme-accent-bright);
-  --theme-panel-tab-text: var(--theme-text-muted);
-  --theme-panel-tab-hover-text: var(--theme-panel-tab-text);
+  --theme-panel-tab-hover-text: var(--theme-panel-heading-text);
   --theme-status: #83c883;
   --theme-key-mapping: green;
   --theme-status-muted: #a3bda3;
@@ -61,7 +60,6 @@
   --theme-accent: #00465b;
   --theme-accent-bright: #32245f;
   --theme-panel-heading-text: var(--theme-accent);
-  --theme-panel-tab-text: var(--theme-accent);
   --theme-panel-tab-hover-text: var(--theme-accent-bright);
   --theme-inverted-hover: #806000;
   --theme-status: #00453d;
