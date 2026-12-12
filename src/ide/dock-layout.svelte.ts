@@ -36,13 +36,13 @@ export function createDockLayout(
     >,
   );
   let activeTabs = $state({ ...initialState.activeTabs });
-  let nextZ = 2;
+  let nextZIndex = 2;
   let floatingLayer = $state<HTMLElement>();
   let snapEdge = $state<DockEdge | null>(null);
   let workspace = $state<HTMLElement>();
   let workArea = $state<HTMLElement>();
 
-  let drag:
+  let panelDrag:
     | {
         panel: PanelName;
         pointerId: number;
@@ -99,7 +99,7 @@ export function createDockLayout(
   }
 
   function activatePanel(panel: PanelName) {
-    zOrder[panel] = ++nextZ;
+    zOrder[panel] = ++nextZIndex;
     const location = locations[panel];
     if (location !== "floating") {
       activeTabs[location] = panel;
@@ -130,7 +130,7 @@ export function createDockLayout(
   function startPanelDrag(panel: PanelName, event: PointerEvent) {
     if (
       event.button !== 0 ||
-      drag ||
+      panelDrag ||
       !(event.target instanceof Element) ||
       event.target.closest('[data-variant="icon-button"]')
     ) {
@@ -153,7 +153,7 @@ export function createDockLayout(
         : Math.max(180, Math.min(panelBounds.height, 360)),
       bounds.height,
     );
-    drag = {
+    panelDrag = {
       panel,
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -176,28 +176,28 @@ export function createDockLayout(
   }
 
   function movePanelDrag(event: PointerEvent) {
-    if (!drag || event.pointerId !== drag.pointerId || !workspace) {
+    if (!panelDrag || event.pointerId !== panelDrag.pointerId || !workspace) {
       return;
     }
     if (
-      !drag.moved &&
-      Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5
+      !panelDrag.moved &&
+      Math.hypot(event.clientX - panelDrag.startX, event.clientY - panelDrag.startY) < 5
     ) {
       return;
     }
-    if (!drag.moved) {
-      drag.moved = true;
+    if (!panelDrag.moved) {
+      panelDrag.moved = true;
       workspace.setPointerCapture(event.pointerId);
-      zOrder[drag.panel] = ++nextZ;
+      zOrder[panelDrag.panel] = ++nextZIndex;
     }
     const bounds = workspace.getBoundingClientRect();
     const rect = {
-      ...drag.rect,
-      x: event.clientX - bounds.left - drag.offsetX,
-      y: event.clientY - bounds.top - drag.offsetY,
+      ...panelDrag.rect,
+      x: event.clientX - bounds.left - panelDrag.offsetX,
+      y: event.clientY - bounds.top - panelDrag.offsetY,
     };
-    floatingRects[drag.panel] = clampRect(rect, bounds);
-    locations[drag.panel] = "floating";
+    floatingRects[panelDrag.panel] = clampRect(rect, bounds);
+    locations[panelDrag.panel] = "floating";
     snapEdge = edgeAt(rect, bounds);
   }
 
@@ -208,31 +208,31 @@ export function createDockLayout(
   }
 
   function finishPanelDrag(event: PointerEvent) {
-    if (!drag || event.pointerId !== drag.pointerId) {
+    if (!panelDrag || event.pointerId !== panelDrag.pointerId) {
       return;
     }
-    if (drag.moved && snapEdge) {
-      locations[drag.panel] = snapEdge;
-      if (drag.originalLocation !== snapEdge) {
-        activeTabs[snapEdge] = drag.panel;
+    if (panelDrag.moved && snapEdge) {
+      locations[panelDrag.panel] = snapEdge;
+      if (panelDrag.originalLocation !== snapEdge) {
+        activeTabs[snapEdge] = panelDrag.panel;
       }
     }
-    const pointerId = drag.pointerId;
-    drag = undefined;
+    const pointerId = panelDrag.pointerId;
+    panelDrag = undefined;
     snapEdge = null;
     releasePanelCapture(pointerId);
   }
 
   function cancelPanelDrag(event?: PointerEvent, retainCapture = false) {
-    if (event && drag?.pointerId !== event.pointerId) {
+    if (event && panelDrag?.pointerId !== event.pointerId) {
       return;
     }
-    const pointerId = drag?.pointerId;
-    if (drag?.moved) {
-      locations[drag.panel] = drag.originalLocation;
-      floatingRects[drag.panel] = drag.originalRect;
+    const pointerId = panelDrag?.pointerId;
+    if (panelDrag?.moved) {
+      locations[panelDrag.panel] = panelDrag.originalLocation;
+      floatingRects[panelDrag.panel] = panelDrag.originalRect;
     }
-    drag = undefined;
+    panelDrag = undefined;
     snapEdge = null;
     if (pointerId !== undefined && !retainCapture) {
       releasePanelCapture(pointerId);
@@ -240,7 +240,7 @@ export function createDockLayout(
   }
 
   function snapPreviewStyle(edge: DockEdge) {
-    if (!workspace || !workArea || !drag) {
+    if (!workspace || !workArea || !panelDrag) {
       return "";
     }
     const workspaceBounds = workspace.getBoundingClientRect();
@@ -353,10 +353,10 @@ export function createDockLayout(
   });
 
   function cancelDrag() {
-    if (!drag) {
+    if (!panelDrag) {
       return false;
     }
-    workspace?.setPointerCapture(drag.pointerId);
+    workspace?.setPointerCapture(panelDrag.pointerId);
     cancelPanelDrag(undefined, true);
     return true;
   }

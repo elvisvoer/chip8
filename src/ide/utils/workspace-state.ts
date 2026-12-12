@@ -76,20 +76,20 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
     return defaults;
   }
 
-  let invalid = false;
+  let hasInvalidValues = false;
   const readRecord = (key: string) => {
     const record = value[key];
     if (!isRecord(record)) {
-      invalid = true;
+      hasInvalidValues = true;
       return {};
     }
     return record;
   };
-  const visible = readRecord("visible");
+  const savedVisibility = readRecord("visible");
   const savedLocations = readRecord("locations");
-  const dockSizes = readRecord("dockSizes");
-  const floatingRects = readRecord("floatingRects");
-  const activeTabs = readRecord("activeTabs");
+  const savedDockSizes = readRecord("dockSizes");
+  const savedFloatingRects = readRecord("floatingRects");
+  const savedActiveTabs = readRecord("activeTabs");
 
   const readPanelValue = <T>(
     record: Record<string, unknown>,
@@ -97,29 +97,29 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
     isValid: (value: unknown) => value is T,
     fallback: T,
   ): T => {
-    const item = record[panel];
+    const savedValue = record[panel];
     if (
       pluginPanels.some((pluginPanel) => pluginPanel.id === panel) &&
-      item === undefined
+      savedValue === undefined
     ) {
       return fallback;
     }
-    if (!isValid(item)) {
-      invalid = true;
+    if (!isValid(savedValue)) {
+      hasInvalidValues = true;
       return fallback;
     }
-    return item;
+    return savedValue;
   };
   const readDockSize = (edge: DockEdge) => {
-    const value = dockSizes[edge];
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-      invalid = true;
+    const savedSize = savedDockSizes[edge];
+    if (typeof savedSize !== "number" || !Number.isFinite(savedSize)) {
+      hasInvalidValues = true;
       return defaults.dockSizes[edge];
     }
-    return Math.max(0, Math.min(100, value));
+    return Math.max(0, Math.min(100, savedSize));
   };
   const readFloatingRect = (panel: PanelName): FloatingRect => {
-    const rect = floatingRects[panel];
+    const rect = savedFloatingRects[panel];
     if (
       pluginPanels.some((pluginPanel) => pluginPanel.id === panel) &&
       rect === undefined
@@ -141,7 +141,7 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
       rect.width <= 0 ||
       rect.height <= 0
     ) {
-      invalid = true;
+      hasInvalidValues = true;
       return { ...defaults.floatingRects[panel] };
     }
     return {
@@ -154,11 +154,11 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
 
   const savedTabs = {} as Record<DockEdge, PanelName>;
   for (const edge of edges) {
-    const panel = activeTabs[edge];
+    const panel = savedActiveTabs[edge];
     if (isPanelName(panel)) {
       savedTabs[edge] = panel;
     } else {
-      invalid = true;
+      hasInvalidValues = true;
       savedTabs[edge] = defaults.activeTabs[edge];
     }
   }
@@ -166,20 +166,20 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
   const state: WorkspaceState = {
     visible: {
       emulator: readPanelValue(
-        visible,
+        savedVisibility,
         "emulator",
         (item): item is boolean => typeof item === "boolean",
         defaults.visible.emulator,
       ),
       errors: readPanelValue(
-        visible,
+        savedVisibility,
         "errors",
         (item): item is boolean => typeof item === "boolean",
         defaults.visible.errors,
       ),
       ...pluginPanelRecord((panel) =>
         readPanelValue(
-          visible,
+          savedVisibility,
           panel.id,
           (item): item is boolean => typeof item === "boolean",
           defaults.visible[panel.id],
@@ -222,7 +222,7 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
     activeTabs: savedTabs,
   };
 
-  if (invalid) {
+  if (hasInvalidValues) {
     console.warn("Ignoring invalid values in saved workspace state.");
   }
   return state;

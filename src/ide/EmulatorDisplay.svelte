@@ -8,7 +8,7 @@
   let canvas: HTMLCanvasElement;
   let runtimeError = $state("");
 
-  const keys: Record<string, number> = {
+  const keyboardToChip8Key: Record<string, number> = {
     "1": 0x1,
     "2": 0x2,
     "3": 0x3,
@@ -30,54 +30,54 @@
   onMount(() => {
     const emulator = new Emulator();
     const display = new CanvasDisplay(canvas, false);
-    const pressed = new Set<number>();
-    let frame = 0;
-    let running = true;
+    const pressedChip8Keys = new Set<number>();
+    let animationFrameId = 0;
+    let isRunning = true;
     let lastFrameTime: number | undefined;
-    let elapsed = 0;
-    const timerInterval = 1000 / 60;
+    let accumulatedMilliseconds = 0;
+    const timerIntervalMilliseconds = 1000 / 60;
 
     const releaseKeys = () => {
-      for (const key of pressed) {
+      for (const key of pressedChip8Keys) {
         emulator.setKeyUp(key);
       }
-      pressed.clear();
+      pressedChip8Keys.clear();
     };
 
     const keyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }
-      const key = keys[event.key.toLowerCase()];
-      if (key === undefined) {
+      const chip8Key = keyboardToChip8Key[event.key.toLowerCase()];
+      if (chip8Key === undefined) {
         return;
       }
       event.preventDefault();
-      emulator.setKeyDown(key);
-      pressed.add(key);
+      emulator.setKeyDown(chip8Key);
+      pressedChip8Keys.add(chip8Key);
     };
 
     const keyUp = (event: KeyboardEvent) => {
-      const key = keys[event.key.toLowerCase()];
-      if (key === undefined) {
+      const chip8Key = keyboardToChip8Key[event.key.toLowerCase()];
+      if (chip8Key === undefined) {
         return;
       }
-      emulator.setKeyUp(key);
-      pressed.delete(key);
+      emulator.setKeyUp(chip8Key);
+      pressedChip8Keys.delete(chip8Key);
     };
 
-    const renderFrame = (time: number) => {
+    const renderFrame = (timestamp: number) => {
       try {
         if (lastFrameTime !== undefined) {
-          elapsed += Math.min(time - lastFrameTime, 100);
+          accumulatedMilliseconds += Math.min(timestamp - lastFrameTime, 100);
         }
-        lastFrameTime = time;
-        while (elapsed >= timerInterval) {
+        lastFrameTime = timestamp;
+        while (accumulatedMilliseconds >= timerIntervalMilliseconds) {
           for (let instruction = 0; instruction < 10; instruction += 1) {
             emulator.tick();
           }
           emulator.updateTimers();
-          elapsed -= timerInterval;
+          accumulatedMilliseconds -= timerIntervalMilliseconds;
         }
         display.write(
           emulator.frameBuffer,
@@ -85,13 +85,13 @@
           emulator.framebufferHeight,
         );
         display.refresh();
-        if (running) {
-          frame = requestAnimationFrame(renderFrame);
+        if (isRunning) {
+          animationFrameId = requestAnimationFrame(renderFrame);
         }
       } catch (error) {
         console.error(error);
         runtimeError = error instanceof Error ? error.message : String(error);
-        running = false;
+        isRunning = false;
         releaseKeys();
       }
     };
@@ -105,16 +105,16 @@
       emulator.load(rom);
       display.resize(1024, 512);
       canvas.focus();
-      frame = requestAnimationFrame(renderFrame);
+      animationFrameId = requestAnimationFrame(renderFrame);
     } catch (error) {
       console.error(error);
       runtimeError = error instanceof Error ? error.message : String(error);
-      running = false;
+      isRunning = false;
     }
 
     return () => {
-      running = false;
-      cancelAnimationFrame(frame);
+      isRunning = false;
+      cancelAnimationFrame(animationFrameId);
       releaseKeys();
       canvas.removeEventListener("keydown", keyDown);
       window.removeEventListener("keyup", keyUp);

@@ -33,16 +33,16 @@ export const runInNewTabPlugin = {
               return;
             }
             context.clearCompileError();
-            const url = new URL(
+            const emulatorUrl = new URL(
               import.meta.env.BASE_URL,
               window.location.origin,
             );
-            url.hash = romToHash(rom);
-            const tab = window.open(url.href, "_blank");
-            if (!tab) {
+            emulatorUrl.hash = romToHash(rom);
+            const emulatorTab = window.open(emulatorUrl.href, "_blank");
+            if (!emulatorTab) {
               context.showErrorMessage("popupBlocked");
             } else {
-              tab.opener = null;
+              emulatorTab.opener = null;
             }
           },
         },

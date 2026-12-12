@@ -3,7 +3,7 @@
   import { romFromHash } from "./utils/run.ts";
 
   let { rom: providedRom }: { rom?: Uint8Array } = $props();
-  let result = $derived.by(() => {
+  let romLoadResult = $derived.by(() => {
     if (providedRom) {
       return { rom: providedRom, error: "" };
     }
@@ -20,10 +20,10 @@
 </script>
 
 <svelte:element this={providedRom ? "div" : "main"} class="emulator-view">
-  {#if result.rom}
-    <EmulatorDisplay rom={result.rom} />
+  {#if romLoadResult.rom}
+    <EmulatorDisplay rom={romLoadResult.rom} />
   {:else}
-    <p class="runtime-error" role="alert">{result.error}</p>
+    <p class="runtime-error" role="alert">{romLoadResult.error}</p>
   {/if}
 </svelte:element>
 

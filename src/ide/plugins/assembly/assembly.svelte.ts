@@ -3,7 +3,7 @@ import { altShift, functionKey } from "../../utils/shortcut-definitions.ts";
 import AssemblyPanel from "./AssemblyPanel.svelte";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
-const panel = {
+const assemblyPanel = {
   id: "asm",
   labelKey: "assembly",
   closeLabelKey: "closeAsm",
@@ -20,24 +20,24 @@ const shortcuts = {
 };
 
 export const assemblyPlugin = {
-  panel,
+  panel: assemblyPanel,
   shortcuts,
   create(context: PluginContext) {
-    let visible = $state<boolean>(
-      panel.persistVisibility && context.initialVisibility(panel.id),
+    let isPanelVisible = $state<boolean>(
+      assemblyPanel.persistVisibility && context.initialVisibility(assemblyPanel.id),
     );
-    let content = $state("");
+    let assemblyOutput = $state("");
 
     return {
-      panel,
+      panel: assemblyPanel,
       get visible() {
-        return visible;
+        return isPanelVisible;
       },
       get content() {
-        return content;
+        return assemblyOutput;
       },
       close() {
-        visible = false;
+        isPanelVisible = false;
       },
       commands: [
         {
@@ -46,29 +46,29 @@ export const assemblyPlugin = {
           shortcut: shortcuts["compile-asm"],
           execute() {
             context.closeMenus();
-            let output: string;
+            let compiledAssembly: string;
             try {
-              output = compileSource(context.source()).asm;
+              compiledAssembly = compileSource(context.source()).asm;
             } catch (error) {
               context.showCompileError(error);
               return;
             }
             context.clearCompileError();
-            content = output;
-            visible = true;
-            context.showPanel(panel.id);
+            assemblyOutput = compiledAssembly;
+            isPanelVisible = true;
+            context.showPanel(assemblyPanel.id);
           },
         },
         {
           id: "view-asm",
           menu: "view" as const,
           shortcut: shortcuts["view-asm"],
-          checked: () => visible,
+          checked: () => isPanelVisible,
           execute() {
             context.closeMenus();
-            visible = !visible;
-            if (visible) {
-              context.showPanel(panel.id);
+            isPanelVisible = !isPanelVisible;
+            if (isPanelVisible) {
+              context.showPanel(assemblyPanel.id);
             }
           },
         },

@@ -27,12 +27,12 @@ export function romToHash(rom: Uint8Array): string {
 }
 
 export function romFromHash(hash: string): Uint8Array {
-  const encoded = hash.slice("#rom=".length);
-  if (!hash.startsWith("#rom=") || !/^(?:[0-9a-f]{2})+$/i.test(encoded)) {
+  const encodedRom = hash.slice("#rom=".length);
+  if (!hash.startsWith("#rom=") || !/^(?:[0-9a-f]{2})+$/i.test(encodedRom)) {
     throw new Error("Invalid ROM in the tab URL.");
   }
-  if (encoded.length / 2 > maxRomSize) {
+  if (encodedRom.length / 2 > maxRomSize) {
     throw new Error("The ROM is too large for CHIP-8 memory.");
   }
-  return Uint8Array.from(encoded.match(/../g)!, (byte) => parseInt(byte, 16));
+  return Uint8Array.from(encodedRom.match(/../g)!, (byte) => parseInt(byte, 16));
 }

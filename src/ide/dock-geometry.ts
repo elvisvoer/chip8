@@ -18,13 +18,13 @@ export function clampRect(rect: FloatingRect, bounds: DOMRect): FloatingRect {
 }
 
 export function edgeAt(rect: FloatingRect, bounds: DOMRect): DockEdge | null {
-  const distances: [DockEdge, number][] = [
+  const edgeDistances: [DockEdge, number][] = [
     ["left", -rect.x],
     ["right", rect.x + rect.width - bounds.width],
     ["top", -rect.y],
     ["bottom", rect.y + rect.height - bounds.height],
   ];
-  const reached = distances.filter(
+  const reachedEdges = edgeDistances.filter(
     ([edge, distance]) =>
       distance >= 0 &&
       !(
@@ -34,6 +34,6 @@ export function edgeAt(rect: FloatingRect, bounds: DOMRect): DockEdge | null {
           : rect.height === bounds.height)
       ),
   );
-  reached.sort((a, b) => b[1] - a[1]);
-  return reached[0]?.[0] ?? null;
+  reachedEdges.sort((a, b) => b[1] - a[1]);
+  return reachedEdges[0]?.[0] ?? null;
 }

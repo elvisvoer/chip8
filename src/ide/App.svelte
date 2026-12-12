@@ -96,21 +96,21 @@
       return;
     }
 
-    const action = shortcutAction(event);
-    if (!action) {
+    const shortcutName = shortcutAction(event);
+    if (!shortcutName) {
       return;
     }
     event.preventDefault();
 
     const pluginCommand = pluginCommands.find(
-      (command) => command.id === action,
+      (command) => command.id === shortcutName,
     );
     if (pluginCommand) {
       pluginCommand.execute();
       return;
     }
 
-    switch (action) {
+    switch (shortcutName) {
       case "examples":
         showExamplesMenu();
         break;
@@ -196,16 +196,19 @@
   }
 
   async function applyToggleComment() {
-    const result = toggleComment(
+    const commentResult = toggleComment(
       source,
       editor.selectionStart,
       editor.selectionEnd,
     );
-    source = result.text;
+    source = commentResult.text;
     isError = false;
     status = translate($language, "ready");
     await tick();
-    editor.setSelectionRange(result.selectionStart, result.selectionEnd);
+    editor.setSelectionRange(
+      commentResult.selectionStart,
+      commentResult.selectionEnd,
+    );
     editor.focus();
   }
 

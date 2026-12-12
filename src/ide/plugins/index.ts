@@ -13,53 +13,53 @@ export const plugins: readonly IdePlugin[] = [
   assemblyPlugin,
 ];
 export type PluginPanelName = string;
-export const pluginPanels = plugins.flatMap((plugin) =>
-  plugin.panel ? [plugin.panel] : [],
+export const pluginPanels = plugins.flatMap((pluginDefinition) =>
+  pluginDefinition.panel ? [pluginDefinition.panel] : [],
 );
 const registeredShortcuts: Record<string, ShortcutDefinition> = {};
-const panelIds = new Set<string>(["emulator", "errors"]);
-for (const plugin of plugins) {
-  if (plugin.panel) {
-    if (panelIds.has(plugin.panel.id)) {
-      throw new Error(`Duplicate plugin panel: ${plugin.panel.id}`);
+const registeredPanelIds = new Set<string>(["emulator", "errors"]);
+for (const pluginDefinition of plugins) {
+  if (pluginDefinition.panel) {
+    if (registeredPanelIds.has(pluginDefinition.panel.id)) {
+      throw new Error(`Duplicate plugin panel: ${pluginDefinition.panel.id}`);
     }
-    panelIds.add(plugin.panel.id);
+    registeredPanelIds.add(pluginDefinition.panel.id);
   }
-  for (const [id, shortcut] of Object.entries(plugin.shortcuts)) {
-    if (Object.hasOwn(registeredShortcuts, id)) {
-      throw new Error(`Duplicate plugin command: ${id}`);
+  for (const [commandId, shortcut] of Object.entries(pluginDefinition.shortcuts)) {
+    if (Object.hasOwn(registeredShortcuts, commandId)) {
+      throw new Error(`Duplicate plugin command: ${commandId}`);
     }
-    registeredShortcuts[id] = shortcut;
+    registeredShortcuts[commandId] = shortcut;
   }
 }
 export const pluginShortcuts = registeredShortcuts;
 
 export function createPlugins(context: PluginContext) {
-  return plugins.map((plugin) => {
-    const instance = plugin.create(context);
-    if (instance.panel?.id !== plugin.panel?.id) {
+  return plugins.map((pluginDefinition) => {
+    const pluginInstance = pluginDefinition.create(context);
+    if (pluginInstance.panel?.id !== pluginDefinition.panel?.id) {
       throw new Error(
-        `Plugin returned a different panel: ${instance.panel?.id ?? "(none)"}`,
+        `Plugin returned a different panel: ${pluginInstance.panel?.id ?? "(none)"}`,
       );
     }
 
-    const commands = new Set<string>();
-    for (const command of instance.commands) {
+    const registeredCommandIds = new Set<string>();
+    for (const command of pluginInstance.commands) {
       if (
-        commands.has(command.id) ||
-        !Object.hasOwn(plugin.shortcuts, command.id) ||
-        plugin.shortcuts[command.id] !== command.shortcut
+        registeredCommandIds.has(command.id) ||
+        !Object.hasOwn(pluginDefinition.shortcuts, command.id) ||
+        pluginDefinition.shortcuts[command.id] !== command.shortcut
       ) {
         throw new Error(`Invalid plugin command: ${command.id}`);
       }
-      commands.add(command.id);
+      registeredCommandIds.add(command.id);
     }
-    for (const id of Object.keys(plugin.shortcuts)) {
-      if (!commands.has(id)) {
-        throw new Error(`Missing plugin command: ${id}`);
+    for (const commandId of Object.keys(pluginDefinition.shortcuts)) {
+      if (!registeredCommandIds.has(commandId)) {
+        throw new Error(`Missing plugin command: ${commandId}`);
       }
     }
-    return instance;
+    return pluginInstance;
   });
 }
 

@@ -25,11 +25,11 @@ const tokenPattern =
 
 export function highlightAssembly(source: string): SyntaxToken[] {
   const tokens: SyntaxToken[] = [];
-  let end = 0;
+  let previousMatchEnd = 0;
   for (const match of source.matchAll(tokenPattern)) {
     const text = match[0];
-    if (match.index > end) {
-      tokens.push({ text: source.slice(end, match.index) });
+    if (match.index > previousMatchEnd) {
+      tokens.push({ text: source.slice(previousMatchEnd, match.index) });
     }
 
     let kind: SyntaxToken["kind"];
@@ -48,10 +48,10 @@ export function highlightAssembly(source: string): SyntaxToken[] {
       kind = "operator";
     }
     tokens.push({ text, kind });
-    end = match.index + text.length;
+    previousMatchEnd = match.index + text.length;
   }
-  if (end < source.length) {
-    tokens.push({ text: source.slice(end) });
+  if (previousMatchEnd < source.length) {
+    tokens.push({ text: source.slice(previousMatchEnd) });
   }
   return tokens;
 }
