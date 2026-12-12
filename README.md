@@ -19,5 +19,8 @@ separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8
 display to give it keyboard focus; the keypad is mapped to `1 2 3 4`,
 `Q W E R`, `A S D F`, and `Z X C V`.
 
+Drag a panel divider to resize it, or focus the divider and use the arrow keys
+(Shift+arrow for larger steps). Home and End move it to its limits.
+
 Run unit tests with `npm test -- --run`. For browser tests, install Chromium
 with `npx playwright install chromium`, then run `npm run test:e2e`.

@@ -8,16 +8,20 @@
     role,
     header,
     children,
+    id,
+    style,
   }: {
     variant: "editor" | "standard";
     label: string;
     role?: "alert";
     header?: { title: string; closeLabel: string; onClose: () => void };
     children: Snippet;
+    id?: string;
+    style?: string;
   } = $props();
 </script>
 
-<section data-variant={variant} aria-label={label} {role}>
+<section data-variant={variant} aria-label={label} {role} {id} {style}>
   {#if header}
     <div class="panel-heading">
       <span>{header.title}</span>

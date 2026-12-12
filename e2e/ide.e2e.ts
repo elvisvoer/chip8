@@ -127,7 +127,7 @@ test("emulator and error panels preserve their content and close actions", async
   const layout = (element: HTMLElement) => {
     const style = getComputedStyle(element);
     return {
-      display: style.display, direction: style.flexDirection, overflow: style.overflow, minWidth: style.minWidth,
+      display: style.display, direction: style.flexDirection, overflow: style.overflow,
       borderTop: style.borderTop, borderLeft: style.borderLeft, background: style.backgroundColor,
     };
   };
@@ -156,6 +156,84 @@ test("emulator and error panels preserve their content and close actions", async
   await expect(errors).toBeHidden();
   await emulator.getByRole("button", { name: "Close emulator" }).click();
   await expect(emulator).toBeHidden();
+  await expect(editor).toHaveValue("V0 =");
+});
+
+test("panel dividers resize with pointer and keyboard while keeping both panes usable", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await page.evaluate(() => document.documentElement.style.setProperty("--theme-accent", "rgb(11, 22, 33)"));
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();");
+  await editor.press("Control+Enter");
+  const emulator = page.getByRole("region", { name: "Emulator" });
+  const vertical = page.getByRole("separator", { name: "Resize emulator" });
+  await expect(vertical).toHaveAttribute("aria-orientation", "vertical");
+  await expect(vertical).toHaveAttribute("aria-controls", "emulator-panel");
+  await expect(vertical).toHaveCSS("transition-timing-function", "ease-in");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(vertical).toHaveCSS("transition-duration", "0s");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  const initialWidth = (await emulator.boundingBox())!.width;
+  const verticalBounds = (await vertical.boundingBox())!;
+  const editorBounds = (await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!;
+  expect((await emulator.boundingBox())!.x).toBeCloseTo(editorBounds.x + editorBounds.width, 0);
+  await page.mouse.move(0, 0);
+  await expect(vertical).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(emulator).toHaveCSS("border-left-width", "1px");
+  await page.mouse.move(verticalBounds.x + 3, verticalBounds.y + verticalBounds.height / 2);
+  await expect(vertical).toHaveCSS("background-color", "rgb(11, 22, 33)");
+  expect((await emulator.boundingBox())!.width).toBe(initialWidth);
+  await page.mouse.down();
+  await page.mouse.move(verticalBounds.x - 100, verticalBounds.y + verticalBounds.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect((await emulator.boundingBox())!.width).toBeGreaterThan(initialWidth + 80);
+  expect(Number(await vertical.getAttribute("aria-valuenow"))).toBeGreaterThan(50);
+
+  const draggedWidth = (await emulator.boundingBox())!.width;
+  await vertical.focus();
+  await vertical.press("ArrowRight");
+  expect((await emulator.boundingBox())!.width).toBeLessThan(draggedWidth);
+  await vertical.press("End");
+  expect((await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!.width).toBeGreaterThanOrEqual(99);
+
+  await editor.fill("V0 =");
+  await editor.press("Control+Enter");
+  const errors = page.getByRole("alert", { name: "Run errors" });
+  const horizontal = page.getByRole("separator", { name: "Resize errors" });
+  await expect(horizontal).toHaveAttribute("aria-orientation", "horizontal");
+  await expect(horizontal).toHaveAttribute("aria-controls", "errors-panel");
+  const initialHeight = (await errors.boundingBox())!.height;
+  const horizontalBounds = (await horizontal.boundingBox())!;
+  const workAreaBounds = (await page.locator(".work-area").boundingBox())!;
+  expect((await errors.boundingBox())!.y).toBeCloseTo(workAreaBounds.y + workAreaBounds.height, 0);
+  await page.mouse.move(0, 0);
+  await expect(horizontal).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(errors).toHaveCSS("border-top-width", "1px");
+  await page.mouse.move(horizontalBounds.x + horizontalBounds.width / 2, horizontalBounds.y + 3);
+  await expect(horizontal).toHaveCSS("background-color", "rgb(11, 22, 33)");
+  expect((await errors.boundingBox())!.height).toBe(initialHeight);
+  await page.mouse.down();
+  await page.mouse.move(horizontalBounds.x + horizontalBounds.width / 2, horizontalBounds.y - 80, { steps: 5 });
+  await page.mouse.up();
+  expect((await errors.boundingBox())!.height).toBeGreaterThan(initialHeight + 60);
+  expect(Number(await horizontal.getAttribute("aria-valuenow"))).toBeGreaterThan(25);
+  const draggedHeight = (await errors.boundingBox())!.height;
+  await horizontal.focus();
+  await horizontal.press("ArrowDown");
+  expect((await errors.boundingBox())!.height).toBeLessThan(draggedHeight);
+  await horizontal.press("Home");
+  expect((await errors.boundingBox())!.height).toBeGreaterThanOrEqual(99);
+
+  await page.setViewportSize({ width: 320, height: 300 });
+  await horizontal.press("End");
+  expect((await page.locator(".work-area").boundingBox())!.height).toBeGreaterThanOrEqual(99);
+  expect((await page.getByRole("region", { name: "TinyC8 editor" }).boundingBox())!.width).toBeGreaterThanOrEqual(99);
+  expect((await emulator.boundingBox())!.width).toBeGreaterThanOrEqual(99);
+  await errors.getByRole("button", { name: "Close errors" }).click();
+  await expect(horizontal).toHaveCount(0);
+  await emulator.getByRole("button", { name: "Close emulator" }).click();
+  await expect(vertical).toHaveCount(0);
   await expect(editor).toHaveValue("V0 =");
 });
 

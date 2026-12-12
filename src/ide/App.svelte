@@ -9,6 +9,7 @@
   import ListBox from "./ui/ListBox.svelte";
   import Menu from "./ui/Menu.svelte";
   import Panel from "./ui/Panel.svelte";
+  import ResizeHandle from "./ui/ResizeHandle.svelte";
 
   type MenuName = "file" | "edit" | "run" | "help";
 
@@ -23,6 +24,10 @@
   let runningRom = $state<Uint8Array | null>(null);
   let compileError = $state("");
   let examplesOpen = $state(false);
+  let emulatorWidth = $state(50);
+  let errorHeight = $state(25);
+  let workspace = $state<HTMLElement>();
+  let workArea = $state<HTMLElement>();
 
   let editor: HTMLTextAreaElement;
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
@@ -235,9 +240,9 @@
     </Menu>
   </header>
 
-  <main class="workspace">
-    <div class="work-area">
-    <Panel variant="editor" label="TinyC8 editor">
+  <main class="workspace" bind:this={workspace}>
+    <div class="work-area" bind:this={workArea} style:flex={compileError ? `${100 - errorHeight} 1 0%` : undefined} style:min-height={compileError ? "min(100px, 50%)" : undefined}>
+    <Panel variant="editor" label="TinyC8 editor" style={runningRom ? `flex: ${100 - emulatorWidth} 1 0%; min-width: min(100px, 50%)` : undefined}>
       <div class="editor-container">
         <pre id="syntax-highlight" aria-hidden="true"><code
             id="highlighted-code"
@@ -267,7 +272,8 @@
       </div>
     </Panel>
     {#if runningRom}
-      <Panel variant="standard" label="Emulator" header={{ title: "Emulator", closeLabel: "Close emulator", onClose: () => runningRom = null }}>
+      <ResizeHandle orientation="vertical" label="Resize emulator" controls="emulator-panel" container={workArea} bind:value={emulatorWidth} />
+      <Panel variant="standard" label="Emulator" id="emulator-panel" style={`flex: ${emulatorWidth} 1 0%; min-width: min(100px, 50%)`} header={{ title: "Emulator", closeLabel: "Close emulator", onClose: () => runningRom = null }}>
         {#key runningRom}
           <Standalone rom={runningRom} />
         {/key}
@@ -275,8 +281,9 @@
     {/if}
     </div>
     {#if compileError}
-      <div class="bottom-panel">
-        <Panel variant="standard" label="Run errors" role="alert" header={{ title: "Run errors", closeLabel: "Close errors", onClose: () => compileError = "" }}>
+      <ResizeHandle orientation="horizontal" label="Resize errors" controls="errors-panel" container={workspace} bind:value={errorHeight} />
+      <div class="bottom-panel" style:flex={`${errorHeight} 1 0%`}>
+        <Panel variant="standard" label="Run errors" id="errors-panel" role="alert" header={{ title: "Run errors", closeLabel: "Close errors", onClose: () => compileError = "" }}>
           <pre class="compile-error">{compileError}</pre>
         </Panel>
       </div>
@@ -324,9 +331,8 @@
 
   .bottom-panel {
     display: flex;
-    flex: 0 0 25%;
     min-width: 0;
-    min-height: 100px;
+    min-height: min(100px, 50%);
   }
 
   .compile-error {
