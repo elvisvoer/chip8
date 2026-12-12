@@ -10,9 +10,15 @@ describe("assembly plugin", () => {
       showPanel: vi.fn(),
       clearCompileError: vi.fn(),
       showCompileError: vi.fn(),
+      showErrorMessage: vi.fn(),
       initialVisibility: () => true,
     };
-    const [plugin] = createPlugins(context);
+    const plugin = createPlugins(context).find(
+      (candidate) => candidate.panel?.id === "asm",
+    )!;
+    if (!plugin.panel) {
+      throw new Error("Assembly panel was not registered");
+    }
     const compile = plugin.commands.find(
       (command) => command.id === "compile-asm",
     )!;

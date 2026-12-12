@@ -35,12 +35,6 @@ const coreShortcuts = {
     "Enter",
     withoutAlt((event) => event.key === "Enter" && !event.shiftKey),
   ),
-  "run-tab": defineShortcut(
-    "runInNewTab",
-    "Run in a new tab",
-    "Shift+Enter",
-    withoutAlt((event) => event.key === "Enter" && event.shiftKey),
-  ),
   "view-emulator": functionKey("emulator", "Emulator", "F7"),
   "view-errors": functionKey("errors", "Errors", "F8"),
   "keyboard-shortcuts": defineShortcut(

@@ -95,6 +95,36 @@ test("editor shortcuts run the shared emulator in the panel and a new tab", asyn
   );
 });
 
+test("the Run menu opens a new tab and reports a blocked popup", async ({
+  page,
+  context,
+}) => {
+  await page
+    .getByRole("textbox", { name: "TinyC8 source editor" })
+    .fill("clear();");
+  const run = page.getByRole("button", { name: "Run", exact: true });
+  await run.click();
+  const item = page.getByRole("menuitem", { name: "Run in a new tab" });
+  await expect(item).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Control+Shift+Enter Meta+Shift+Enter",
+  );
+  const newTab = context.waitForEvent("page");
+  await item.click();
+  const standalone = await newTab;
+  await expect(standalone.getByLabel("CHIP-8 display")).toBeVisible();
+  await standalone.close();
+
+  await page.evaluate(() => {
+    window.open = () => null;
+  });
+  await run.click();
+  await item.click();
+  await expect(page.getByRole("alert", { name: "Errors" })).toContainText(
+    "Could not open a new tab. Check your browser's pop-up settings.",
+  );
+});
+
 test("assembly compilation shows a read-only snapshot and reuses its panel", async ({
   page,
 }) => {

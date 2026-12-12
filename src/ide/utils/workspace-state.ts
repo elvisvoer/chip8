@@ -1,11 +1,12 @@
 import type { DockEdge, FloatingRect } from "../dock-geometry.ts";
-import { plugins, type PluginPanelName } from "../plugins/index.ts";
+import { pluginPanels, type PluginPanelName } from "../plugins/index.ts";
+import type { PluginPanel } from "../plugins/types.ts";
 
 export type PanelName = "emulator" | "errors" | PluginPanelName;
 export const panels: PanelName[] = [
   "emulator",
   "errors",
-  ...plugins.map((plugin) => plugin.panel.id),
+  ...pluginPanels.map((panel) => panel.id),
 ];
 export type PanelLocation = DockEdge | "floating";
 
@@ -22,10 +23,10 @@ const edges: DockEdge[] = ["top", "bottom", "left", "right"];
 const locations: PanelLocation[] = [...edges, "floating"];
 
 function pluginPanelRecord<T>(
-  value: (panel: (typeof plugins)[number]["panel"]) => T,
+  value: (panel: PluginPanel) => T,
 ): Record<PluginPanelName, T> {
   return Object.fromEntries(
-    plugins.map(({ panel }) => [panel.id, value(panel)]),
+    pluginPanels.map((panel) => [panel.id, value(panel)]),
   ) as Record<PluginPanelName, T>;
 }
 
@@ -98,7 +99,7 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
   ): T => {
     const item = record[panel];
     if (
-      plugins.some((plugin) => plugin.panel.id === panel) &&
+      pluginPanels.some((pluginPanel) => pluginPanel.id === panel) &&
       item === undefined
     ) {
       return fallback;
@@ -120,7 +121,7 @@ function parseWorkspaceState(value: unknown): WorkspaceState {
   const readFloatingRect = (panel: PanelName): FloatingRect => {
     const rect = floatingRects[panel];
     if (
-      plugins.some((plugin) => plugin.panel.id === panel) &&
+      pluginPanels.some((pluginPanel) => pluginPanel.id === panel) &&
       rect === undefined
     ) {
       return { ...defaults.floatingRects[panel] };

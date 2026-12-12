@@ -20,6 +20,7 @@ export type PluginContext = {
   showPanel: (panel: string) => void;
   clearCompileError: () => void;
   showCompileError: (error: unknown) => void;
+  showErrorMessage: (key: TranslationKey) => void;
   initialVisibility: (panel: string) => boolean;
 };
 
@@ -31,7 +32,7 @@ export type PluginCommand = {
   checked?: () => boolean;
 };
 
-export type PluginInstance<Id extends string = string> = {
+export type PanelPluginInstance<Id extends string = string> = {
   panel: PluginPanel<Id>;
   readonly visible: boolean;
   readonly content: string;
@@ -39,8 +40,11 @@ export type PluginInstance<Id extends string = string> = {
   commands: PluginCommand[];
 };
 
+export type PluginInstance =
+  PanelPluginInstance | { panel?: never; commands: PluginCommand[] };
+
 export type IdePlugin = {
-  panel: PluginPanel;
+  panel?: PluginPanel;
   shortcuts: Record<string, ShortcutDefinition>;
   create: (context: PluginContext) => PluginInstance;
 };

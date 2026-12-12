@@ -2,11 +2,16 @@
   import { tick } from "svelte";
   import { programs } from "./utils/programs.ts";
   import { toggleComment } from "./utils/comments.ts";
-  import { compileProgram, romToHash } from "./utils/run.ts";
-  import { createPlugins } from "./plugins/index.ts";
+  import { compileProgram } from "./utils/run.ts";
+  import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
-  import { language, translate, type Language } from "./utils/language.ts";
+  import {
+    language,
+    translate,
+    type Language,
+    type TranslationKey,
+  } from "./utils/language.ts";
   import {
     isPanelName,
     loadWorkspaceState,
@@ -51,10 +56,12 @@
     showPanel: (panel) => workspaceView.showPanel(registeredPanel(panel)),
     clearCompileError: () => clearCompileError(),
     showCompileError: (error) => showCompileError(error),
+    showErrorMessage: (key) => showErrorMessage(key),
     initialVisibility: (panel) =>
       workspaceState.visible[registeredPanel(panel)],
   });
   const pluginCommands = plugins.flatMap((plugin) => plugin.commands);
+  const panelPlugins = plugins.filter(hasPluginPanel);
 
   function closeMenus() {
     menuBar.closeMenus();
@@ -136,10 +143,7 @@
         void applyToggleComment();
         break;
       case "run":
-        runProgram(false);
-        break;
-      case "run-tab":
-        runProgram(true);
+        runProgram();
         break;
       case "view-emulator":
         toggleEmulator();
@@ -247,7 +251,13 @@
     }
   }
 
-  function runProgram(newTab: boolean) {
+  function showErrorMessage(key: TranslationKey) {
+    compileError = translate($language, key);
+    errorsVisible = true;
+    workspaceView.showPanel("errors");
+  }
+
+  function runProgram() {
     closeMenus();
     let rom: Uint8Array;
     try {
@@ -258,22 +268,9 @@
     }
 
     clearCompileError();
-    if (newTab) {
-      const url = new URL(import.meta.env.BASE_URL, window.location.origin);
-      url.hash = romToHash(rom);
-      const tab = window.open(url.href, "_blank");
-      if (!tab) {
-        compileError = translate($language, "popupBlocked");
-        errorsVisible = true;
-        workspaceView.showPanel("errors");
-      } else {
-        tab.opener = null;
-      }
-    } else {
-      runningRom = rom;
-      emulatorVisible = true;
-      workspaceView.showPanel("emulator");
-    }
+    runningRom = rom;
+    emulatorVisible = true;
+    workspaceView.showPanel("emulator");
   }
 </script>
 
@@ -303,7 +300,7 @@
     bind:editor
     bind:emulatorVisible
     bind:errorsVisible
-    {plugins}
+    plugins={panelPlugins}
     {status}
     {isError}
     {currentFile}

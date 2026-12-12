@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createDockLayout } from "./dock-layout.svelte.ts";
-  import type { PluginInstance } from "./plugins/types.ts";
+  import type { PanelPluginInstance } from "./plugins/types.ts";
   import type { PluginPanelName } from "./plugins/index.ts";
   import { language, translate } from "./utils/language.ts";
   import {
@@ -35,7 +35,7 @@
     currentFile: string;
     runningRom: Uint8Array | null;
     compileError: string;
-    plugins: PluginInstance<PluginPanelName>[];
+    plugins: PanelPluginInstance<PluginPanelName>[];
     emulatorVisible: boolean;
     errorsVisible: boolean;
     initialState: WorkspaceState;

@@ -33,7 +33,7 @@
     currentLanguage: Language;
     onOpenProgram: (filename: string) => void;
     onComment: () => void;
-    onRun: (newTab: boolean) => void;
+    onRun: () => void;
     onToggleEmulator: () => void;
     onToggleErrors: () => void;
     onShowShortcuts: () => void;
@@ -157,19 +157,8 @@
     onToggle={() => toggleMenu("run")}
     onHover={(event) => hoverMenu("run", event)}
   >
-    <MenuItem
-      aria-keyshortcuts={shortcuts.run.aria}
-      onclick={() => onRun(false)}
-    >
+    <MenuItem aria-keyshortcuts={shortcuts.run.aria} onclick={onRun}>
       <span>{shortcutLabel("run")}</span><kbd>{shortcuts.run.keys}</kbd>
-    </MenuItem>
-    <MenuItem
-      aria-keyshortcuts={shortcuts["run-tab"].aria}
-      onclick={() => onRun(true)}
-    >
-      <span>{shortcutLabel("run-tab")}</span><kbd>
-        {shortcuts["run-tab"].keys}
-      </kbd>
     </MenuItem>
     {#each pluginCommands.filter((command) => command.menu === "run") as command}
       <MenuItem

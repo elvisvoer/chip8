@@ -69,10 +69,11 @@ workspace live in separate components. Workspace docking behavior is in
 components in `src/ide/ui/`.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
-A plugin contributes a dockable panel, its Run or View menu commands and
-shortcuts, and its own state and behavior. The Assembly plugin in
-`src/ide/plugins/assembly/` compiles the
-editor source and renders the highlighted output in its panel; highlighting
+A plugin contributes Run or View menu commands and shortcuts, and may provide
+a dockable panel and its own state. The Run in a new tab plugin lives in
+`src/ide/plugins/run-in-new-tab/`. The Assembly plugin in
+`src/ide/plugins/assembly/` compiles the editor source and renders the
+highlighted output in its panel; highlighting
 uses text tokens rather than HTML. Plugins are bundled with the IDE, not loaded
 dynamically. Panel layout is persisted; plugins choose whether their panel's
 visibility is persisted.
