@@ -66,4 +66,9 @@
     border: 1px solid currentColor;
     border-radius: 4px;
   }
+
+  button[data-variant="inverted"]:disabled {
+    color: var(--theme-disabled-text);
+    cursor: default;
+  }
 </style>

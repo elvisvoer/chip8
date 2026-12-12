@@ -30,9 +30,14 @@
     cursor: pointer;
   }
 
-  button:hover {
+  button:hover:not(:disabled) {
     color: var(--theme-accent-bright);
     background: var(--theme-hover-background);
+  }
+
+  button:disabled {
+    color: var(--theme-disabled-text);
+    cursor: default;
   }
 
   button:is([role="menuitemcheckbox"], [role="menuitemradio"]) {

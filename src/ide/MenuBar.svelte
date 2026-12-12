@@ -15,6 +15,10 @@
     pluginCommands,
     currentTheme,
     currentLanguage,
+    onNewFile,
+    onOpenFile,
+    onSaveFile,
+    fileBusy,
     onOpenProgram,
     onComment,
     onToggleErrors,
@@ -27,6 +31,10 @@
     pluginCommands: PluginCommand[];
     currentTheme: Theme;
     currentLanguage: Language;
+    onNewFile: () => void;
+    onOpenFile: () => void;
+    onSaveFile: () => void;
+    fileBusy: boolean;
     onOpenProgram: (filename: string) => void;
     onComment: () => void;
     onToggleErrors: () => void;
@@ -135,6 +143,10 @@
     open={activeMenu === "file"}
     onToggle={() => toggleMenu("file")}
     onHover={(event) => hoverMenu("file", event)}
+    {onNewFile}
+    {onOpenFile}
+    {onSaveFile}
+    {fileBusy}
     {onOpenProgram}
     {currentTheme}
     {currentLanguage}

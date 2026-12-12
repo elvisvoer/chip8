@@ -2,6 +2,13 @@
   import { tick } from "svelte";
   import { programs } from "./utils/programs.ts";
   import { toggleComment } from "./utils/comments.ts";
+  import {
+    createFile,
+    FileStorageUnavailableError,
+    listFiles,
+    openFile,
+    saveFile,
+  } from "./utils/file-storage.ts";
   import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
   import { theme, type Theme } from "./utils/theme.ts";
@@ -22,6 +29,10 @@
 
   let source = $state("");
   let currentFile = $state("");
+  let fileHandle = $state<FileSystemFileHandle>();
+  let savedSource = $state("");
+  let fileBusy = $state(false);
+  let hasUnsavedChanges = $derived(source !== savedSource);
   let status = $state(translate($language, "ready"));
   let isError = $state(false);
   let compileError = $state("");
@@ -30,6 +41,9 @@
   let editor = $state<HTMLTextAreaElement>(undefined!);
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
+  let openFileDialog = $state<HTMLDialogElement>(undefined!);
+  let fileNames = $state<string[]>([]);
+  let selectedFile = $state("");
   let menuBar: {
     closeMenus: () => void;
     showExamplesMenu: () => void;
@@ -70,12 +84,19 @@
 
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === "Escape") {
-      const dialog = [shortcutsDialog, aboutDialog].find(
+      const dialog = [openFileDialog, shortcutsDialog, aboutDialog].find(
         (element) => element.open,
       );
       if (dialog) {
         event.preventDefault();
-        dialog.close();
+        if (dialog === openFileDialog && fileBusy) {
+          return;
+        }
+        if (dialog === openFileDialog) {
+          cancelOpenFile();
+        } else {
+          dialog.close();
+        }
         return;
       }
       if (workspaceView.cancelDrag()) {
@@ -83,6 +104,10 @@
         return;
       }
       closeMenus();
+      return;
+    }
+
+    if (openFileDialog.open) {
       return;
     }
 
@@ -108,6 +133,15 @@
     }
 
     switch (shortcutName) {
+      case "new-file":
+        void newFile();
+        break;
+      case "open-file":
+        void showOpenFileDialog();
+        break;
+      case "save-file":
+        void saveCurrentFile();
+        break;
       case "examples":
         showExamplesMenu();
         break;
@@ -182,6 +216,9 @@
   }
 
   async function applyToggleComment() {
+    if (fileBusy) {
+      return;
+    }
     const commentResult = toggleComment(
       source,
       editor.selectionStart,
@@ -198,9 +235,173 @@
     editor.focus();
   }
 
-  async function openProgram(filename: string) {
+  function confirmDiscardChanges() {
+    return (
+      !hasUnsavedChanges ||
+      window.confirm(translate($language, "discardChanges"))
+    );
+  }
+
+  function reportFileError(error: unknown) {
+    console.error(error);
+    status =
+      error instanceof FileStorageUnavailableError
+        ? translate($language, "fileStorageUnavailable")
+        : `${translate($language, "fileOperationFailed")}: ${
+            error instanceof Error ? error.message : String(error)
+          }`;
+    isError = true;
+  }
+
+  async function newFile() {
+    if (fileBusy) {
+      return;
+    }
     closeMenus();
+    if (!confirmDiscardChanges()) {
+      return;
+    }
+    const input = window.prompt(
+      translate($language, "filenamePrompt"),
+      "untitled.tc8",
+    );
+    if (input === null) {
+      return;
+    }
+    const filename = input.trim();
+    if (
+      !filename ||
+      filename === "." ||
+      filename === ".." ||
+      /[/\\\0]/.test(filename)
+    ) {
+      status = translate($language, "invalidFilename");
+      isError = true;
+      return;
+    }
+
+    fileBusy = true;
     try {
+      await tick();
+      const file = await createFile(filename, () =>
+        window.confirm(
+          translate($language, "replaceFile").replace("{name}", filename),
+        ),
+      );
+      if (!file) {
+        return;
+      }
+      fileHandle = file;
+      source = "";
+      savedSource = "";
+      currentFile = filename;
+      isError = false;
+      status = translate($language, "fileCreated");
+      await tick();
+      editor.focus();
+    } catch (error) {
+      reportFileError(error);
+    } finally {
+      fileBusy = false;
+    }
+  }
+
+  async function saveCurrentFile() {
+    if (fileBusy) {
+      return;
+    }
+    closeMenus();
+    if (!fileHandle) {
+      status = translate($language, "noFileToSave");
+      isError = true;
+      return;
+    }
+    fileBusy = true;
+    try {
+      const contents = source;
+      await tick();
+      await saveFile(fileHandle, contents);
+      savedSource = contents;
+      status = translate($language, "fileSaved");
+      isError = false;
+    } catch (error) {
+      reportFileError(error);
+    } finally {
+      fileBusy = false;
+    }
+    await tick();
+    editor.focus();
+  }
+
+  async function showOpenFileDialog() {
+    if (fileBusy || openFileDialog.open) {
+      return;
+    }
+    closeMenus();
+    fileBusy = true;
+    let shown = false;
+    try {
+      fileNames = await listFiles();
+      selectedFile = fileNames[0] ?? "";
+      await tick();
+      openFileDialog.showModal();
+      shown = true;
+    } catch (error) {
+      reportFileError(error);
+    } finally {
+      fileBusy = false;
+    }
+    if (shown) {
+      await tick();
+      openFileDialog
+        .querySelector<HTMLElement>(
+          "select:not(:disabled), button:not(:disabled)",
+        )
+        ?.focus();
+    }
+  }
+
+  function cancelOpenFile() {
+    openFileDialog.close();
+    editor.focus();
+  }
+
+  async function openSelectedFile() {
+    if (fileBusy || !selectedFile || !confirmDiscardChanges()) {
+      return;
+    }
+    fileBusy = true;
+    try {
+      await tick();
+      const file = await openFile(selectedFile);
+      fileHandle = file.handle;
+      source = file.contents;
+      savedSource = file.contents;
+      currentFile = selectedFile;
+      isError = false;
+      status = translate($language, "opened");
+      openFileDialog.close();
+    } catch (error) {
+      openFileDialog.close();
+      reportFileError(error);
+    } finally {
+      fileBusy = false;
+    }
+    await tick();
+    editor.focus();
+  }
+
+  async function openProgram(filename: string) {
+    if (fileBusy) {
+      return;
+    }
+    closeMenus();
+    if (!confirmDiscardChanges()) {
+      return;
+    }
+    fileBusy = true;
+    try {
+      await tick();
       const response = await fetch(
         `${import.meta.env.BASE_URL}${encodeURIComponent(filename)}`,
       );
@@ -209,6 +410,8 @@
       }
 
       source = await response.text();
+      savedSource = source;
+      fileHandle = undefined;
       currentFile = filename;
       isError = false;
       status = translate($language, "opened");
@@ -218,6 +421,15 @@
       console.error(error);
       status = error instanceof Error ? error.message : String(error);
       isError = true;
+    } finally {
+      fileBusy = false;
+    }
+  }
+
+  function handleBeforeUnload(event: BeforeUnloadEvent) {
+    if (fileHandle && hasUnsavedChanges) {
+      event.preventDefault();
+      event.returnValue = "";
     }
   }
 
@@ -248,6 +460,7 @@
 </script>
 
 <svelte:document onkeydown={handleKeydown} />
+<svelte:window onbeforeunload={handleBeforeUnload} />
 
 <div class="page">
   <MenuBar
@@ -256,6 +469,10 @@
     {pluginCommands}
     currentTheme={$theme}
     currentLanguage={$language}
+    onNewFile={newFile}
+    onOpenFile={showOpenFileDialog}
+    onSaveFile={saveCurrentFile}
+    {fileBusy}
     onOpenProgram={openProgram}
     onComment={applyToggleComment}
     onToggleErrors={toggleErrors}
@@ -272,11 +489,23 @@
     plugins={panelPlugins}
     {status}
     {isError}
-    {currentFile}
+    currentFile={currentFile && hasUnsavedChanges
+      ? `${currentFile} *`
+      : currentFile}
+    {fileBusy}
     {compileError}
     initialState={workspaceState}
     onEditorActivity={editorActivity}
   />
 </div>
 
-<IdeDialogs bind:aboutDialog bind:shortcutsDialog />
+<IdeDialogs
+  bind:aboutDialog
+  bind:shortcutsDialog
+  bind:openFileDialog
+  bind:selectedFile
+  {fileNames}
+  {fileBusy}
+  onOpenFile={openSelectedFile}
+  onCancelOpenFile={cancelOpenFile}
+/>

@@ -4,8 +4,18 @@ Development requires Node.js 22.18 or later in the 22.x series, or 24.11 or
 later.
 
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
-**File > Examples** to choose a bundled program and **Edit > Toggle Comment** to
+**File > New file** to create a named file in the `tinyc8` directory of the
+browser's private storage,
+**File > Open file** to reopen one, and **File > Save** to save changes.
+Existing files are replaced only after
+confirmation; unsaved changes prompt for confirmation before switching files.
+Files remain in browser storage after reload. Browser storage requires a secure
+context and support for the Origin Private File System and Web Locks; it may be
+cleared with site data.
+Use **File > Examples** to choose a bundled program and **Edit > Toggle Comment** to
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
+**Ctrl/Cmd+Alt+Shift+N** for a new file, **Ctrl/Cmd+Alt+Shift+O** to open a
+saved file, **Ctrl/Cmd+S** to save,
 **Ctrl/Cmd+E** to open the examples submenu, **Ctrl/Cmd+/** to toggle comments,
 **Ctrl/Cmd+Enter** to run, **Ctrl/Cmd+Shift+Enter** to run in a new tab,
 **Ctrl/Cmd+Shift+F9** to compile to Chip8 assembly,
@@ -19,8 +29,8 @@ Shortcuts are also shown in the menus and under
 **Help > Keyboard Shortcuts**.
 On desktop, click a menu to open it, then hover over other menus or submenus
 to switch between them.
-In the program selection dialog, use Tab to move between controls, Enter to
-open the selected program, and Escape to cancel.
+In the file selection dialog, use the arrow keys to select a file, Enter to
+open it, and Escape to cancel.
 
 Use **File > Preferences > Theme** to choose System, Dark, or Light. System is
 the default and follows your operating system's color theme. The choice is

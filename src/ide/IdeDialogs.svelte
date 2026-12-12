@@ -9,11 +9,44 @@
   let {
     aboutDialog = $bindable(),
     shortcutsDialog = $bindable(),
+    openFileDialog = $bindable(),
+    selectedFile = $bindable(),
+    fileNames,
+    fileBusy,
+    onOpenFile,
+    onCancelOpenFile,
   }: {
     aboutDialog: HTMLDialogElement;
     shortcutsDialog: HTMLDialogElement;
+    openFileDialog: HTMLDialogElement;
+    selectedFile: string;
+    fileNames: string[];
+    fileBusy: boolean;
+    onOpenFile: () => void;
+    onCancelOpenFile: () => void;
   } = $props();
 </script>
+
+{#snippet openFileFooter()}
+  <Button
+    variant="inverted"
+    type="button"
+    disabled={fileBusy}
+    onclick={onCancelOpenFile}
+  >
+    {translate($language, "cancel")}
+  </Button>
+  {#if fileNames.length}
+    <Button
+      variant="inverted"
+      type="button"
+      disabled={fileBusy}
+      onclick={onOpenFile}
+    >
+      {translate($language, "open")}
+    </Button>
+  {/if}
+{/snippet}
 
 {#snippet aboutFooter()}
   <Button variant="inverted" type="button" onclick={() => aboutDialog.close()}>
@@ -30,6 +63,36 @@
     {translate($language, "close")}
   </Button>
 {/snippet}
+
+<Dialog
+  className="open-file-dialog"
+  labelledBy="open-file-dialog-title"
+  title={translate($language, "openFile")}
+  footer={openFileFooter}
+  bind:element={openFileDialog}
+>
+  {#if fileNames.length}
+    <label for="saved-files">{translate($language, "savedFiles")}</label>
+    <select
+      id="saved-files"
+      size={Math.min(8, Math.max(2, fileNames.length))}
+      bind:value={selectedFile}
+      disabled={fileBusy}
+      onkeydown={(event) => {
+        if (event.key === "Enter" && !fileBusy) {
+          event.preventDefault();
+          onOpenFile();
+        }
+      }}
+    >
+      {#each fileNames as filename (filename)}
+        <option value={filename}>{filename}</option>
+      {/each}
+    </select>
+  {:else}
+    <p>{translate($language, "noSavedFiles")}</p>
+  {/if}
+</Dialog>
 
 <Dialog
   className="about-dialog"
@@ -66,3 +129,18 @@
     </div>
   </ListBox>
 </Dialog>
+
+<style>
+  label {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  select {
+    box-sizing: border-box;
+    width: 100%;
+    color: var(--theme-text);
+    background: var(--theme-panel-background);
+    border: 1px solid var(--theme-control-border);
+  }
+</style>

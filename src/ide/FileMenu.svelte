@@ -14,6 +14,10 @@
     open,
     onToggle,
     onHover,
+    onNewFile,
+    onOpenFile,
+    onSaveFile,
+    fileBusy,
     onOpenProgram,
     currentTheme,
     currentLanguage,
@@ -25,6 +29,10 @@
     open: boolean;
     onToggle: () => void;
     onHover: (event: PointerEvent) => void;
+    onNewFile: () => void;
+    onOpenFile: () => void;
+    onSaveFile: () => void;
+    fileBusy: boolean;
     onOpenProgram: (filename: string) => void;
     currentTheme: Theme;
     currentLanguage: Language;
@@ -145,6 +153,33 @@
   {onToggle}
   {onHover}
 >
+  <MenuItem
+    disabled={fileBusy}
+    aria-keyshortcuts={shortcuts["new-file"].aria}
+    onclick={onNewFile}
+  >
+    <span>{shortcutLabel("new-file")}</span><kbd>
+      {shortcuts["new-file"].keys}
+    </kbd>
+  </MenuItem>
+  <MenuItem
+    disabled={fileBusy}
+    aria-keyshortcuts={shortcuts["open-file"].aria}
+    onclick={onOpenFile}
+  >
+    <span>{shortcutLabel("open-file")}</span><kbd>
+      {shortcuts["open-file"].keys}
+    </kbd>
+  </MenuItem>
+  <MenuItem
+    disabled={fileBusy}
+    aria-keyshortcuts={shortcuts["save-file"].aria}
+    onclick={onSaveFile}
+  >
+    <span>{shortcutLabel("save-file")}</span><kbd>
+      {shortcuts["save-file"].keys}
+    </kbd>
+  </MenuItem>
   <div
     class="submenu-menu-group"
     role="presentation"
@@ -152,6 +187,7 @@
     onpointerleave={() => setFileSubmenuOnDesktop("examples", false)}
   >
     <MenuItem
+      disabled={fileBusy}
       aria-haspopup="menu"
       aria-expanded={examplesOpen}
       aria-controls="examples-menu"
@@ -167,6 +203,7 @@
         {#each programs as program, index}
           {@const shortcut = exampleProgramShortcut(index)}
           <MenuItem
+            disabled={fileBusy}
             aria-keyshortcuts={shortcut.aria}
             onclick={() => void onOpenProgram(program)}
           >

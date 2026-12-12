@@ -197,6 +197,7 @@ test("assembly compilation shows a read-only snapshot and reuses its panel", asy
   });
 
   await test.step("Compiling an example replaces the snapshot", async () => {
+    page.once("dialog", (dialog) => dialog.accept());
     await page.keyboard.press("Control+Alt+2");
     await expect(editor).toHaveValue(/pictureData/);
     await editor.press("Control+Shift+F9");

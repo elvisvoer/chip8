@@ -19,6 +19,7 @@
     status,
     isError,
     currentFile,
+    fileBusy,
     compileError,
     plugins,
     errorsVisible = $bindable(),
@@ -30,6 +31,7 @@
     status: string;
     isError: boolean;
     currentFile: string;
+    fileBusy: boolean;
     compileError: string;
     plugins: PanelPluginInstance<PluginPanelName>[];
     errorsVisible: boolean;
@@ -163,6 +165,7 @@
       {status}
       {isError}
       {currentFile}
+      {fileBusy}
       onActivity={onEditorActivity}
       style={`flex: ${100 - (panelsAt("left").length ? dockSizes.left : 0) - (panelsAt("right").length ? dockSizes.right : 0)} 1 0%; min-width: min(100px, 50%)`}
     />

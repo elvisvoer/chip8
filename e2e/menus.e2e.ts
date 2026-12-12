@@ -17,6 +17,7 @@ test("the examples submenu opens a bundled program", async ({ page }) => {
   await expect(
     page.locator("#file-menu > .submenu-menu-group").first(),
   ).toHaveCSS("position", "relative");
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("menuitem", { name: /chip8-picture\.tc8/ }).click();
   await expect(page.getByRole("status")).toContainText("chip8-picture.tc8");
   await expect(editor).toHaveValue(/pictureData/);
@@ -43,6 +44,15 @@ test("language preferences apply and persist", async ({ page, context }) => {
   await expect(
     page.getByRole("button", { name: "Fișier", exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Fișier", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: /^Fișier nou/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("menuitem", { name: /^Deschide fișier/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /^Salvează/ })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page
     .getByRole("textbox", { name: "Editor sursă TinyC8" })
     .fill("clear();");

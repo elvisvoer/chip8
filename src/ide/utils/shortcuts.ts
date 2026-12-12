@@ -9,6 +9,14 @@ import {
 } from "./shortcut-definitions.ts";
 
 const coreShortcuts = {
+  "new-file": altShift("newFile", "New file", "N"),
+  "open-file": altShift("openFile", "Open file", "O"),
+  "save-file": defineShortcut(
+    "saveFile",
+    "Save",
+    "S",
+    withoutAlt((event) => !event.shiftKey && event.key.toLowerCase() === "s"),
+  ),
   examples: defineShortcut(
     "examples",
     "Examples",

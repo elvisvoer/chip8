@@ -17,6 +17,22 @@ describe("menu shortcuts", () => {
   };
 
   it.each([
+    [{ key: "N", code: "KeyN", altKey: true, shiftKey: true }, "new-file"],
+    [{ key: "O", code: "KeyO", altKey: true, shiftKey: true }, "open-file"],
+    [
+      {
+        key: "O",
+        code: "KeyO",
+        altKey: true,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: true,
+      },
+      "open-file",
+    ],
+    [{ key: "s", code: "KeyS" }, "save-file"],
+    [{ key: "s", code: "KeyS", ctrlKey: false, metaKey: true }, "save-file"],
+    [{ key: "S", code: "KeyS", shiftKey: true }, undefined],
     [{ key: "e", code: "KeyE" }, "examples"],
     [{ key: "E", code: "KeyE", shiftKey: true }, "examples"],
     [{ key: "P", code: "KeyP", altKey: true, shiftKey: true }, "preferences"],
@@ -115,6 +131,17 @@ describe("menu shortcuts", () => {
   });
 
   it.each([
+    [
+      "new-file",
+      "Ctrl/Cmd+Alt+Shift+N",
+      "Control+Alt+Shift+N Meta+Alt+Shift+N",
+    ],
+    [
+      "open-file",
+      "Ctrl/Cmd+Alt+Shift+O",
+      "Control+Alt+Shift+O Meta+Alt+Shift+O",
+    ],
+    ["save-file", "Ctrl/Cmd+S", "Control+S Meta+S"],
     ["comment", "Ctrl/Cmd+/", "Control+/ Meta+/"],
     ["run-tab", "Ctrl/Cmd+Shift+Enter", "Control+Shift+Enter Meta+Shift+Enter"],
     [

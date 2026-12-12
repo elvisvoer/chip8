@@ -9,6 +9,7 @@
     status,
     isError,
     currentFile,
+    fileBusy,
     onActivity,
     style,
   }: {
@@ -17,6 +18,7 @@
     status: string;
     isError: boolean;
     currentFile: string;
+    fileBusy: boolean;
     onActivity: () => void;
     style: string;
   } = $props();
@@ -42,13 +44,14 @@
       autocapitalize="off"
       autocorrect="off"
       spellcheck="false"
+      readonly={fileBusy}
       wrap="off"
       onscroll={(event) => {
         scrollTop = event.currentTarget.scrollTop;
         scrollLeft = event.currentTarget.scrollLeft;
       }}
       onclick={onActivity}
-      onkeyup={onActivity}></textarea>
+      oninput={onActivity}></textarea>
   </div>
   <div class="status-bar" role="status" aria-live="polite" data-error={isError}>
     <span>{status}</span>
