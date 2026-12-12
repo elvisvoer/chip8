@@ -11,11 +11,13 @@ The `FileSystem` frontend depends on the `FsBackend` interface, with
 returned as `Uint8Array` values in this browser-compatible implementation.
 
 The browser app includes a TinyC8 editor for the bundled `.tc8` programs. Use
-**File > New file** to create a named file in the `/tinyc8` directory of the
-in-memory filesystem, **File > Open file** to reopen one, and **File > Save** to
-save changes. Existing files are replaced only after confirmation; unsaved
-changes prompt for confirmation before switching files. Files are held in
-memory and are cleared when the page is reloaded.
+**File > New file** to create an untitled buffer (`untitled (1)`, `untitled (2)`,
+and so on), **File > Open file** to browse folders from `/` and choose a file,
+and **File > Save** to save changes. Saving an untitled buffer prompts for a
+filename and creates it in `/tinyc8`, regardless of the folder currently being
+browsed. The picker can create folders. Existing files are replaced only after
+confirmation; unsaved changes prompt for confirmation before switching files.
+Files are held in memory and are cleared when the page is reloaded.
 Use **File > Examples** to choose a bundled program and **Edit > Toggle Comment** to
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
 **Ctrl/Cmd+Alt+Shift+N** for a new file, **Ctrl/Cmd+Alt+Shift+O** to open a

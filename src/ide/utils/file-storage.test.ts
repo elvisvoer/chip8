@@ -1,24 +1,31 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fs } from "../../lib/fs/index.ts";
-import { createFile, listFiles, openFile, saveFile } from "./file-storage.ts";
+import {
+  createDirectory,
+  listFiles,
+  openFile,
+  saveNewFile,
+  saveFile,
+} from "./file-storage.ts";
 
 beforeEach(() => {
   fs.rmSync("/tinyc8", { recursive: true, force: true });
+  fs.rmSync("/workspace", { recursive: true, force: true });
 });
 
 afterEach(() => {
   fs.rmSync("/tinyc8", { recursive: true, force: true });
+  fs.rmSync("/workspace", { recursive: true, force: true });
 });
 
 describe("editor file storage", () => {
   it("creates and opens files through the in-memory filesystem", async () => {
-    const path = await createFile("program.tc8", () => false);
+    const path = await saveNewFile("program.tc8", "LD V0, 1", () => false);
 
     expect(path).toBe("/tinyc8/program.tc8");
     if (!path) {
       throw new Error("Expected a file to be created.");
     }
-    await saveFile(path, "LD V0, 1");
     await expect(openFile("program.tc8")).resolves.toEqual({
       path,
       contents: "LD V0, 1",
@@ -26,15 +33,16 @@ describe("editor file storage", () => {
   });
 
   it("only replaces existing files after confirmation", async () => {
-    await createFile("program.tc8", () => false);
-    await saveFile("/tinyc8/program.tc8", "keep me");
+    await saveNewFile("program.tc8", "keep me", () => false);
 
-    await expect(createFile("program.tc8", () => false)).resolves.toBeNull();
+    await expect(
+      saveNewFile("program.tc8", "replaced", () => false),
+    ).resolves.toBeNull();
     await expect(openFile("program.tc8")).resolves.toMatchObject({
       contents: "keep me",
     });
 
-    await expect(createFile("program.tc8", () => true)).resolves.toBe(
+    await expect(saveNewFile("program.tc8", "", () => true)).resolves.toBe(
       "/tinyc8/program.tc8",
     );
     await expect(openFile("program.tc8")).resolves.toMatchObject({
@@ -42,17 +50,53 @@ describe("editor file storage", () => {
     });
   });
 
-  it("lists stored files but not directories", async () => {
-    await createFile("zeta.tc8", () => false);
-    await createFile("alpha.tc8", () => false);
-    fs.mkdirSync("/tinyc8/subdirectory");
+  it("lists folders before files in name order", async () => {
+    await saveNewFile("zeta.tc8", "", () => false);
+    await saveNewFile("alpha.tc8", "", () => false);
+    await createDirectory("subdirectory");
 
-    await expect(listFiles()).resolves.toEqual(["alpha.tc8", "zeta.tc8"]);
+    await expect(listFiles()).resolves.toEqual([
+      {
+        name: "subdirectory",
+        path: "/tinyc8/subdirectory",
+        kind: "directory",
+      },
+      { name: "alpha.tc8", path: "/tinyc8/alpha.tc8", kind: "file" },
+      { name: "zeta.tc8", path: "/tinyc8/zeta.tc8", kind: "file" },
+    ]);
   });
 
-  it("rejects filenames that could escape the storage directory", async () => {
-    await expect(createFile("../outside.tc8", () => true)).rejects.toThrow();
-    await expect(openFile("/outside.tc8")).rejects.toThrow();
+  it("browses the filesystem root and opens files outside the storage folder", async () => {
+    fs.mkdirSync("/workspace");
+    fs.writeFileSync("/workspace/program.tc8", "before");
+    const directory = await createDirectory("nested");
+
+    expect(await listFiles("/")).toEqual([
+      {
+        name: "tinyc8",
+        path: "/tinyc8",
+        kind: "directory",
+      },
+      {
+        name: "workspace",
+        path: "/workspace",
+        kind: "directory",
+      },
+    ]);
+    expect(await listFiles(directory)).toEqual([]);
+    await expect(openFile("/workspace/program.tc8")).resolves.toMatchObject({
+      path: "/workspace/program.tc8",
+      contents: "before",
+    });
+    await saveFile("/workspace/program.tc8", "after");
+    expect(fs.readFileSync("/workspace/program.tc8", "utf8")).toBe("after");
+  });
+
+  it("rejects path separators in names used to create files and folders", async () => {
+    await expect(
+      saveNewFile("../outside.tc8", "", () => true),
+    ).rejects.toThrow();
+    await expect(createDirectory("..", "/")).rejects.toThrow();
     expect(fs.existsSync("/tinyc8")).toBe(false);
   });
 });

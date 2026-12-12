@@ -3,10 +3,13 @@
   import { programs } from "./utils/programs.ts";
   import { toggleComment } from "./utils/comments.ts";
   import {
-    createFile,
+    createDirectory,
+    fileStorageRoot,
     listFiles,
     openFile,
+    saveNewFile,
     saveFile,
+    type FileEntry,
   } from "./utils/file-storage.ts";
   import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
   import { exampleProgramAction, shortcutAction } from "./utils/shortcuts.ts";
@@ -29,6 +32,8 @@
   let source = $state("");
   let currentFile = $state("");
   let filePath = $state<string>();
+  let isUntitled = $state(false);
+  let untitledCounter = 0;
   let savedSource = $state("");
   let fileBusy = $state(false);
   let hasUnsavedChanges = $derived(source !== savedSource);
@@ -41,7 +46,8 @@
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
   let openFileDialog = $state<HTMLDialogElement>(undefined!);
-  let fileNames = $state<string[]>([]);
+  let fileEntries = $state<FileEntry[]>([]);
+  let currentDirectory = $state(fileStorageRoot);
   let selectedFile = $state("");
   let menuBar: {
     closeMenus: () => void;
@@ -59,6 +65,12 @@
       throw new Error(`Unknown plugin panel: ${panel}`);
     }
     return panel;
+  }
+  function fileDisplayName(path: string) {
+    const storagePrefix = `${fileStorageRoot}/`;
+    return path.startsWith(storagePrefix)
+      ? path.slice(storagePrefix.length)
+      : path;
   }
   const plugins = createPlugins({
     source: () => source,
@@ -257,46 +269,18 @@
     if (!confirmDiscardChanges()) {
       return;
     }
-    const input = window.prompt(
-      translate($language, "filenamePrompt"),
-      "untitled.tc8",
-    );
-    if (input === null) {
-      return;
-    }
-    const filename = input.trim();
-    if (
-      !filename ||
-      filename === "." ||
-      filename === ".." ||
-      /[/\\\0]/.test(filename)
-    ) {
-      status = translate($language, "invalidFilename");
-      isError = true;
-      return;
-    }
-
     fileBusy = true;
     try {
       await tick();
-      const file = await createFile(filename, () =>
-        window.confirm(
-          translate($language, "replaceFile").replace("{name}", filename),
-        ),
-      );
-      if (!file) {
-        return;
-      }
-      filePath = file;
+      filePath = undefined;
+      isUntitled = true;
       source = "";
       savedSource = "";
-      currentFile = filename;
+      currentFile = `untitled (${++untitledCounter})`;
       isError = false;
       status = translate($language, "fileCreated");
       await tick();
       editor.focus();
-    } catch (error) {
-      reportFileError(error);
     } finally {
       fileBusy = false;
     }
@@ -307,7 +291,7 @@
       return;
     }
     closeMenus();
-    if (!filePath) {
+    if (!filePath && !isUntitled) {
       status = translate($language, "noFileToSave");
       isError = true;
       return;
@@ -316,7 +300,39 @@
     try {
       const contents = source;
       await tick();
-      await saveFile(filePath, contents);
+      if (filePath) {
+        await saveFile(filePath, contents);
+      } else {
+        const input = window.prompt(
+          translate($language, "filenamePrompt"),
+          `${currentFile}.tc8`,
+        );
+        if (input === null) {
+          return;
+        }
+        const filename = input.trim();
+        if (
+          !filename ||
+          filename === "." ||
+          filename === ".." ||
+          /[/\\\0]/.test(filename)
+        ) {
+          status = translate($language, "invalidFilename");
+          isError = true;
+          return;
+        }
+        const newPath = await saveNewFile(filename, contents, () =>
+          window.confirm(
+            translate($language, "replaceFile").replace("{name}", filename),
+          ),
+        );
+        if (!newPath) {
+          return;
+        }
+        filePath = newPath;
+        isUntitled = false;
+        currentFile = fileDisplayName(newPath);
+      }
       savedSource = contents;
       status = translate($language, "fileSaved");
       isError = false;
@@ -324,9 +340,9 @@
       reportFileError(error);
     } finally {
       fileBusy = false;
+      await tick();
+      editor.focus();
     }
-    await tick();
-    editor.focus();
   }
 
   async function showOpenFileDialog() {
@@ -337,8 +353,8 @@
     fileBusy = true;
     let shown = false;
     try {
-      fileNames = await listFiles();
-      selectedFile = fileNames[0] ?? "";
+      fileEntries = await listFiles(currentDirectory);
+      selectedFile = "";
       await tick();
       openFileDialog.showModal();
       shown = true;
@@ -350,10 +366,63 @@
     if (shown) {
       await tick();
       openFileDialog
-        .querySelector<HTMLElement>(
-          "select:not(:disabled), button:not(:disabled)",
-        )
+        .querySelector<HTMLElement>("[data-file-entry], [data-new-folder]")
         ?.focus();
+    }
+  }
+
+  async function navigateDirectory(directory: string) {
+    if (fileBusy) {
+      return;
+    }
+    fileBusy = true;
+    try {
+      const entries = await listFiles(directory);
+      currentDirectory = directory;
+      fileEntries = entries;
+      selectedFile = "";
+    } catch (error) {
+      reportFileError(error);
+    } finally {
+      fileBusy = false;
+    }
+  }
+
+  function navigateUp() {
+    const parent =
+      currentDirectory.slice(0, currentDirectory.lastIndexOf("/")) || "/";
+    if (currentDirectory !== parent) {
+      void navigateDirectory(parent);
+    }
+  }
+
+  async function newFolder() {
+    if (fileBusy) {
+      return;
+    }
+    const input = window.prompt(translate($language, "folderNamePrompt"));
+    if (input === null) {
+      return;
+    }
+    const name = input.trim();
+    if (!name || name === "." || name === ".." || /[/\\\0]/.test(name)) {
+      status = translate($language, "invalidFolderName");
+      isError = true;
+      return;
+    }
+
+    fileBusy = true;
+    try {
+      await tick();
+      await createDirectory(name, currentDirectory);
+      fileEntries = await listFiles(currentDirectory);
+      selectedFile = "";
+      status = translate($language, "folderCreated");
+      isError = false;
+    } catch (error) {
+      reportFileError(error);
+    } finally {
+      fileBusy = false;
     }
   }
 
@@ -371,9 +440,10 @@
       await tick();
       const file = await openFile(selectedFile);
       filePath = file.path;
+      isUntitled = false;
       source = file.contents;
       savedSource = file.contents;
-      currentFile = selectedFile;
+      currentFile = fileDisplayName(file.path);
       isError = false;
       status = translate($language, "opened");
       openFileDialog.close();
@@ -408,6 +478,7 @@
       source = await response.text();
       savedSource = source;
       filePath = undefined;
+      isUntitled = false;
       currentFile = filename;
       isError = false;
       status = translate($language, "opened");
@@ -423,7 +494,7 @@
   }
 
   function handleBeforeUnload(event: BeforeUnloadEvent) {
-    if (filePath && hasUnsavedChanges) {
+    if ((filePath || isUntitled) && hasUnsavedChanges) {
       event.preventDefault();
       event.returnValue = "";
     }
@@ -500,8 +571,12 @@
   bind:shortcutsDialog
   bind:openFileDialog
   bind:selectedFile
-  {fileNames}
+  {fileEntries}
+  {currentDirectory}
   {fileBusy}
   onOpenFile={openSelectedFile}
   onCancelOpenFile={cancelOpenFile}
+  onNavigateDirectory={navigateDirectory}
+  onNavigateUp={navigateUp}
+  onCreateFolder={newFolder}
 />
