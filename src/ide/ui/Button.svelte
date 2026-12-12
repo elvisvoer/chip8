@@ -46,6 +46,10 @@
     color: var(--theme-accent-bright);
   }
 
+  button[data-variant="inverted"]:hover {
+    color: var(--theme-inverted-hover, var(--theme-accent-bright));
+  }
+
   button[data-variant="menu-trigger"]:hover,
   button[data-variant="menu-trigger"][aria-expanded="true"],
   button[data-variant="menu-item"]:hover {

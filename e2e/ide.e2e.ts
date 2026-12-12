@@ -38,15 +38,74 @@ test("menu and dialog button variants use the active theme", async ({
   await expect(close).toHaveCSS("border-color", "rgb(11, 22, 33)");
   await close.hover();
   await expect(close).toHaveCSS("color", "rgb(44, 55, 66)");
+  await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(close).toHaveCSS("border-color", "rgb(44, 55, 66)");
   await close.evaluate((button: HTMLButtonElement) => {
     button.type = "submit";
   });
-  const submitColor = await close.evaluate(
-    (button) => getComputedStyle(button).color,
-  );
-  await expect(close).toHaveCSS("border-color", submitColor);
+  await expect(close).toHaveCSS("color", "rgb(26, 26, 26)");
+  await expect(close).toHaveCSS("background-color", "rgb(44, 55, 66)");
+  await expect(close).toHaveCSS("border-color", "rgb(26, 26, 26)");
   await close.click();
+});
+
+test("inverted button hover changes text and border in both themes", async ({
+  page,
+}) => {
+  const styles = (button: HTMLElement) => {
+    const style = getComputedStyle(button);
+    return {
+      color: style.color,
+      background: style.backgroundColor,
+      border: style.borderColor,
+      borderStyle: style.borderStyle,
+      borderWidth: style.borderWidth,
+      shadow: style.boxShadow,
+    };
+  };
+
+  for (const [theme, shortcut, hoverColor] of [
+    ["dark", "Control+Alt+Shift+D", "rgb(255, 215, 0)"],
+    ["light", "Control+Alt+Shift+L", "rgb(128, 96, 0)"],
+  ] as const) {
+    await page.keyboard.press(shortcut);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.keyboard.press("Control+Shift+Period");
+    const close = page
+      .getByRole("dialog", { name: "TinyC8 IDE" })
+      .getByRole("button", { name: "Close" });
+    await page.mouse.move(0, 0);
+    await close.evaluate((button: HTMLButtonElement) => button.blur());
+    const normal = await close.evaluate(styles);
+    expect(normal.border).toBe(normal.color);
+    expect(normal.borderStyle).toBe("solid");
+    expect(normal.borderWidth).toBe("1px");
+    await close.hover();
+    const hovered = await close.evaluate(styles);
+    expect(hovered.background).toBe(normal.background);
+    expect(hovered.color).not.toBe(normal.color);
+    expect(hovered.border).not.toBe(normal.border);
+    expect(hovered.border).toBe(hovered.color);
+    expect(hovered.shadow).toBe("none");
+    expect(hovered.color).toBe(hoverColor);
+
+    await page.mouse.move(0, 0);
+    await close.evaluate((button: HTMLButtonElement) => {
+      button.type = "submit";
+      button.blur();
+    });
+    const submit = await close.evaluate(styles);
+    await close.hover();
+    const hoveredSubmit = await close.evaluate(styles);
+    expect(hoveredSubmit.background).toBe(submit.background);
+    expect(hoveredSubmit.color).toBe(submit.color);
+    expect(hoveredSubmit.border).toBe(submit.border);
+    expect(hoveredSubmit.shadow).toBe("none");
+    await close.evaluate((button: HTMLButtonElement) => {
+      button.type = "button";
+    });
+    await close.click();
+  }
 });
 
 test("the examples submenu opens a bundled program", async ({ page }) => {
@@ -180,7 +239,7 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
   await expect(canvas).toHaveAttribute("data-original", "yes");
   await expect(page.locator(".menu-bar")).toHaveCSS(
     "background-color",
-    "rgb(230, 238, 231)",
+    "rgb(234, 240, 246)",
   );
   await expect(page.locator(".editor-container")).toHaveCSS(
     "background-color",
@@ -188,7 +247,7 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
   );
   await expect(page.locator("#highlighted-code .syntax-builtin")).toHaveCSS(
     "color",
-    "rgb(10, 67, 30)",
+    "rgb(0, 73, 65)",
   );
 
   await page.getByRole("button", { name: "File", exact: true }).click();
@@ -276,6 +335,23 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
         variable("--theme-control-border"),
         variable("--theme-panel-background"),
       ),
+      disabledText: [
+        "--theme-background",
+        "--theme-panel-background",
+        "--theme-hover-background",
+      ].map((background) =>
+        ratio(variable("--theme-disabled-text"), variable(background)),
+      ),
+      syntaxColors: new Set(
+        [
+          "--theme-syntax-keyword",
+          "--theme-syntax-builtin",
+          "--theme-syntax-register",
+          "--theme-syntax-number",
+          "--theme-syntax-string",
+          "--theme-syntax-comment",
+        ].map(variable),
+      ).size,
       hoverOnMenu: ratio(hovered.backgroundColor, menu.backgroundColor),
       hoverOnBar: ratio(hovered.backgroundColor, menuBar.backgroundColor),
       selectionBackground: ratio(
@@ -294,6 +370,8 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
   expect(contrast.menuBorder).toBeGreaterThanOrEqual(3);
   expect(contrast.panelBorder).toBeGreaterThanOrEqual(3);
   expect(contrast.controlBorder).toBeGreaterThanOrEqual(3);
+  expect(Math.min(...contrast.disabledText)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.syntaxColors).toBe(6);
   expect(contrast.hoverOnMenu).toBeGreaterThanOrEqual(1.4);
   expect(contrast.hoverOnBar).toBeGreaterThanOrEqual(1.18);
   expect(contrast.selectionBackground).toBeGreaterThanOrEqual(1.8);
