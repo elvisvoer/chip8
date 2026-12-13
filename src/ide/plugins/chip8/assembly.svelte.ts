@@ -1,4 +1,4 @@
-import { compileSource } from "./run.ts";
+import { compileForCommand } from "./compile-command.ts";
 import { altShift, functionKey } from "../../shortcut-definitions.ts";
 import AssemblyPanel from "./AssemblyPanel.svelte";
 import type { PluginContext } from "../types.ts";
@@ -50,16 +50,11 @@ export function createAssembly(context: PluginContext) {
         menu: "run" as const,
         shortcut: assemblyShortcuts["compile-asm"],
         execute() {
-          context.closeMenus();
-          let compiledAssembly: string;
-          try {
-            compiledAssembly = compileSource(context.source()).asm;
-          } catch (error) {
-            context.showCompileError(error);
+          const result = compileForCommand(context);
+          if (!result) {
             return;
           }
-          context.clearCompileError();
-          assemblyOutput = compiledAssembly;
+          assemblyOutput = result.asm;
           isPanelVisible = true;
           context.showPanel(assemblyPanel.id);
         },

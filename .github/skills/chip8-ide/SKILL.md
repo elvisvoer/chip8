@@ -31,7 +31,7 @@ as well as the shared emulator view and display.
 The plugin's Run action opens its `EmulatorView.svelte` in a side panel. Its Run
 in a new tab action opens the same view from a ROM encoded in the URL hash; the
 plugin supplies the standalone route and default `.tc8` file extension.
-`EmulatorDisplay.svelte` runs the
+`EmulatorDisplay.svelte` hosts the display, while `emulator-session.ts` runs the
 emulator and handles keypad input; click the display to give it keyboard focus.
 
 Panels docked together on the same edge are tabbed in the shared title bar.

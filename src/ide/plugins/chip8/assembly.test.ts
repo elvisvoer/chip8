@@ -1,18 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
+import { createTestContext } from "./test-context.ts";
 
 describe("CHIP-8 assembly", () => {
   it("registers commands that compile, show, hide and preserve the panel", () => {
     let source = "V0 = 0x01;";
-    const context = {
-      source: () => source,
-      closeMenus: vi.fn(),
-      showPanel: vi.fn(),
-      clearCompileError: vi.fn(),
-      showCompileError: vi.fn(),
-      showErrorMessage: vi.fn(),
-      initialVisibility: () => true,
-    };
+    const context = createTestContext(
+      () => source,
+      () => true,
+    );
     const plugin = createPlugins(context).find((candidate) =>
       candidate.panels?.some((panel) => panel.panel.id === "asm"),
     )!;

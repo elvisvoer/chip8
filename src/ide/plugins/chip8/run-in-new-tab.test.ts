@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
+import { createTestContext } from "./test-context.ts";
 
 describe("CHIP-8 run in a new tab", () => {
   afterEach(() => {
@@ -13,15 +14,7 @@ describe("CHIP-8 run in a new tab", () => {
       location: { origin: "https://example.test" },
       open,
     });
-    const context = {
-      source: () => "V0 = 0x01;",
-      closeMenus: vi.fn(),
-      clearCompileError: vi.fn(),
-      showCompileError: vi.fn(),
-      showErrorMessage: vi.fn(),
-      showPanel: vi.fn(),
-      initialVisibility: () => false,
-    };
+    const context = createTestContext(() => "V0 = 0x01;");
     const plugin = createPlugins(context).find((candidate) =>
       candidate.commands.some((command) => command.id === "run-tab"),
     )!;
@@ -54,15 +47,7 @@ describe("CHIP-8 run in a new tab", () => {
       location: { origin: "https://example.test" },
       open,
     });
-    const context = {
-      source: () => source,
-      closeMenus: vi.fn(),
-      clearCompileError: vi.fn(),
-      showCompileError: vi.fn(),
-      showErrorMessage: vi.fn(),
-      showPanel: vi.fn(),
-      initialVisibility: () => false,
-    };
+    const context = createTestContext(() => source);
     const command = createPlugins(context)
       .flatMap((plugin) => plugin.commands)
       .find((candidate) => candidate.id === "run-tab")!;

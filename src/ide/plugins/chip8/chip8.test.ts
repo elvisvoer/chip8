@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   createPlugins,
   defaultFileExtension,
@@ -6,6 +6,7 @@ import {
   standaloneView,
 } from "../index.ts";
 import { chip8Plugin } from "./chip8.svelte.ts";
+import { createTestContext } from "./test-context.ts";
 
 describe("CHIP-8 plugin", () => {
   it("provides the editor extension and standalone ROM route", () => {
@@ -17,15 +18,10 @@ describe("CHIP-8 plugin", () => {
 
   it("registers Run and View commands and restores panel visibility", () => {
     let source = "V0 = 0x01;";
-    const context = {
-      source: () => source,
-      closeMenus: vi.fn(),
-      clearCompileError: vi.fn(),
-      showCompileError: vi.fn(),
-      showErrorMessage: vi.fn(),
-      showPanel: vi.fn(),
-      initialVisibility: (panel: string) => panel === "emulator",
-    };
+    const context = createTestContext(
+      () => source,
+      (panel) => panel === "emulator",
+    );
     const plugin = createPlugins(context).find((candidate) =>
       candidate.panels?.some((panel) => panel.panel.id === "emulator"),
     )!;

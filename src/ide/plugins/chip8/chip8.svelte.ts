@@ -1,4 +1,5 @@
-import { compileProgram, isRomHash, romToHash } from "./run.ts";
+import { isRomHash, romToHash } from "./run.ts";
+import { compileForCommand } from "./compile-command.ts";
 import {
   defineShortcut,
   functionKey,
@@ -79,16 +80,11 @@ export const chip8Plugin = {
           menu: "run" as const,
           shortcut: shortcuts.run,
           execute() {
-            context.closeMenus();
-            let rom: Uint8Array;
-            try {
-              rom = compileProgram(context.source());
-            } catch (error) {
-              context.showCompileError(error);
+            const result = compileForCommand(context);
+            if (!result) {
               return;
             }
-            context.clearCompileError();
-            runningRom = rom;
+            runningRom = result.rom;
             isPanelVisible = true;
             context.showPanel(emulatorPanel.id);
           },
@@ -109,20 +105,15 @@ export const chip8Plugin = {
           menu: "run" as const,
           shortcut: shortcuts["run-tab"],
           execute() {
-            context.closeMenus();
-            let rom: Uint8Array;
-            try {
-              rom = compileProgram(context.source());
-            } catch (error) {
-              context.showCompileError(error);
+            const result = compileForCommand(context);
+            if (!result) {
               return;
             }
-            context.clearCompileError();
             const emulatorUrl = new URL(
               import.meta.env.BASE_URL,
               window.location.origin,
             );
-            emulatorUrl.hash = romToHash(rom);
+            emulatorUrl.hash = romToHash(result.rom);
             const emulatorTab = window.open(emulatorUrl.href, "_blank");
             if (!emulatorTab) {
               context.showErrorMessage("popupBlocked");
