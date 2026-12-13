@@ -1,9 +1,9 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import Button from "./ui/Button.svelte";
-  import Dialog from "./ui/Dialog.svelte";
+  import Button from "../ui/Button.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import FileList from "./FileList.svelte";
-  import { language, translate } from "./preferences/language.ts";
+  import { language, translate } from "../preferences/language.ts";
   import type { FileEntry } from "./file-storage.ts";
 
   let {

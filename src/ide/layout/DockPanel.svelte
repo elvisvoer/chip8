@@ -2,7 +2,7 @@
   import type { ComponentProps, Snippet } from "svelte";
   import type { createDockLayout } from "./dock-layout.svelte.ts";
   import type { PanelName } from "./workspace-state.ts";
-  import Panel from "./ui/Panel.svelte";
+  import Panel from "./Panel.svelte";
 
   let {
     panel,

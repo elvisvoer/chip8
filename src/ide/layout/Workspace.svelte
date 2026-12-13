@@ -1,15 +1,15 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createDockLayout } from "./dock-layout.svelte.ts";
-  import type { PanelPluginInstance } from "./plugins/types.ts";
-  import type { PluginPanelName } from "./plugins/index.ts";
-  import { language, translate } from "./preferences/language.ts";
+  import type { PanelPluginInstance } from "../plugins/types.ts";
+  import type { PluginPanelName } from "../plugins/index.ts";
+  import { language, translate } from "../preferences/language.ts";
   import {
     saveWorkspaceState,
     type PanelName,
     type WorkspaceState,
   } from "./workspace-state.ts";
-  import Editor from "./Editor.svelte";
+  import Editor from "../editor/Editor.svelte";
   import DockArea from "./DockArea.svelte";
   import DockPanel from "./DockPanel.svelte";
 

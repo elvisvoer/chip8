@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
 
-describe("emulator plugin", () => {
+describe("CHIP-8 plugin", () => {
   it("registers Run and View commands and restores panel visibility", () => {
     let source = "V0 = 0x01;";
     const context = {

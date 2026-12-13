@@ -1,6 +1,6 @@
 import type { DockEdge, FloatingRect } from "./dock-geometry.ts";
-import { pluginPanels, type PluginPanelName } from "./plugins/index.ts";
-import type { PluginPanel } from "./plugins/types.ts";
+import { pluginPanels, type PluginPanelName } from "../plugins/index.ts";
+import type { PluginPanel } from "../plugins/types.ts";
 
 export type PanelName = "errors" | PluginPanelName;
 export const panels: PanelName[] = [

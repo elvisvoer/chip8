@@ -41,7 +41,7 @@ const source = staticFs.readFileSync("/examples/hello.tc8", "utf8");
 ```
 
 The browser app includes a TinyC8 editor. The bundled `.tc8` example programs
-are listed in `src/ide/examples.json` and mounted read-only at
+are listed in `src/ide/files/examples.json` and mounted read-only at
 `/examples` through `StaticFsBackend`; open them with **File > Open file**.
 Saving an opened example reports an error because `/examples` is read-only;
 use **File > Save as** to save an editable copy.
@@ -118,10 +118,11 @@ it.
 
 The IDE is composed in `src/ide/App.svelte`; its menu, file picker, About and
 shortcuts dialogs, editor, and workspace live in separate components. Workspace
-docking behavior is in `src/ide/dock-layout.svelte.ts`. Menus use the shared `Menu` and `MenuItem`
-components in `src/ide/ui/`; the preferences submenu and file-picker list have
-their own components. Preference settings and their menu live in
-`src/ide/preferences/`.
+docking and panel layout code lives in `src/ide/layout/`. Menu components and
+their stories live in `src/ide/menu/`, and preference settings live in
+`src/ide/preferences/`. The menu bar dispatches menu shortcuts; the app
+coordinates file operations, dialogs, and workspace actions. File management and
+editor components live in `src/ide/files/` and `src/ide/editor/`, respectively.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
@@ -132,8 +133,8 @@ highlighted output in its panel; highlighting
 uses text tokens rather than HTML. Plugins are registered statically and bundled
 with the IDE. Panel layout is persisted; plugins choose whether their panel's
 visibility is persisted.
-The Emulator plugin in `src/ide/plugins/emulator/` provides the Run action and
-the dockable emulator panel; the standalone tab uses the same emulator view.
+The CHIP-8 plugin in `src/ide/plugins/chip8/` provides the Run action and
+the dockable emulator panel; the standalone tab uses its shared emulator view.
 
 Run `npm run storybook` to explore the shared IDE UI components, or
 `npm run build-storybook` to build the static component catalog.
@@ -147,4 +148,5 @@ Run `npm run format` to format the project and `npm run format:check` to check
 formatting without changing files.
 Run `npm run lint` to check that JavaScript, TypeScript, and Svelte control-flow
 statements use curly braces, or `npm run lint -- --fix` to fix them automatically.
+Run `npx tsc --noEmit` to type-check the TypeScript files.
 Generated parsers and JavaScript embedded in Nearley grammar files are not linted.

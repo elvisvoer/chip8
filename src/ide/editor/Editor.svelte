@@ -1,7 +1,7 @@
 <script lang="ts">
   import { highlightTinyC8 } from "./highlight.ts";
-  import { language, translate } from "./preferences/language.ts";
-  import Panel from "./ui/Panel.svelte";
+  import { language, translate } from "../preferences/language.ts";
+  import Panel from "../layout/Panel.svelte";
 
   let {
     source = $bindable(),

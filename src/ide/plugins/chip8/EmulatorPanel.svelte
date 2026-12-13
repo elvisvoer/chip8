@@ -14,7 +14,7 @@
 
 {#if rom}
   {#key rom}
-    {#await import("../../EmulatorView.svelte") then { default: EmulatorView }}
+    {#await import("./EmulatorView.svelte") then { default: EmulatorView }}
       <EmulatorView {rom} />
     {:catch error}
       <p class="runtime-error" role="alert">

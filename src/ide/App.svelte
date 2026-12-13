@@ -12,26 +12,23 @@
     saveNewFile,
     saveFile,
     type FileEntry,
-  } from "./file-storage.ts";
+  } from "./files/file-storage.ts";
   import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
-  import { shortcutAction } from "./shortcuts.ts";
-  import { theme, type Theme } from "./preferences/theme.ts";
   import {
     language,
     translate,
-    type Language,
     type TranslationKey,
   } from "./preferences/language.ts";
   import {
     isPanelName,
     loadWorkspaceState,
     type PanelName,
-  } from "./workspace-state.ts";
-  import MenuBar from "./MenuBar.svelte";
+  } from "./layout/workspace-state.ts";
+  import MenuBar from "./menu/MenuBar.svelte";
   import AboutDialog from "./AboutDialog.svelte";
-  import FilePickerDialog from "./FilePickerDialog.svelte";
+  import FilePickerDialog from "./files/FilePickerDialog.svelte";
   import ShortcutsDialog from "./ShortcutsDialog.svelte";
-  import Workspace from "./Workspace.svelte";
+  import Workspace from "./layout/Workspace.svelte";
 
   let source = $state("");
   let currentFile = $state("");
@@ -61,9 +58,6 @@
   let openDirectory = fileStorageRoot;
   let menuBar: {
     closeMenus: () => void;
-    showPreferencesMenu: () => void;
-    showThemeMenu: () => void;
-    showLanguageMenu: () => void;
   };
   let workspaceView: {
     cancelDrag: () => boolean;
@@ -83,7 +77,7 @@
   }
   const plugins = createPlugins({
     source: () => source,
-    closeMenus: () => closeMenus(),
+    closeMenus: () => menuBar.closeMenus(),
     showPanel: (panel) => workspaceView.showPanel(registeredPanel(panel)),
     clearCompileError: () => clearCompileError(),
     showCompileError: (error) => showCompileError(error),
@@ -96,131 +90,34 @@
   const pluginCommands = plugins.flatMap((plugin) => plugin.commands);
   const panelPlugins = plugins.filter(hasPluginPanel);
 
-  function closeMenus() {
-    menuBar.closeMenus();
-  }
-
-  function handleKeydown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      const dialog = [openFileDialog, shortcutsDialog, aboutDialog].find(
-        (element) => element.open,
-      );
-      if (dialog) {
-        event.preventDefault();
-        if (dialog === openFileDialog && fileBusy) {
-          return;
-        }
-        if (dialog === openFileDialog) {
-          cancelOpenFile();
-        } else {
-          dialog.close();
-        }
-        return;
-      }
-      if (workspaceView.cancelDrag()) {
-        event.preventDefault();
-        return;
-      }
-      closeMenus();
-      return;
-    }
-
-    if (openFileDialog.open) {
-      return;
-    }
-
-    const shortcutName = shortcutAction(event);
-    if (!shortcutName) {
-      return;
-    }
-    event.preventDefault();
-
-    const pluginCommand = pluginCommands.find(
-      (command) => command.id === shortcutName,
+  function handleEscape() {
+    const dialog = [openFileDialog, shortcutsDialog, aboutDialog].find(
+      (element) => element.open,
     );
-    if (pluginCommand) {
-      pluginCommand.execute();
-      return;
+    if (dialog) {
+      if (dialog === openFileDialog) {
+        if (!fileBusy) {
+          cancelOpenFile();
+        }
+      } else {
+        dialog.close();
+      }
+      return true;
     }
-
-    switch (shortcutName) {
-      case "new-file":
-        void newFile();
-        break;
-      case "open-file":
-        void showOpenFileDialog();
-        break;
-      case "save-file":
-        void saveCurrentFile();
-        break;
-      case "save-as":
-        void showSaveAsDialog();
-        break;
-      case "preferences":
-        menuBar.showPreferencesMenu();
-        break;
-      case "theme":
-        menuBar.showThemeMenu();
-        break;
-      case "theme-dark":
-        selectTheme("dark");
-        break;
-      case "theme-system":
-        selectTheme("system");
-        break;
-      case "theme-light":
-        selectTheme("light");
-        break;
-      case "language":
-        menuBar.showLanguageMenu();
-        break;
-      case "language-en":
-        selectLanguage("en");
-        break;
-      case "language-ro":
-        selectLanguage("ro");
-        break;
-      case "comment":
-        closeMenus();
-        void applyToggleComment();
-        break;
-      case "view-errors":
-        toggleErrors();
-        break;
-      case "keyboard-shortcuts":
-        showShortcutsDialog();
-        break;
-      case "about":
-        showAboutDialog();
-        break;
-    }
-  }
-
-  function selectTheme(value: Theme) {
-    closeMenus();
-    theme.set(value);
-  }
-
-  function selectLanguage(value: Language) {
-    closeMenus();
-    language.set(value);
-    status = translate(value, "ready");
+    return workspaceView.cancelDrag();
   }
 
   function toggleErrors() {
-    closeMenus();
     errorsVisible = !errorsVisible;
   }
 
   function showAboutDialog() {
-    closeMenus();
     if (!aboutDialog.open) {
       aboutDialog.showModal();
     }
   }
 
   function showShortcutsDialog() {
-    closeMenus();
     if (!shortcutsDialog.open) {
       shortcutsDialog.showModal();
     }
@@ -253,6 +150,12 @@
     );
   }
 
+  function confirmReplacement(filename: string) {
+    return window.confirm(
+      translate($language, "replaceFile").replace("{name}", filename),
+    );
+  }
+
   function reportFileError(error: unknown) {
     console.error(error);
     status = `${translate($language, "fileOperationFailed")}: ${
@@ -265,7 +168,6 @@
     if (fileBusy) {
       return;
     }
-    closeMenus();
     if (!confirmDiscardChanges()) {
       return;
     }
@@ -291,7 +193,6 @@
     if (fileBusy) {
       return;
     }
-    closeMenus();
     if (!filePath && !isUntitled) {
       status = translate($language, "noFileToSave");
       isError = true;
@@ -318,9 +219,7 @@
           return;
         }
         const newPath = await saveNewFile(filename, contents, () =>
-          window.confirm(
-            translate($language, "replaceFile").replace("{name}", filename),
-          ),
+          confirmReplacement(filename),
         );
         if (!newPath) {
           return;
@@ -341,40 +240,19 @@
     }
   }
 
-  async function showOpenFileDialog() {
-    if (fileBusy || openFileDialog.open) {
-      return;
-    }
-    closeMenus();
-    fileBusy = true;
-    let shown = false;
-    try {
-      await examplesReady;
-      pickerMode = "open";
-      currentDirectory = openDirectory;
-      pickerError = "";
-      fileEntries = await listFiles(currentDirectory);
-      selectedFile = "";
-      await tick();
-      openFileDialog.showModal();
-      shown = true;
-    } catch (error) {
-      reportFileError(error);
-    } finally {
-      fileBusy = false;
-    }
-    if (shown) {
-      await tick();
-      filePicker.focusOpenFileEntry();
-    }
+  function showOpenFileDialog() {
+    return showFileDialog("open");
   }
 
-  async function showSaveAsDialog() {
+  function showSaveAsDialog() {
+    return showFileDialog("save");
+  }
+
+  async function showFileDialog(mode: "open" | "save") {
     if (fileBusy || openFileDialog.open) {
       return;
     }
-    closeMenus();
-    if (!filePath && !isUntitled) {
+    if (mode === "save" && !filePath && !isUntitled) {
       status = translate($language, "noFileToSave");
       isError = true;
       return;
@@ -383,14 +261,16 @@
     let shown = false;
     try {
       await examplesReady;
-      pickerMode = "save";
-      currentDirectory = fileStorageRoot;
-      saveName = filePath
-        ? filePath.slice(filePath.lastIndexOf("/") + 1)
-        : suggestedName;
+      pickerMode = mode;
+      currentDirectory = mode === "save" ? fileStorageRoot : openDirectory;
+      if (mode === "save") {
+        saveName = filePath
+          ? filePath.slice(filePath.lastIndexOf("/") + 1)
+          : suggestedName;
+      }
       pickerError = "";
-      selectedFile = "";
       fileEntries = await listFiles(currentDirectory);
+      selectedFile = "";
       await tick();
       openFileDialog.showModal();
       shown = true;
@@ -422,10 +302,7 @@
       const newPath = await saveNewFile(
         filename,
         contents,
-        () =>
-          window.confirm(
-            translate($language, "replaceFile").replace("{name}", filename),
-          ),
+        () => confirmReplacement(filename),
         currentDirectory,
       );
       if (!newPath) {
@@ -573,7 +450,6 @@
   }
 </script>
 
-<svelte:document onkeydown={handleKeydown} />
 <svelte:window onbeforeunload={handleBeforeUnload} />
 
 <div class="page">
@@ -581,8 +457,8 @@
     bind:this={menuBar}
     {errorsVisible}
     {pluginCommands}
-    currentTheme={$theme}
-    currentLanguage={$language}
+    shortcutsBlocked={() => openFileDialog.open}
+    onEscape={handleEscape}
     onNewFile={newFile}
     onOpenFile={showOpenFileDialog}
     onSaveFile={saveCurrentFile}
@@ -592,8 +468,7 @@
     onToggleErrors={toggleErrors}
     onShowShortcuts={showShortcutsDialog}
     onShowAbout={showAboutDialog}
-    onSelectTheme={selectTheme}
-    onSelectLanguage={selectLanguage}
+    onLanguageChange={(value) => (status = translate(value, "ready"))}
   />
   <Workspace
     bind:this={workspaceView}

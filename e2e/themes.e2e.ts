@@ -202,9 +202,8 @@ test("embedded emulator uses the panel background in both themes", async ({
   }
 });
 
-test("theme preferences apply, persist, and synchronize across emulator tabs", async ({
+test("theme preferences apply without resetting the editor or emulator", async ({
   page,
-  context,
 }) => {
   const root = page.locator("html");
   await page.emulateMedia({ colorScheme: "dark" });
@@ -246,7 +245,15 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
     "color",
     "rgb(0, 73, 65)",
   );
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "light");
+});
 
+test("light theme maintains contrast across the IDE", async ({ page }) => {
+  await page.keyboard.press("Control+Alt+Shift+L");
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();\nfor (;;) {}");
+  await editor.press("Control+Enter");
   await page.getByRole("button", { name: "File", exact: true }).click();
   await page.getByRole("menuitem", { name: /Preferences/ }).hover();
   const contrast = await page.evaluate(() => {
@@ -375,7 +382,18 @@ test("theme preferences apply, persist, and synchronize across emulator tabs", a
   expect(contrast.hoverOnBar).toBeGreaterThanOrEqual(1.18);
   expect(contrast.selectionBackground).toBeGreaterThanOrEqual(1.8);
   expect(contrast.selectionText).toBeGreaterThanOrEqual(7);
+});
 
+test("theme preferences persist and synchronize across emulator tabs", async ({
+  page,
+  context,
+}) => {
+  const root = page.locator("html");
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  const preferences = page.locator('[aria-controls="preferences-menu"]');
+  const dark = page.getByRole("menuitemradio", { name: /^Dark/ });
+  const light = page.getByRole("menuitemradio", { name: /^Light/ });
+  await page.keyboard.press("Control+Alt+Shift+L");
   await page.reload();
   await expect(root).toHaveAttribute("data-theme", "light");
   await page.keyboard.press("Control+Alt+Shift+P");

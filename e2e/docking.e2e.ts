@@ -262,7 +262,7 @@ test("dragging an inactive dock tab undocks that panel", async ({ page }) => {
   await expect(emulator).toBeVisible();
 });
 
-test("panels share and resize a dock; floating movement and cancellation preserve state", async ({
+test("panels share a dock and preserve selection when dragging is cancelled", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1200, height: 700 });
@@ -344,7 +344,27 @@ test("panels share and resize a dock; floating movement and cancellation preserv
   await expect(emulator).toBeHidden();
   await errors.getByRole("tab", { name: "Emulator" }).click();
   await expect(emulator).toBeVisible();
+});
 
+test("floating panel movement, resizing and cancellation preserve state", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 =");
+  await editor.press("Control+Enter");
+  await page.keyboard.press("Control+Shift+F7");
+  const errors = page.getByRole("alert", { name: "Errors" });
+  const emulator = page.getByRole("region", { name: "Emulator" });
+  const errorsTitle = errors
+    .getByRole("tab", { name: "Move Errors panel" })
+    .or(errors.getByRole("button", { name: "Move Errors panel" }));
+  const title = emulator
+    .getByRole("tab", { name: "Move Emulator panel" })
+    .or(emulator.getByRole("button", { name: "Move Emulator panel" }));
+  await errorsTitle.focus();
+  await errorsTitle.press("Shift+ArrowRight");
+  await errors.getByRole("tab", { name: "Emulator" }).click();
   await title.focus();
   await title.press("ArrowUp");
   await expect(emulator).toHaveAttribute("data-floating", "true");

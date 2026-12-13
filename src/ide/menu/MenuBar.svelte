@@ -1,20 +1,24 @@
 <script lang="ts">
-  import { shortcuts, type ShortcutName } from "./shortcuts.ts";
-  import type { Theme } from "./preferences/theme.ts";
-  import type { Language } from "./preferences/language.ts";
-  import { language, translate } from "./preferences/language.ts";
-  import MenuItem from "./ui/MenuItem.svelte";
-  import Menu from "./ui/Menu.svelte";
+  import {
+    shortcutAction,
+    shortcuts,
+    type ShortcutName,
+  } from "../shortcuts.ts";
+  import { theme, type Theme } from "../preferences/theme.ts";
+  import type { Language } from "../preferences/language.ts";
+  import { language, translate } from "../preferences/language.ts";
+  import MenuItem from "./MenuItem.svelte";
+  import Menu from "./Menu.svelte";
   import FileMenu from "./FileMenu.svelte";
-  import type { PluginCommand } from "./plugins/types.ts";
+  import type { PluginCommand } from "../plugins/types.ts";
 
   type MenuName = "file" | "edit" | "run" | "view" | "help";
 
   let {
     errorsVisible,
     pluginCommands,
-    currentTheme,
-    currentLanguage,
+    shortcutsBlocked,
+    onEscape,
     onNewFile,
     onOpenFile,
     onSaveFile,
@@ -24,13 +28,12 @@
     onToggleErrors,
     onShowShortcuts,
     onShowAbout,
-    onSelectTheme,
-    onSelectLanguage,
+    onLanguageChange,
   }: {
     errorsVisible: boolean;
     pluginCommands: PluginCommand[];
-    currentTheme: Theme;
-    currentLanguage: Language;
+    shortcutsBlocked: () => boolean;
+    onEscape: () => boolean;
     onNewFile: () => void;
     onOpenFile: () => void;
     onSaveFile: () => void;
@@ -40,8 +43,7 @@
     onToggleErrors: () => void;
     onShowShortcuts: () => void;
     onShowAbout: () => void;
-    onSelectTheme: (theme: Theme) => void;
-    onSelectLanguage: (language: Language) => void;
+    onLanguageChange: (language: Language) => void;
   } = $props();
 
   let activeMenu = $state<MenuName | null>(null);
@@ -90,17 +92,17 @@
     }
   }
 
-  export function showPreferencesMenu() {
+  function showPreferencesMenu() {
     activeMenu = "file";
     fileMenu.showPreferences();
   }
 
-  export function showThemeMenu() {
+  function showThemeMenu() {
     activeMenu = "file";
     fileMenu.showTheme();
   }
 
-  export function showLanguageMenu() {
+  function showLanguageMenu() {
     activeMenu = "file";
     fileMenu.showLanguage();
   }
@@ -112,9 +114,124 @@
   function shortcutLabel(key: ShortcutName): string {
     return translate($language, shortcuts[key].labelKey);
   }
+
+  function runFileAction(action: () => void) {
+    if (fileBusy) {
+      return;
+    }
+    closeMenus();
+    action();
+  }
+
+  function selectTheme(value: Theme) {
+    closeMenus();
+    theme.set(value);
+  }
+
+  function selectLanguage(value: Language) {
+    closeMenus();
+    language.set(value);
+    onLanguageChange(value);
+  }
+
+  function toggleErrors() {
+    closeMenus();
+    onToggleErrors();
+  }
+
+  function showShortcuts() {
+    closeMenus();
+    onShowShortcuts();
+  }
+
+  function showAbout() {
+    closeMenus();
+    onShowAbout();
+  }
+
+  function handleKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      if (onEscape()) {
+        event.preventDefault();
+      } else {
+        closeMenus();
+      }
+      return;
+    }
+
+    if (shortcutsBlocked()) {
+      return;
+    }
+
+    const shortcutName = shortcutAction(event);
+    if (!shortcutName) {
+      return;
+    }
+    event.preventDefault();
+
+    const pluginCommand = pluginCommands.find(
+      (command) => command.id === shortcutName,
+    );
+    if (pluginCommand) {
+      pluginCommand.execute();
+      return;
+    }
+
+    switch (shortcutName) {
+      case "new-file":
+        runFileAction(onNewFile);
+        break;
+      case "open-file":
+        runFileAction(onOpenFile);
+        break;
+      case "save-file":
+        runFileAction(onSaveFile);
+        break;
+      case "save-as":
+        runFileAction(onSaveAs);
+        break;
+      case "preferences":
+        showPreferencesMenu();
+        break;
+      case "theme":
+        showThemeMenu();
+        break;
+      case "theme-dark":
+        selectTheme("dark");
+        break;
+      case "theme-system":
+        selectTheme("system");
+        break;
+      case "theme-light":
+        selectTheme("light");
+        break;
+      case "language":
+        showLanguageMenu();
+        break;
+      case "language-en":
+        selectLanguage("en");
+        break;
+      case "language-ro":
+        selectLanguage("ro");
+        break;
+      case "comment":
+        closeMenus();
+        void onComment();
+        break;
+      case "view-errors":
+        toggleErrors();
+        break;
+      case "keyboard-shortcuts":
+        showShortcuts();
+        break;
+      case "about":
+        showAbout();
+        break;
+    }
+  }
 </script>
 
-<svelte:document onclick={handleDocumentClick} />
+<svelte:document onclick={handleDocumentClick} onkeydown={handleKeydown} />
 
 {#snippet pluginViewItems(commands: PluginCommand[])}
   {#each commands as command}
@@ -137,15 +254,15 @@
     open={activeMenu === "file"}
     onToggle={() => toggleMenu("file")}
     onHover={(event) => hoverMenu("file", event)}
-    {onNewFile}
-    {onOpenFile}
-    {onSaveFile}
-    {onSaveAs}
+    onNewFile={() => runFileAction(onNewFile)}
+    onOpenFile={() => runFileAction(onOpenFile)}
+    onSaveFile={() => runFileAction(onSaveFile)}
+    onSaveAs={() => runFileAction(onSaveAs)}
     {fileBusy}
-    {currentTheme}
-    {currentLanguage}
-    {onSelectTheme}
-    {onSelectLanguage}
+    currentTheme={$theme}
+    currentLanguage={$language}
+    onSelectTheme={selectTheme}
+    onSelectLanguage={selectLanguage}
     {desktopPointer}
     {shortcutLabel}
   />
@@ -199,7 +316,7 @@
       role="menuitemcheckbox"
       aria-checked={errorsVisible}
       aria-keyshortcuts={shortcuts["view-errors"].aria}
-      onclick={onToggleErrors}
+      onclick={toggleErrors}
     >
       <span>{shortcutLabel("view-errors")}</span><kbd>
         {shortcuts["view-errors"].keys}
@@ -220,13 +337,13 @@
   >
     <MenuItem
       aria-keyshortcuts={shortcuts["keyboard-shortcuts"].aria}
-      onclick={onShowShortcuts}
+      onclick={showShortcuts}
     >
       <span>{shortcutLabel("keyboard-shortcuts")}</span><kbd>
         {shortcuts["keyboard-shortcuts"].keys}
       </kbd>
     </MenuItem>
-    <MenuItem aria-keyshortcuts={shortcuts.about.aria} onclick={onShowAbout}>
+    <MenuItem aria-keyshortcuts={shortcuts.about.aria} onclick={showAbout}>
       <span>{shortcutLabel("about")}</span><kbd>{shortcuts.about.keys}</kbd>
     </MenuItem>
   </Menu>

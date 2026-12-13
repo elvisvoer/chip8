@@ -1,5 +1,5 @@
 import { assemblyPlugin } from "./assembly/assembly.svelte.ts";
-import { emulatorPlugin } from "./emulator/emulator.svelte.ts";
+import { chip8Plugin } from "./chip8/chip8.svelte.ts";
 import { runInNewTabPlugin } from "./run-in-new-tab/run-in-new-tab.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
 import type {
@@ -10,7 +10,7 @@ import type {
 } from "./types.ts";
 
 export const plugins: readonly IdePlugin[] = [
-  emulatorPlugin,
+  chip8Plugin,
   runInNewTabPlugin,
   assemblyPlugin,
 ];

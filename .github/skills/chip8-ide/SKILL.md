@@ -5,32 +5,33 @@ description: Work on the browser-based TinyC8 IDE, its menus, editor, and emulat
 
 # Chip8 IDE
 
-`src/ide/App.svelte` coordinates the IDE. `Editor.svelte`, `MenuBar.svelte`,
-`FileMenu.svelte`, `FilePickerDialog.svelte`, `AboutDialog.svelte`,
-`ShortcutsDialog.svelte`, and `Workspace.svelte` contain its main
-UI sections. `preferences/PreferencesMenu.svelte` contains the File preferences submenu and
-`FileList.svelte` contains file-picker list interaction. `DockPanel.svelte`
-connects panels to workspace docking, `dock-layout.svelte.ts` manages dock state and
+`src/ide/App.svelte` coordinates the IDE. `editor/Editor.svelte`, `menu/MenuBar.svelte`,
+`menu/FileMenu.svelte`, `files/FilePickerDialog.svelte`, `AboutDialog.svelte`,
+`ShortcutsDialog.svelte`, and `layout/Workspace.svelte` contain its main
+UI sections. `menu/PreferencesMenu.svelte` contains the File preferences submenu and
+`files/FileList.svelte` contains file-picker list interaction. `layout/` groups the
+workspace, docking and shared panel components: `DockPanel.svelte` connects
+panels to workspace docking, `dock-layout.svelte.ts` manages dock state and
 `dock-geometry.ts` contains its geometry helpers. Keep general-purpose helpers in
 `src/ide/utils/`; `comments.ts` toggles line comments. IDE-specific modules live
-in `src/ide/`: `highlight.ts` handles syntax highlighting, `examples.json` is
-the static manifest of example programs, `run.ts` compiles source and encodes
+in domain folders: `editor/highlight.ts` handles syntax highlighting,
+`files/examples.json` is the static manifest of example programs, `run.ts` compiles source and encodes
 ROMs for the standalone tab, and `shortcuts.ts` owns shortcut labels, metadata,
-and matching. `preferences/` groups the menu, theme and language settings,
+and matching. `preferences/` groups the theme and language settings,
 their shared persistence helper, and tests; `language.ts` also owns UI
-translations. `file-storage.ts` mounts the bundled TinyC8
+translations. `files/file-storage.ts` mounts the bundled TinyC8
 programs from
 `public/` read-only at `/examples` in the shared `fs`.
 
 Place unit tests alongside the modules they test.
 
-Run opens the shared `EmulatorView.svelte` emulator view in a side panel. Run in
-a new tab opens the same view from a ROM encoded in the URL hash.
-`EmulatorDisplay.svelte` runs the emulator and handles keypad input; click the
-display to give it keyboard focus.
+The CHIP-8 plugin in `plugins/chip8/` contains the shared emulator view and display.
+Run opens its `EmulatorView.svelte` in a side panel. Run in a new tab opens the
+same view from a ROM encoded in the URL hash. `EmulatorDisplay.svelte` runs the
+emulator and handles keypad input; click the display to give it keyboard focus.
 
 Panels docked together on the same edge are tabbed in the shared title bar.
-Use `activeTab`, `selectTab`, and `panelHidden` from `dock-layout.svelte.ts`
+Use `activeTab`, `selectTab`, and `panelHidden` from `layout/dock-layout.svelte.ts`
 to switch and hide them; do not restore side-by-side pane split state.
 The assembly panel shows the compiler-generated assembly snapshot, not ROM
 disassembly. It defaults to the right dock and can be toggled from View.
@@ -40,7 +41,8 @@ and visibility do not persist across reloads.
 Keep UI component-specific CSS alongside the component in its Svelte file.
 Keep shared theme variables and application-wide styles in `src/style.css`.
 
-Shared UI components and their Storybook stories live in `src/ide/ui/`.
+Shared UI components and their Storybook stories live in `src/ide/ui/`, with
+menu components in `src/ide/menu/` and panel components in `src/ide/layout/`.
 Run `npm run storybook` to explore them. Isolated browser interaction tests
 live in `component-tests/`, use the stories as fixtures, and run with
 `npm run test:components`. Name these tests `*.component.ts` so Vitest does

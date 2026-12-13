@@ -14,7 +14,11 @@ async function openExample(page: Page, name: string) {
   await dialog.getByRole("button", { name: "Open", exact: true }).click();
 }
 
-async function saveAs(page: Page, name: string, defaultName?: string) {
+async function saveUntitledFile(
+  page: Page,
+  name: string,
+  defaultName?: string,
+) {
   page.once("dialog", (dialog) => {
     if (defaultName) {
       expect(dialog.defaultValue()).toBe(defaultName);
@@ -97,6 +101,23 @@ test("the open dialog handles an empty file list without discarding edits", asyn
   await expect(editor).toBeFocused();
 });
 
+test("menu shortcuts remain blocked while the file picker is open", async ({
+  page,
+}) => {
+  await page.keyboard.press("Control+Alt+Shift+O");
+  const dialog = page.getByRole("dialog", { name: "Open file" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Control+Shift+F7");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("status")).toContainText("No file open");
+  await expect(page.locator("#emulator-panel")).toBeHidden();
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(page.locator("#emulator-panel")).toBeVisible();
+});
+
 test("navigates folders and selects files with the keyboard", async ({
   page,
 }) => {
@@ -152,7 +173,7 @@ test("opening a saved file confirms before discarding changes", async ({
     await expect(status).toContainText("File created");
     await expect(status).toContainText(`untitled (${index + 1})`);
     await editor.fill(contents);
-    await saveAs(page, name, `untitled (${index + 1}).tc8`);
+    await saveUntitledFile(page, name, `untitled (${index + 1}).tc8`);
     await expect(status).toContainText("File saved");
   }
 
@@ -222,7 +243,7 @@ test("browses the root while new files stay in the storage folder", async ({
   await page.keyboard.press("Control+Alt+Shift+N");
   await expect(status).toContainText("untitled (1)");
   await editor.fill("clear();");
-  await saveAs(page, "nested-program.tc8", "untitled (1).tc8");
+  await saveUntitledFile(page, "nested-program.tc8", "untitled (1).tc8");
 
   await page.keyboard.press("Control+Alt+Shift+O");
   await expect(dialog).toContainText("This folder is empty.");
@@ -244,7 +265,7 @@ test("confirms before discarding edits or replacing an existing file", async ({
   await page.keyboard.press("Control+Alt+Shift+N");
   await expect(status).toContainText("File created");
   await editor.fill("clear();");
-  await saveAs(page, "existing.tc8");
+  await saveUntitledFile(page, "existing.tc8");
   await expect(status).toContainText("File saved");
 
   const replacementDismissed = new Promise<void>((resolve) => {
@@ -393,10 +414,10 @@ test("save as confirms replacement and preserves the original on cancellation", 
   const status = page.getByRole("status");
   await page.keyboard.press("Control+Alt+Shift+N");
   await editor.fill("original");
-  await saveAs(page, "original.tc8");
+  await saveUntitledFile(page, "original.tc8");
   await page.keyboard.press("Control+Alt+Shift+N");
   await editor.fill("destination");
-  await saveAs(page, "destination.tc8");
+  await saveUntitledFile(page, "destination.tc8");
 
   await page.keyboard.press("Control+Shift+S");
   const dialog = page.getByRole("dialog", { name: "Save as" });
@@ -442,7 +463,7 @@ test("shares saved files between tabs", async ({ page, context }) => {
   await otherPage.goto("./");
   await page.keyboard.press("Control+Alt+Shift+N");
   await editor.fill("clear();");
-  await saveAs(page, "only-here.tc8");
+  await saveUntitledFile(page, "only-here.tc8");
 
   await otherPage.keyboard.press("Control+Alt+Shift+O");
   const dialog = otherPage.getByRole("dialog", { name: "Open file" });

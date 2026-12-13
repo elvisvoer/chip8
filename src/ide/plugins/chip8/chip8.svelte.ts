@@ -29,7 +29,7 @@ const shortcuts = {
   "view-emulator": functionKey("emulator", "Emulator", "F7"),
 };
 
-export const emulatorPlugin = {
+export const chip8Plugin = {
   panel: emulatorPanel,
   shortcuts,
   create(context: PluginContext) {
