@@ -1,5 +1,6 @@
 import { isRomHash, romToHash } from "./run.ts";
 import { compileForCommand } from "./compile-command.ts";
+import { createCompiler } from "./compiler-client.ts";
 import {
   defineShortcut,
   functionKey,
@@ -52,7 +53,8 @@ export const chip8Plugin = {
   create(context: PluginContext) {
     let isPanelVisible = $state(context.initialVisibility(emulatorPanel.id));
     let runningRom = $state.raw<Uint8Array | null>(null);
-    const assembly = createAssembly(context);
+    const compile = createCompiler();
+    const assembly = createAssembly(context, compile);
 
     return {
       panels: [
@@ -84,28 +86,45 @@ export const chip8Plugin = {
         {
           id: "run-tab",
           menu: "run" as const,
-          execute() {
-            const result = compileForCommand(context);
-            if (!result) {
+          async execute() {
+            let emulatorTab: Window | null;
+            try {
+              emulatorTab = window.open("", "_blank");
+              if (emulatorTab) {
+                emulatorTab.opener = null;
+              }
+            } catch (error) {
+              context.showError(error);
               return;
             }
-            const emulatorUrl = new URL(
-              import.meta.env.BASE_URL,
-              window.location.origin,
-            );
-            emulatorUrl.hash = romToHash(result.rom);
-            const emulatorTab = window.open(emulatorUrl.href, "_blank");
+            const result = await compileForCommand(context, compile);
+            if (!result) {
+              emulatorTab?.close();
+              return;
+            }
             if (!emulatorTab) {
               context.showErrorMessage("popupBlocked");
-            } else {
-              emulatorTab.opener = null;
+              return;
+            }
+            try {
+              if (!emulatorTab.closed) {
+                const emulatorUrl = new URL(
+                  import.meta.env.BASE_URL,
+                  window.location.origin,
+                );
+                emulatorUrl.hash = romToHash(result.rom);
+                emulatorTab.location.href = emulatorUrl.href;
+              }
+            } catch (error) {
+              emulatorTab.close();
+              context.showError(error);
             }
           },
         },
         ...assembly.commands,
       ],
-      runFile() {
-        const result = compileForCommand(context);
+      async runFile() {
+        const result = await compileForCommand(context, compile);
         if (!result) {
           return;
         }

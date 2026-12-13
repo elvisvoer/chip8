@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compileAsm } from "../../../chip8/asm/assembler.ts";
-import {
-  compileProgram,
-  compileSource,
-  romFromHash,
-  romToHash,
-} from "./run.ts";
+import { compileProgram, compileSource } from "./compile.ts";
+import { romFromHash, romToHash } from "./run.ts";
 
 describe("running TinyC8 programs", () => {
   it("compiles source into ROM bytes for the emulator", () => {

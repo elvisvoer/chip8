@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createPlugins,
   defaultFileExtension,
@@ -7,6 +7,11 @@ import {
 } from "../index.ts";
 import { chip8Plugin } from "./chip8.svelte.ts";
 import { createTestContext } from "./test-context.ts";
+import { compileSource } from "./compile.ts";
+
+vi.mock("./compiler-client.ts", () => ({
+  createCompiler: () => async (source: string) => compileSource(source),
+}));
 
 describe("CHIP-8 plugin", () => {
   it("provides the editor extension and standalone ROM route", () => {
@@ -16,7 +21,7 @@ describe("CHIP-8 plugin", () => {
     expect(standaloneView("#other")).toBeUndefined();
   });
 
-  it("runs files and restores panel visibility", () => {
+  it("runs files and restores panel visibility", async () => {
     let source = "V0 = 0x01;";
     const context = createTestContext(
       () => source,
@@ -41,7 +46,7 @@ describe("CHIP-8 plugin", () => {
     expect(view.menu).toBe("view");
     expect(view.shortcut).toBe(pluginShortcuts["view-emulator"]);
 
-    run();
+    await run();
     const firstRom = panel.content;
     expect(firstRom).toEqual(Uint8Array.of(0x60, 0x01));
     expect(context.showPanel).toHaveBeenLastCalledWith("emulator");
@@ -55,13 +60,13 @@ describe("CHIP-8 plugin", () => {
     expect(panel.content).toBe(firstRom);
 
     source = "V0 =";
-    run();
+    await run();
     expect(context.showError).toHaveBeenCalledOnce();
     expect(panel.content).toBe(firstRom);
     expect(context.clearError).toHaveBeenCalledOnce();
 
     source = "V0 = 0x01;";
-    run();
+    await run();
     expect(panel.content).toEqual(firstRom);
     expect(panel.content).not.toBe(firstRom);
     panel.close();

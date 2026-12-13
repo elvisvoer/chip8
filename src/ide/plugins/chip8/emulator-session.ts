@@ -1,5 +1,5 @@
-import Emulator from "../../../chip8/emulator.ts";
 import { CanvasDisplay } from "../../../chip8/display.ts";
+import type { EmulatorRequest, EmulatorResponse } from "./emulator-worker.ts";
 
 const keyboardToChip8Key: Record<string, number> = {
   "1": 0x1,
@@ -25,95 +25,114 @@ export function startEmulatorSession(
   rom: Uint8Array,
   onError: (error: unknown) => void,
 ): () => void {
-  const emulator = new Emulator();
-  const display = new CanvasDisplay(canvas, false);
+  let worker: Worker | undefined;
   const pressedChip8Keys = new Set<number>();
   let animationFrameId = 0;
   let isRunning = true;
-  let lastFrameTime: number | undefined;
-  let accumulatedMilliseconds = 0;
-  const timerIntervalMilliseconds = 1000 / 60;
 
-  const releaseKeys = () => {
-    for (const key of pressedChip8Keys) {
-      emulator.setKeyUp(key);
+  const send = (request: EmulatorRequest) => {
+    try {
+      worker?.postMessage(request);
+    } catch (error) {
+      fail(error);
     }
-    pressedChip8Keys.clear();
   };
-
+  const releaseKeys = () => {
+    const keys = [...pressedChip8Keys];
+    pressedChip8Keys.clear();
+    for (const key of keys) {
+      if (!isRunning) {
+        return;
+      }
+      send({ type: "keyup", key });
+    }
+  };
   const keyDown = (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
-    const chip8Key = keyboardToChip8Key[event.key.toLowerCase()];
-    if (chip8Key === undefined) {
+    const key = keyboardToChip8Key[event.key.toLowerCase()];
+    if (key === undefined) {
       return;
     }
     event.preventDefault();
-    emulator.setKeyDown(chip8Key);
-    pressedChip8Keys.add(chip8Key);
+    pressedChip8Keys.add(key);
+    send({ type: "keydown", key });
   };
-
   const keyUp = (event: KeyboardEvent) => {
-    const chip8Key = keyboardToChip8Key[event.key.toLowerCase()];
-    if (chip8Key === undefined) {
+    const key = keyboardToChip8Key[event.key.toLowerCase()];
+    if (key === undefined) {
       return;
     }
-    emulator.setKeyUp(chip8Key);
-    pressedChip8Keys.delete(chip8Key);
+    pressedChip8Keys.delete(key);
+    send({ type: "keyup", key });
   };
-
-  const renderFrame = (timestamp: number) => {
-    try {
-      if (lastFrameTime !== undefined) {
-        accumulatedMilliseconds += Math.min(timestamp - lastFrameTime, 100);
-      }
-      lastFrameTime = timestamp;
-      while (accumulatedMilliseconds >= timerIntervalMilliseconds) {
-        for (let instruction = 0; instruction < 10; instruction += 1) {
-          emulator.tick();
-        }
-        emulator.updateTimers();
-        accumulatedMilliseconds -= timerIntervalMilliseconds;
-      }
-      display.write(
-        emulator.frameBuffer,
-        emulator.framebufferWidth,
-        emulator.framebufferHeight,
-      );
-      display.refresh();
-      if (isRunning) {
-        animationFrameId = requestAnimationFrame(renderFrame);
-      }
-    } catch (error) {
-      onError(error);
-      isRunning = false;
-      releaseKeys();
+  const stop = () => {
+    if (!isRunning) {
+      return;
     }
-  };
-
-  canvas.addEventListener("keydown", keyDown);
-  window.addEventListener("keyup", keyUp);
-  window.addEventListener("blur", releaseKeys);
-  canvas.addEventListener("blur", releaseKeys);
-
-  try {
-    emulator.load(rom);
-    display.resize(1024, 512);
-    canvas.focus();
-    animationFrameId = requestAnimationFrame(renderFrame);
-  } catch (error) {
-    onError(error);
-    isRunning = false;
-  }
-
-  return () => {
     isRunning = false;
     cancelAnimationFrame(animationFrameId);
-    releaseKeys();
+    pressedChip8Keys.clear();
+    worker?.terminate();
     canvas.removeEventListener("keydown", keyDown);
     window.removeEventListener("keyup", keyUp);
     window.removeEventListener("blur", releaseKeys);
     canvas.removeEventListener("blur", releaseKeys);
   };
+  const fail = (error: unknown) => {
+    if (!isRunning) {
+      return;
+    }
+    stop();
+    onError(error);
+  };
+  const renderFrame = (timestamp: number) => {
+    if (isRunning) {
+      send({ type: "frame", timestamp });
+    }
+  };
+
+  try {
+    const display = new CanvasDisplay(canvas, false);
+    worker = new Worker(new URL("./emulator-worker.ts", import.meta.url), {
+      type: "module",
+    });
+    worker.onmessage = (event: MessageEvent<EmulatorResponse>) => {
+      if (!isRunning) {
+        return;
+      }
+      try {
+        if (event.data.type === "error") {
+          fail(new Error(event.data.message));
+          return;
+        }
+        display.write(event.data.pixels, event.data.width, event.data.height);
+        display.refresh();
+        animationFrameId = requestAnimationFrame(renderFrame);
+      } catch (error) {
+        fail(error);
+      }
+    };
+    worker.onerror = (event) => {
+      event.preventDefault();
+      fail(new Error(event.message || "Emulator worker failed."));
+    };
+    worker.onmessageerror = () => {
+      fail(new Error("Could not read the emulator worker response."));
+    };
+
+    canvas.addEventListener("keydown", keyDown);
+    window.addEventListener("keyup", keyUp);
+    window.addEventListener("blur", releaseKeys);
+    canvas.addEventListener("blur", releaseKeys);
+    worker.postMessage({ type: "load", rom } satisfies EmulatorRequest);
+    display.resize(1024, 512);
+    canvas.focus();
+    animationFrameId = requestAnimationFrame(renderFrame);
+  } catch (error) {
+    fail(error);
+  }
+
+  return stop;
 }

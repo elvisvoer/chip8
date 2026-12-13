@@ -95,6 +95,9 @@ side panel, or **Run > Run in a new tab** to open the compiled program in a
 separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8
 display to give it keyboard focus; the keypad is mapped to `1 2 3 4`,
 `Q W E R`, `A S D F`, and `Z X C V`.
+CHIP-8 compilation runs in a shared web worker, and each emulator runs in a
+separate worker. Running in a new tab briefly opens a blank tab while compiling;
+it closes automatically if compilation fails.
 
 Save or open a `.js` file to work with JavaScript. **Run > Run** executes the
 current editor contents in a fresh web worker and opens the JS Console. Console

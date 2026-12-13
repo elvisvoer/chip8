@@ -1,9 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
 import { createTestContext } from "./test-context.ts";
+import { compileSource } from "./compile.ts";
+
+vi.mock("./compiler-client.ts", () => ({
+  createCompiler: () => async (source: string) => compileSource(source),
+}));
 
 describe("CHIP-8 assembly", () => {
-  it("registers commands that compile, show, hide and preserve the panel", () => {
+  it("registers commands that compile, show, hide and preserve the panel", async () => {
     let source = "V0 = 0x01;";
     const context = createTestContext(
       () => source,
@@ -31,7 +36,7 @@ describe("CHIP-8 assembly", () => {
     expect(view.menu).toBe("view");
     expect(panel.visible).toBe(false);
     expect(emulator.visible).toBe(true);
-    compile.execute();
+    await compile.execute();
     expect(panel.visible).toBe(true);
     expect(panel.content).toContain("V0 := 0x01");
     expect(emulator.content).toBeNull();
@@ -47,14 +52,14 @@ describe("CHIP-8 assembly", () => {
     expect(panel.content).toBe(previousOutput);
 
     source = "V0 =";
-    compile.execute();
+    await compile.execute();
     expect(context.showError).toHaveBeenCalledOnce();
     expect(context.clearError).toHaveBeenCalledOnce();
     expect(panel.content).toBe(previousOutput);
     expect(panel.visible).toBe(true);
 
     source = "V0 = 0x02;";
-    plugin.runFile!();
+    await plugin.runFile!();
     expect(emulator.content).toEqual(Uint8Array.of(0x60, 0x02));
     expect(panel.content).toBe(previousOutput);
     emulator.close();

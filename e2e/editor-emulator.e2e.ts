@@ -128,6 +128,103 @@ test("running the same program again restarts the emulator panel", async ({
   await expect(canvas).not.toHaveAttribute("data-previous-run", "true");
 });
 
+test("compilation and emulator sessions use separate workers", async ({
+  page,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();\nfor (;;) {}");
+  await editor.press("Control+Shift+F9");
+  await expect(page.getByRole("region", { name: "Assembly" })).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        page
+          .workers()
+          .filter((worker) => worker.url().includes("compile-worker")).length,
+    )
+    .toBe(1);
+  const compiler = page
+    .workers()
+    .find((worker) => worker.url().includes("compile-worker"))!;
+
+  await editor.press("Control+Enter");
+  await expect(page.getByLabel("CHIP-8 display")).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        page
+          .workers()
+          .filter((worker) => worker.url().includes("emulator-worker")).length,
+    )
+    .toBe(1);
+  const emulator = page
+    .workers()
+    .find((worker) => worker.url().includes("emulator-worker"))!;
+  const closed = emulator.waitForEvent("close");
+  await editor.press("Control+Enter");
+  await closed;
+  await expect
+    .poll(
+      () =>
+        page
+          .workers()
+          .filter((worker) => worker.url().includes("emulator-worker")).length,
+    )
+    .toBe(1);
+  expect(page.workers()).toContain(compiler);
+  expect(page.workers()).not.toContain(emulator);
+});
+
+test("the editor stays usable while a compilation is pending", async ({
+  page,
+}) => {
+  let markWorkerRequested!: () => void;
+  let releaseWorker!: () => void;
+  const workerRequested = new Promise<void>((resolve) => {
+    markWorkerRequested = resolve;
+  });
+  const workerReleased = new Promise<void>((resolve) => {
+    releaseWorker = resolve;
+  });
+  await page.route("**/compile-worker.ts?*", async (route) => {
+    markWorkerRequested();
+    await workerReleased;
+    await route.continue();
+  });
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 = 0x01;");
+  await editor.press("Control+Shift+F9");
+  await workerRequested;
+  try {
+    await editor.fill("V0 = 0x02;");
+    await expect(editor).toHaveValue("V0 = 0x02;");
+  } finally {
+    releaseWorker();
+  }
+  await expect(
+    page
+      .getByRole("region", { name: "Assembly" })
+      .getByLabel("Assembly", { exact: true }),
+  ).toHaveText("V0 := 0x01");
+});
+
+test("a reserved emulator tab closes on compilation failure", async ({
+  page,
+  context,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("V0 =");
+  const tabPromise = context.waitForEvent("page");
+  await editor.press("Control+Shift+Enter");
+  const tab = await tabPromise;
+  if (!tab.isClosed()) {
+    await tab.waitForEvent("close");
+  }
+  await expect(page.getByRole("alert", { name: "Errors" })).toContainText(
+    "Incomplete TinyC8 program.",
+  );
+});
+
 test("the Run menu opens a new emulator tab", async ({ page, context }) => {
   await page
     .getByRole("textbox", { name: "TinyC8 source editor" })

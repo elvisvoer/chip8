@@ -1,14 +1,24 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
 import { createTestContext } from "./test-context.ts";
+import { compileSource } from "./compile.ts";
+
+vi.mock("./compiler-client.ts", () => ({
+  createCompiler: () => async (source: string) => compileSource(source),
+}));
 
 describe("CHIP-8 run in a new tab", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("registers the command and opens a compiled ROM in a new tab", () => {
-    const tab = { opener: {} };
+  it("registers the command and opens a compiled ROM in a new tab", async () => {
+    const tab = {
+      opener: {},
+      location: { href: "" },
+      closed: false,
+      close: vi.fn(),
+    };
     const open = vi.fn(() => tab);
     vi.stubGlobal("window", {
       location: { origin: "https://example.test" },
@@ -29,10 +39,12 @@ describe("CHIP-8 run in a new tab", () => {
     }
     expect(command.menu).toBe("run");
     expect(command.shortcut).toBe(pluginShortcuts["run-tab"]);
-    command.execute();
+    const compilation = command.execute();
+    expect(open).toHaveBeenCalledWith("", "_blank");
+    await compilation;
     const url = new URL(import.meta.env.BASE_URL, "https://example.test");
     url.hash = "#rom=6001";
-    expect(open).toHaveBeenCalledWith(url.href, "_blank");
+    expect(tab.location.href).toBe(url.href);
     expect(tab.opener).toBeNull();
     expect(emulator.visible).toBe(false);
     expect(emulator.content).toBeNull();
@@ -40,9 +52,10 @@ describe("CHIP-8 run in a new tab", () => {
     expect(context.showError).not.toHaveBeenCalled();
   });
 
-  it("reports blocked popups and compilation errors", () => {
+  it("reports blocked popups and closes the reserved tab on compilation errors", async () => {
     let source = "clear();";
-    const open = vi.fn(() => null);
+    const tab = { opener: {}, close: vi.fn() };
+    const open = vi.fn().mockReturnValueOnce(null).mockReturnValueOnce(tab);
     vi.stubGlobal("window", {
       location: { origin: "https://example.test" },
       open,
@@ -52,13 +65,14 @@ describe("CHIP-8 run in a new tab", () => {
       .flatMap((plugin) => plugin.commands)
       .find((candidate) => candidate.id === "run-tab")!;
 
-    command.execute();
+    await command.execute();
     expect(context.showErrorMessage).toHaveBeenCalledWith("popupBlocked");
     expect(context.clearError).toHaveBeenCalledOnce();
     source = "V0 =";
-    command.execute();
+    await command.execute();
     expect(context.showError).toHaveBeenCalledOnce();
-    expect(open).toHaveBeenCalledOnce();
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(tab.close).toHaveBeenCalledOnce();
     expect(context.clearError).toHaveBeenCalledOnce();
   });
 });

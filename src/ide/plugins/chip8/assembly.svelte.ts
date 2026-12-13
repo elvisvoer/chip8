@@ -2,6 +2,7 @@ import { compileForCommand } from "./compile-command.ts";
 import { altShift, functionKey } from "../../shortcut-definitions.ts";
 import AssemblyPanel from "./AssemblyPanel.svelte";
 import type { PluginContext } from "../types.ts";
+import type { createCompiler } from "./compiler-client.ts";
 
 export const assemblyPanel = {
   id: "asm",
@@ -22,7 +23,10 @@ export const assemblyShortcuts = {
   "view-asm": { ...altShift("assembly", "Assembly", "A"), order: 1 },
 };
 
-export function createAssembly(context: PluginContext) {
+export function createAssembly(
+  context: PluginContext,
+  compile: ReturnType<typeof createCompiler>,
+) {
   let isPanelVisible = $state<boolean>(
     assemblyPanel.persistVisibility &&
       context.initialVisibility(assemblyPanel.id),
@@ -48,8 +52,8 @@ export function createAssembly(context: PluginContext) {
       {
         id: "compile-asm",
         menu: "run" as const,
-        execute() {
-          const result = compileForCommand(context);
+        async execute() {
+          const result = await compileForCommand(context, compile);
           if (!result) {
             return;
           }
