@@ -1,0 +1,5 @@
+{
+  "name": "Run in a new tab",
+  "version": "1.0.0",
+  "description": "Runs the current program in a standalone emulator tab."
+}

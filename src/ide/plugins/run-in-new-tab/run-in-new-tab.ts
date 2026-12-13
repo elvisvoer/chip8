@@ -1,8 +1,6 @@
 import { compileProgram, romToHash } from "../../run.ts";
-import {
-  defineShortcut,
-  withoutAlt,
-} from "../../shortcut-definitions.ts";
+import { defineShortcut, withoutAlt } from "../../shortcut-definitions.ts";
+import manifest from "./manifest.json";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
 const shortcuts = {
@@ -15,6 +13,7 @@ const shortcuts = {
 };
 
 export const runInNewTabPlugin = {
+  manifest,
   shortcuts,
   create(context: PluginContext) {
     return {

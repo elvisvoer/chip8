@@ -125,6 +125,8 @@ coordinates file operations, dialogs, and workspace actions. File management and
 editor components live in `src/ide/files/` and `src/ide/editor/`, respectively.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
+Each plugin provides a `manifest.json` with a name, semantic version, and
+description; registration rejects invalid manifests.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
 volumes. The Run in a new tab plugin lives in

@@ -46,7 +46,14 @@ export type PluginInstance = {
   commands: PluginCommand[];
 };
 
+export type PluginManifest = {
+  name: string;
+  version: string;
+  description: string;
+};
+
 export type IdePlugin = {
+  manifest: PluginManifest;
   panels?: readonly PluginPanel[];
   shortcuts: Record<string, ShortcutDefinition>;
   initialize?: () => Promise<void>;

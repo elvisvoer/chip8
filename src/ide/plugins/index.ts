@@ -1,5 +1,6 @@
 import { chip8Plugin } from "./chip8/chip8.svelte.ts";
 import { runInNewTabPlugin } from "./run-in-new-tab/run-in-new-tab.ts";
+import { validatePluginManifest } from "./manifest.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "./types.ts";
 
@@ -11,6 +12,7 @@ export const pluginPanels = plugins.flatMap(
 const registeredShortcuts: Record<string, ShortcutDefinition> = {};
 const registeredPanelIds = new Set<string>(["errors"]);
 for (const pluginDefinition of plugins) {
+  validatePluginManifest(pluginDefinition.manifest);
   for (const panel of pluginDefinition.panels ?? []) {
     if (registeredPanelIds.has(panel.id)) {
       throw new Error(`Duplicate plugin panel: ${panel.id}`);

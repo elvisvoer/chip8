@@ -1,0 +1,5 @@
+{
+  "name": "CHIP-8",
+  "version": "1.0.0",
+  "description": "Runs CHIP-8 programs and displays their compiled assembly."
+}

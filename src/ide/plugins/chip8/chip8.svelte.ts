@@ -11,6 +11,7 @@ import {
   createAssembly,
 } from "./assembly.svelte.ts";
 import { mountChip8Volume } from "./volume.ts";
+import manifest from "./manifest.json";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
 const emulatorPanel = {
@@ -36,6 +37,7 @@ const shortcuts = {
 };
 
 export const chip8Plugin = {
+  manifest,
   panels: [emulatorPanel, assemblyPanel],
   shortcuts: { ...shortcuts, ...assemblyShortcuts },
   initialize: mountChip8Volume,
