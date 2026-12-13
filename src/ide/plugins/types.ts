@@ -22,6 +22,7 @@ export type PluginContext = {
   clearCompileError: () => void;
   showCompileError: (error: unknown) => void;
   showErrorMessage: (key: TranslationKey) => void;
+  translate: (key: TranslationKey) => string;
   initialVisibility: (panel: string) => boolean;
 };
 

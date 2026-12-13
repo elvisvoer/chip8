@@ -102,6 +102,9 @@ are not a security sandbox: run only trusted code. JavaScript is displayed as
 plain text; Run in a new tab and assembly compilation are CHIP-8 actions.
 JavaScript runs as a classic script, not a module, so static imports and
 top-level `await` are not supported.
+Files with an unregistered extension (or no extension) use the text editor and
+cannot be run with **Run > Run**. Untitled buffers use the default `.tc8`
+extension until they are saved.
 
 Use **Run > Compile to Chip8 asm** to show the generated assembly in a
 read-only Assembly panel, docked on the right by default. Recompiling updates
@@ -153,11 +156,13 @@ mounting; plugins are bundled application code, not sandboxed.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
 volumes. Plugins can also provide a standalone URL-matched view, a default file extension,
-and a syntax highlighter that returns text tokens. A plugin can associate file
-extensions with its highlighter, editor labels, and Run handler; other files
-use the default highlighter and Run action. At most one plugin can provide each
-default editor contribution or claim a given extension; without a default
-extension or highlighter, files have no default extension or use plain text.
+and a syntax highlighter that returns text tokens. A plugin registers its
+`fileExtensions` (lowercase, including the leading dot) to associate those
+files with its highlighter, editor labels, and `runFile` handler. Matching is
+case-insensitive, and at most one plugin may claim an extension. A plugin's
+`defaultFileExtension`, if provided, must be one it registered; untitled
+buffers use that plugin. Unmatched files use plain text and cannot be run.
+Panels and other plugin commands remain available regardless of the file type.
 If plugin initialization fails, opening a
 file picker retries it while keeping `/home` accessible. The CHIP-8 plugin in
 `src/ide/plugins/chip8/` provides the Run, Run in

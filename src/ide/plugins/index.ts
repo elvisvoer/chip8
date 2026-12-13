@@ -15,6 +15,7 @@ export const {
   pluginPanels,
   pluginShortcuts,
   defaultFileExtension,
+  pluginForFile,
   highlightSource,
   editorLabels,
   standaloneView,

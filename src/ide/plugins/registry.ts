@@ -13,8 +13,8 @@ export function createPluginRegistry(
   const registeredPanelIds = new Set<string>(["errors"]);
   const registeredPluginNames = new Set<string>();
   let editorFileExtension: string | undefined;
-  let editorHighlighter: IdePlugin["highlight"];
   const filePlugins = new Map<string, IdePlugin>();
+  let defaultFilePlugin: IdePlugin | undefined;
 
   for (const plugin of plugins) {
     validatePluginManifest(plugin.manifest);
@@ -30,12 +30,6 @@ export function createPluginRegistry(
       }
       filePlugins.set(extension, plugin);
     }
-    if (plugin.highlight && !plugin.fileExtensions?.length) {
-      if (editorHighlighter) {
-        throw new Error("Multiple plugins provide an editor highlighter");
-      }
-      editorHighlighter = plugin.highlight;
-    }
     if (plugin.defaultFileExtension !== undefined) {
       if (editorFileExtension !== undefined) {
         throw new Error("Multiple plugins provide a default file extension");
@@ -46,6 +40,7 @@ export function createPluginRegistry(
         );
       }
       editorFileExtension = plugin.defaultFileExtension;
+      defaultFilePlugin = plugin;
     }
     for (const panel of plugin.panels ?? []) {
       if (registeredPanelIds.has(panel.id)) {
@@ -61,6 +56,13 @@ export function createPluginRegistry(
     }
   }
 
+  if (
+    editorFileExtension !== undefined &&
+    filePlugins.get(editorFileExtension) !== defaultFilePlugin
+  ) {
+    throw new Error("Default file extension must be registered by its plugin");
+  }
+
   const pluginShortcuts = Object.fromEntries(
     Object.entries(registeredShortcuts).sort(
       ([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0),
@@ -69,8 +71,12 @@ export function createPluginRegistry(
   const initializations = new Map<IdePlugin, Promise<void>>();
 
   function pluginForFile(path: string) {
+    if (!path) {
+      return defaultFilePlugin;
+    }
     const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
-    return filePlugins.get(name.slice(name.lastIndexOf(".")));
+    const dot = name.lastIndexOf(".");
+    return dot < 0 ? undefined : filePlugins.get(name.slice(dot));
   }
 
   function initializePlugin(plugin: IdePlugin): Promise<void> {
@@ -94,9 +100,9 @@ export function createPluginRegistry(
     pluginPanels,
     pluginShortcuts,
     defaultFileExtension: editorFileExtension ?? "",
+    pluginForFile,
     highlightSource(source: string, path = "") {
-      const filePlugin = pluginForFile(path);
-      const highlight = filePlugin ? filePlugin.highlight : editorHighlighter;
+      const highlight = pluginForFile(path)?.highlight;
       return highlight ? highlight(source) : [{ text: source }];
     },
     editorLabels(path: string): {
@@ -105,8 +111,8 @@ export function createPluginRegistry(
     } {
       return (
         pluginForFile(path)?.editorLabels ?? {
-          editor: "tinyc8Editor",
-          source: "sourceEditor",
+          editor: "plainTextEditor",
+          source: "plainTextSourceEditor",
         }
       );
     },
@@ -164,7 +170,7 @@ export function createPluginRegistry(
             throw new Error(`Missing plugin command: ${commandId}`);
           }
         }
-        return { ...instance, fileExtensions: plugin.fileExtensions ?? [] };
+        return { ...instance, definition: plugin };
       });
     },
   };

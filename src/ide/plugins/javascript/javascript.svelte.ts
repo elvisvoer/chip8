@@ -1,5 +1,3 @@
-import { get } from "svelte/store";
-import { language, translate } from "../../preferences/language.ts";
 import { altShift } from "../../shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 import ConsolePanel from "./ConsolePanel.svelte";
@@ -94,7 +92,7 @@ export const javascriptPlugin = {
             event.preventDefault();
           };
           worker.onmessageerror = () => {
-            append(translate(get(language), "jsMessageError"));
+            append(context.translate("jsMessageError"));
           };
           worker.postMessage(context.source());
         } catch (error) {

@@ -28,12 +28,6 @@ const emulatorPanel = {
 } as const;
 
 const shortcuts = {
-  run: defineShortcut(
-    "run",
-    "Run",
-    "Enter",
-    withoutAlt((event) => event.key === "Enter" && !event.shiftKey),
-  ),
   "view-emulator": functionKey("emulator", "Emulator", "F7"),
   "run-tab": defineShortcut(
     "runInNewTab",
@@ -46,6 +40,8 @@ const shortcuts = {
 export const chip8Plugin = {
   manifest,
   defaultFileExtension: ".tc8",
+  fileExtensions: [".tc8"],
+  editorLabels: { editor: "tinyc8Editor", source: "sourceEditor" },
   highlight: highlightTinyC8,
   standalone: {
     matches: isRomHash,
@@ -75,20 +71,6 @@ export const chip8Plugin = {
         ...assembly.panels,
       ],
       commands: [
-        {
-          id: "run",
-          menu: "run" as const,
-          shortcut: shortcuts.run,
-          execute() {
-            const result = compileForCommand(context);
-            if (!result) {
-              return;
-            }
-            runningRom = result.rom;
-            isPanelVisible = true;
-            context.showPanel(emulatorPanel.id);
-          },
-        },
         {
           id: "view-emulator",
           menu: "view" as const,
@@ -124,6 +106,15 @@ export const chip8Plugin = {
         },
         ...assembly.commands,
       ],
+      runFile() {
+        const result = compileForCommand(context);
+        if (!result) {
+          return;
+        }
+        runningRom = result.rom;
+        isPanelVisible = true;
+        context.showPanel(emulatorPanel.id);
+      },
     };
   },
 } satisfies IdePlugin;

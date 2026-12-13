@@ -17,6 +17,8 @@
   let {
     errorsVisible,
     pluginCommands,
+    canRun,
+    onRun,
     shortcutsBlocked,
     onEscape,
     onNewFile,
@@ -32,6 +34,8 @@
   }: {
     errorsVisible: boolean;
     pluginCommands: PluginCommand[];
+    canRun: boolean;
+    onRun: () => void;
     shortcutsBlocked: () => boolean;
     onEscape: () => boolean;
     onNewFile: () => void;
@@ -218,6 +222,11 @@
         closeMenus();
         void onComment();
         break;
+      case "run":
+        if (canRun) {
+          onRun();
+        }
+        break;
       case "view-errors":
         toggleErrors();
         break;
@@ -289,6 +298,13 @@
     onToggle={() => toggleMenu("run")}
     onHover={(event) => hoverMenu("run", event)}
   >
+    <MenuItem
+      aria-keyshortcuts={shortcuts.run.aria}
+      disabled={!canRun}
+      onclick={onRun}
+    >
+      <span>{shortcutLabel("run")}</span><kbd>{shortcuts.run.keys}</kbd>
+    </MenuItem>
     {#each pluginCommands.filter((command) => command.menu === "run") as command}
       <MenuItem
         aria-keyshortcuts={command.shortcut.aria}

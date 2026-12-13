@@ -7,6 +7,7 @@
     createPlugins,
     defaultFileExtension,
     initializePlugins,
+    pluginForFile,
   } from "./plugins/index.ts";
   import {
     language,
@@ -82,33 +83,19 @@
     clearCompileError: () => clearCompileError(),
     showCompileError: (error) => showCompileError(error),
     showErrorMessage: (key) => showErrorMessage(key),
+    translate: (key) => translate($language, key),
     initialVisibility: (panel) =>
       workspaceState.visible[registeredPanel(panel)],
   });
   void ensurePluginsReady();
   void mountHome().catch(files.reportFileError);
+  let filePlugin = $derived(
+    plugins.find(
+      (plugin) => plugin.definition === pluginForFile(files.filePath),
+    ),
+  );
   const pluginCommands = plugins
     .flatMap((plugin) => plugin.commands)
-    .map((command) =>
-      command.id === "run"
-        ? {
-            ...command,
-            execute() {
-              const filename = files.filePath.toLowerCase();
-              const runner = plugins.find((plugin) =>
-                plugin.fileExtensions.some((extension) =>
-                  filename.endsWith(extension),
-                ),
-              );
-              if (runner?.runFile) {
-                runner.runFile();
-              } else {
-                command.execute();
-              }
-            },
-          }
-        : command,
-    )
     .sort((a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0));
   const panelPlugins = plugins.flatMap((plugin) => plugin.panels ?? []);
 
@@ -192,6 +179,8 @@
     bind:this={menuBar}
     {errorsVisible}
     {pluginCommands}
+    canRun={!!filePlugin?.runFile && !files.busy}
+    onRun={() => filePlugin?.runFile?.()}
     shortcutsBlocked={() => openFileDialog.open}
     onEscape={handleEscape}
     onNewFile={files.newFile}

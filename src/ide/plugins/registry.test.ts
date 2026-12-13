@@ -20,6 +20,7 @@ const context: PluginContext = {
   clearCompileError: () => {},
   showCompileError: () => {},
   showErrorMessage: () => {},
+  translate: (key) => key,
   initialVisibility: () => false,
 };
 
@@ -50,7 +51,7 @@ describe("plugin registry", () => {
     ).toThrow("Duplicate plugin command");
   });
 
-  it("rejects conflicting editor contributions and standalone routes", () => {
+  it("rejects conflicting default extensions and standalone routes", () => {
     expect(() =>
       createPluginRegistry(
         [
@@ -62,13 +63,10 @@ describe("plugin registry", () => {
     ).toThrow("Multiple plugins provide a default file extension");
     expect(() =>
       createPluginRegistry(
-        [
-          plugin("one", { highlight: (text) => [{ text }] }),
-          plugin("two", { highlight: (text) => [{ text }] }),
-        ],
+        [plugin("one", { defaultFileExtension: ".one" })],
         {},
       ),
-    ).toThrow("Multiple plugins provide an editor highlighter");
+    ).toThrow("Default file extension must be registered by its plugin");
     const standalone = chip8Plugin.standalone;
     const registry = createPluginRegistry(
       [plugin("one", { standalone }), plugin("two", { standalone })],
@@ -120,20 +118,36 @@ describe("plugin registry", () => {
     ]);
   });
 
-  it("selects file-specific highlighting without changing the default", () => {
-    const registry = createPluginRegistry(
-      [
-        plugin("default", { highlight: (text) => [{ text, kind: "keyword" }] }),
-        plugin("javascript", { fileExtensions: [".js"] }),
-      ],
-      {},
-    );
+  it("matches registered extensions for default and named files", () => {
+    const chip8 = plugin("chip8", {
+      fileExtensions: [".tc8", ".c8"],
+      defaultFileExtension: ".tc8",
+      editorLabels: { editor: "tinyc8Editor", source: "sourceEditor" },
+      highlight: (text) => [{ text, kind: "keyword" }],
+    });
+    const javascript = plugin("javascript", {
+      fileExtensions: [".js"],
+      highlight: (text) => [{ text, kind: "string" }],
+    });
+    const registry = createPluginRegistry([chip8, javascript], {});
+    expect(registry.pluginForFile("")).toBe(chip8);
+    expect(registry.pluginForFile("/home/test.C8")).toBe(chip8);
+    expect(registry.pluginForFile("/home/test.JS")).toBe(javascript);
+    expect(registry.pluginForFile("/home.js/test")).toBeUndefined();
+    expect(registry.pluginForFile("/home/test.txt")).toBeUndefined();
     expect(registry.highlightSource("source", "/home/TEST.JS")).toEqual([
-      { text: "source" },
+      { text: "source", kind: "string" },
     ]);
     expect(registry.highlightSource("source", "/home/test.tc8")).toEqual([
       { text: "source", kind: "keyword" },
     ]);
+    expect(registry.highlightSource("source", "/home/test.txt")).toEqual([
+      { text: "source" },
+    ]);
+    expect(registry.editorLabels("/home/test.txt")).toEqual({
+      editor: "plainTextEditor",
+      source: "plainTextSourceEditor",
+    });
     expect(() =>
       createPluginRegistry(
         [

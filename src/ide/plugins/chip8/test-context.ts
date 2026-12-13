@@ -11,6 +11,7 @@ export function createTestContext(
     clearCompileError: vi.fn(),
     showCompileError: vi.fn(),
     showErrorMessage: vi.fn(),
+    translate: vi.fn((key: string) => key),
     initialVisibility,
   };
 }

@@ -75,3 +75,60 @@ test("reports asynchronous output and errors, and stops the previous run", async
   await expect(panel).toContainText("restarted");
   await expect(panel).toContainText("5");
 });
+
+test("selects the file plugin on save as and disables Run for unknown files", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  const tinyEditor = page.getByRole("textbox", {
+    name: "TinyC8 source editor",
+  });
+  await tinyEditor.fill("clear();");
+  page.once("dialog", (dialog) => dialog.accept("notes.txt"));
+  await tinyEditor.press("Control+S");
+
+  const textEditor = page.getByRole("textbox", { name: "Text source editor" });
+  await expect(textEditor).toBeVisible();
+  await expect(page.locator("#highlighted-code span")).toHaveCount(0);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const run = page.getByRole("menuitem", { name: /^Run Ctrl/ });
+  await expect(run).toBeDisabled();
+  await expect(
+    page.getByRole("menuitem", { name: /Compile to Chip8 asm/ }),
+  ).toBeVisible();
+  await textEditor.press("Control+Enter");
+  await expect(page.locator("#emulator-panel")).toBeHidden();
+  await expect(page.locator("#js-console-panel")).toBeHidden();
+
+  await textEditor.fill('console.log("extension changed")');
+  await textEditor.press("Control+Shift+S");
+  const saveAs = page.getByRole("dialog", { name: "Save as" });
+  await saveAs.getByRole("textbox", { name: "File name:" }).fill("script.js");
+  await saveAs.getByRole("button", { name: "Save", exact: true }).click();
+  const jsEditor = page.getByRole("textbox", {
+    name: "JavaScript source editor",
+  });
+  await expect(jsEditor).toBeVisible();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect(page.getByRole("region", { name: "JS Console" })).toContainText(
+    "extension changed",
+  );
+
+  await jsEditor.fill("clear();");
+  await jsEditor.press("Control+Shift+S");
+  await saveAs.getByRole("textbox", { name: "File name:" }).fill("script");
+  await saveAs.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(textEditor).toBeVisible();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(run).toBeDisabled();
+
+  await textEditor.press("Control+Shift+S");
+  await saveAs.getByRole("textbox", { name: "File name:" }).fill("script.tc8");
+  await saveAs.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(tinyEditor).toBeVisible();
+  await tinyEditor.press("Control+Enter");
+  await expect(page.getByLabel("CHIP-8 display")).toBeVisible();
+});

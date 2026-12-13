@@ -36,6 +36,12 @@ const coreShortcuts = {
     "/",
     withoutAlt((event) => event.key === "/" || event.code === "Slash"),
   ),
+  run: defineShortcut(
+    "run",
+    "Run",
+    "Enter",
+    withoutAlt((event) => event.key === "Enter" && !event.shiftKey),
+  ),
   "view-errors": functionKey("errors", "Errors", "F8"),
   "keyboard-shortcuts": defineShortcut(
     "keyboardShortcuts",

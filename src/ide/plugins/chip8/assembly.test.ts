@@ -54,7 +54,7 @@ describe("CHIP-8 assembly", () => {
     expect(panel.visible).toBe(true);
 
     source = "V0 = 0x02;";
-    plugin.commands.find((command) => command.id === "run")!.execute();
+    plugin.runFile!();
     expect(emulator.content).toEqual(Uint8Array.of(0x60, 0x02));
     expect(panel.content).toBe(previousOutput);
     emulator.close();
