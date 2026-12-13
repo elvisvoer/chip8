@@ -1,5 +1,7 @@
 import { FsError, type BackendStats, type FsBackend } from "./backend-contract";
 import { InMemoryFsBackend } from "./in-memory-backend";
+import { IndexedDbFsBackend } from "./indexeddb-backend";
+import { MountBackend } from "./mount-backend";
 import { Dirent, Stats } from "./metadata";
 import pathModule from "../path";
 
@@ -2198,18 +2200,55 @@ export class FileSystem {
   private createPromises(): FsPromises {
     const async = <T>(operation: () => T): Promise<T> =>
       Promise.resolve().then(operation);
+    const onPaths = <T>(
+      paths: string[],
+      write: boolean,
+      operation: (fs: FileSystem) => T,
+    ): Promise<T> => {
+      if (this.backend instanceof MountBackend) {
+        return this.backend.runAsync(paths, write, (backend) =>
+          operation(new FileSystem(backend)),
+        );
+      }
+      if (this.backend instanceof IndexedDbFsBackend) {
+        return this.backend.run(write, (backend) =>
+          operation(new FileSystem(backend)),
+        );
+      }
+      return async(() => operation(this));
+    };
     return {
       constants: this.constants,
-      access: (path, mode) => async(() => this.accessSync(path, mode)),
+      access: (path, mode) =>
+        onPaths([path], false, (fs) => fs.accessSync(path, mode)),
       appendFile: (pathOrFd, data, options) =>
-        async(() =>
-          this.appendFileSync(pathOrFd, data, this.withSignal(options)),
-        ),
-      chmod: (path, mode) => async(() => this.chmodSync(path, mode)),
-      chown: (path, uid, gid) => async(() => this.chownSync(path, uid, gid)),
+        typeof pathOrFd === "string"
+          ? onPaths([pathOrFd], true, (fs) =>
+              fs.appendFileSync(pathOrFd, data, this.withSignal(options)),
+            )
+          : async(() =>
+              this.appendFileSync(pathOrFd, data, this.withSignal(options)),
+            ),
+      chmod: (path, mode) =>
+        onPaths([path], true, (fs) => fs.chmodSync(path, mode)),
+      chown: (path, uid, gid) =>
+        onPaths([path], true, (fs) => fs.chownSync(path, uid, gid)),
       close: (fd) => async(() => this.closeSync(fd)),
-      copyFile: (source, destination, mode) =>
-        async(() => this.copyFileSync(source, destination, mode)),
+      copyFile: async (source, destination, mode = 0) => {
+        try {
+          await onPaths([source, destination], true, (fs) =>
+            fs.copyFileSync(source, destination, mode),
+          );
+        } catch (error) {
+          if (!(error instanceof FsError) || error.code !== "EXDEV") {
+            throw error;
+          }
+          const contents = await this.promises.readFile(source);
+          await this.promises.writeFile(destination, contents, {
+            flag: mode & this.constants.COPYFILE_EXCL ? "wx" : "w",
+          });
+        }
+      },
       cp: (source, destination, options) =>
         this.cpAsync(source, destination, options),
       fchmod: (fd, mode) => async(() => this.fchmodSync(fd, mode)),
@@ -2220,22 +2259,34 @@ export class FileSystem {
       ftruncate: (fd, length) => async(() => this.ftruncateSync(fd, length)),
       futimes: (fd, atime, mtime) =>
         async(() => this.futimesSync(fd, atime, mtime)),
-      lchmod: (path, mode) => async(() => this.lchmodSync(path, mode)),
-      lchown: (path, uid, gid) => async(() => this.lchownSync(path, uid, gid)),
+      lchmod: (path, mode) =>
+        onPaths([path], true, (fs) => fs.lchmodSync(path, mode)),
+      lchown: (path, uid, gid) =>
+        onPaths([path], true, (fs) => fs.lchownSync(path, uid, gid)),
       link: (source, destination) =>
-        async(() => this.linkSync(source, destination)),
-      lstat: (path) => async(() => this.lstatSync(path)),
+        onPaths([source, destination], true, (fs) =>
+          fs.linkSync(source, destination),
+        ),
+      lstat: (path) => onPaths([path], false, (fs) => fs.lstatSync(path)),
       lutimes: (path, atime, mtime) =>
-        async(() => this.lutimesSync(path, atime, mtime)),
-      mkdir: (path, options) => async(() => this.mkdirSync(path, options)),
-      mkdtemp: (prefix) => async(() => this.mkdtempSync(prefix)),
+        onPaths([path], true, (fs) => fs.lutimesSync(path, atime, mtime)),
+      mkdir: (path, options) =>
+        onPaths([path], true, (fs) => fs.mkdirSync(path, options)),
+      mkdtemp: (prefix) =>
+        onPaths([prefix], true, (fs) => fs.mkdtempSync(prefix)),
       mkdtempDisposable: (prefix) =>
         async(() => this.mkdtempDisposableSync(prefix)),
       open: async (path, flags, mode) =>
         new FileHandle(this.openSync(path, flags, mode), this, path),
       opendir: (path, options) => async(() => this.opendirSync(path, options)),
       readFile: (path, options) =>
-        async(() => this.readFileSync(path, this.withSignal(options))),
+        typeof path === "string"
+          ? onPaths(
+              [path],
+              typeof options === "object" && /^[wa]/.test(options.flag ?? "r"),
+              (fs) => fs.readFileSync(path, this.withSignal(options)),
+            )
+          : async(() => this.readFileSync(path, this.withSignal(options))),
       read: (fd, buffer, offset, length, position) =>
         this.readPromise(fd, buffer, offset, length, position),
       readv: (fd, buffers, position) =>
@@ -2244,22 +2295,28 @@ export class FileSystem {
           buffers,
         })),
       readlink: (path, options) =>
-        async(() => this.readlinkSync(path, options)),
-      readdir: (path, options) => async(() => this.readdirSync(path, options)),
+        onPaths([path], false, (fs) => fs.readlinkSync(path, options)),
+      readdir: (path, options) =>
+        onPaths([path], false, (fs) => fs.readdirSync(path, options)),
       realpath: (path, options) =>
-        async(() => this.realpathSync(path, options)),
+        onPaths([path], false, (fs) => fs.realpathSync(path, options)),
       rename: (oldPath, newPath) =>
-        async(() => this.renameSync(oldPath, newPath)),
-      rm: (path, options) => async(() => this.rmSync(path, options)),
-      rmdir: (path, options) => async(() => this.rmdirSync(path, options)),
-      stat: (path) => async(() => this.statSync(path)),
-      statfs: (path) => async(() => this.statfsSync(path)),
+        onPaths([oldPath, newPath], true, (fs) =>
+          fs.renameSync(oldPath, newPath),
+        ),
+      rm: (path, options) =>
+        onPaths([path], true, (fs) => fs.rmSync(path, options)),
+      rmdir: (path, options) =>
+        onPaths([path], true, (fs) => fs.rmdirSync(path, options)),
+      stat: (path) => onPaths([path], false, (fs) => fs.statSync(path)),
+      statfs: (path) => onPaths([path], false, (fs) => fs.statfsSync(path)),
       symlink: (target, path, type) =>
-        async(() => this.symlinkSync(target, path, type)),
-      truncate: (path, length) => async(() => this.truncateSync(path, length)),
-      unlink: (path) => async(() => this.unlinkSync(path)),
+        onPaths([path], true, (fs) => fs.symlinkSync(target, path, type)),
+      truncate: (path, length) =>
+        onPaths([path], true, (fs) => fs.truncateSync(path, length)),
+      unlink: (path) => onPaths([path], true, (fs) => fs.unlinkSync(path)),
       utimes: (path, atime, mtime) =>
-        async(() => this.utimesSync(path, atime, mtime)),
+        onPaths([path], true, (fs) => fs.utimesSync(path, atime, mtime)),
       watch: (path, options) => this.watchEvents(path, options),
       glob: (pattern, options) => {
         const matches = this.globSync(pattern, options);
@@ -2268,7 +2325,13 @@ export class FileSystem {
         })();
       },
       writeFile: (path, data, options) =>
-        async(() => this.writeFileSync(path, data, this.withSignal(options))),
+        typeof path === "string"
+          ? onPaths([path], true, (fs) =>
+              fs.writeFileSync(path, data, this.withSignal(options)),
+            )
+          : async(() =>
+              this.writeFileSync(path, data, this.withSignal(options)),
+            ),
       write: (fd, data, offset, length, position) =>
         this.writePromise(fd, data, offset, length, position),
       writev: (fd, buffers, position) =>

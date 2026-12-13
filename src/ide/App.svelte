@@ -7,6 +7,7 @@
     isValidEntryName,
     listFiles,
     mountExamples,
+    mountHome,
     openFile,
     saveNewFile,
     saveFile,
@@ -85,6 +86,7 @@
       workspaceState.visible[registeredPanel(panel)],
   });
   const examplesReady = mountExamples().catch(reportFileError);
+  void mountHome().catch(reportFileError);
   const pluginCommands = plugins.flatMap((plugin) => plugin.commands);
   const panelPlugins = plugins.filter(hasPluginPanel);
 

@@ -25,9 +25,7 @@ async function saveAs(page: Page, name: string, defaultName?: string) {
   await expect(page.getByRole("status")).toContainText("File saved");
 }
 
-test("creates, saves, and opens files for the lifetime of the page", async ({
-  page,
-}) => {
+test("creates, saves, and opens files after reload", async ({ page }) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
   const status = page.getByRole("status");
   await page.getByRole("button", { name: "File", exact: true }).click();
@@ -73,9 +71,9 @@ test("creates, saves, and opens files for the lifetime of the page", async ({
   await page.reload();
   await expect(editor).toHaveValue("");
   await page.keyboard.press("Control+Alt+Shift+O");
-  await expect(page.getByRole("dialog", { name: "Open file" })).toContainText(
-    "This folder is empty.",
-  );
+  const reloadedDialog = page.getByRole("dialog", { name: "Open file" });
+  await reloadedDialog.getByRole("option", { name: /program\.tc8/ }).dblclick();
+  await expect(editor).toHaveValue("clear();");
 });
 
 test("the open dialog handles an empty file list without discarding edits", async ({
@@ -184,6 +182,7 @@ test("opening a saved file confirms before discarding changes", async ({
     .getByRole("option", { name: /first\.tc8/ })
     .click();
   await page.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(dialog).toBeHidden();
   await expect(editor).toHaveValue("V1 = 0x02;");
 
   await page.keyboard.press("Control+Alt+Shift+O");
@@ -202,22 +201,22 @@ test("browses the root while new files stay in the storage folder", async ({
   const status = page.getByRole("status");
   await page.keyboard.press("Control+Alt+Shift+O");
   const dialog = page.getByRole("dialog", { name: "Open file" });
-  await expect(dialog.getByText("/tinyc8")).toBeVisible();
+  await expect(dialog.getByText("/home")).toBeVisible();
   await dialog.getByRole("button", { name: "Up" }).click();
   await expect(dialog.getByText("/", { exact: true })).toBeVisible();
-  await dialog.getByRole("option", { name: /tinyc8/ }).click();
-  await expect(dialog.getByText("/tinyc8")).toBeVisible();
+  await dialog.getByRole("option", { name: /home/ }).click();
+  await expect(dialog.getByText("/home")).toBeVisible();
 
   page.once("dialog", (prompt) => prompt.accept("nested"));
   await dialog.getByRole("button", { name: "New folder" }).click();
   await expect(status).toContainText("Folder created");
 
   await dialog.getByRole("option", { name: /nested/ }).click();
-  await expect(dialog.getByText("/tinyc8/nested")).toBeVisible();
+  await expect(dialog.getByText("/home/nested")).toBeVisible();
   await dialog.getByRole("button", { name: "Up" }).click();
-  await expect(dialog.getByText("/tinyc8")).toBeVisible();
+  await expect(dialog.getByText("/home")).toBeVisible();
   await dialog.getByRole("option", { name: /nested/ }).click();
-  await expect(dialog.getByText("/tinyc8/nested")).toBeVisible();
+  await expect(dialog.getByText("/home/nested")).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
 
   await page.keyboard.press("Control+Alt+Shift+N");
@@ -248,14 +247,23 @@ test("confirms before discarding edits or replacing an existing file", async ({
   await saveAs(page, "existing.tc8");
   await expect(status).toContainText("File saved");
 
-  page.once("dialog", (dialog) => {
-    page.once("dialog", (replacement) => replacement.dismiss());
-    return dialog.accept("existing.tc8");
+  const replacementDismissed = new Promise<void>((resolve) => {
+    page.once("dialog", (dialog) => {
+      page.once("dialog", async (replacement) => {
+        await replacement.dismiss();
+        resolve();
+      });
+      return dialog.accept("existing.tc8");
+    });
   });
   await page.keyboard.press("Control+Alt+Shift+N");
   await expect(status).toContainText("untitled (2)");
   await editor.fill("replacement content");
   await page.keyboard.press("Control+S");
+  await replacementDismissed;
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: /^Save/ })).toBeEnabled();
+  await page.keyboard.press("Escape");
   await expect(editor).toHaveValue("replacement content");
 
   page.once("dialog", (dialog) => {
@@ -315,7 +323,7 @@ test("reports an error when saving an opened read-only example", async ({
   await page.keyboard.press("Control+Alt+Shift+O");
   await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Up" }).click();
-  await dialog.getByRole("option", { name: /^tinyc8/ }).click();
+  await dialog.getByRole("option", { name: /^home/ }).click();
   await expect(dialog).toContainText("This folder is empty.");
   await dialog.getByRole("button", { name: "Up" }).click();
   await dialog.getByRole("option", { name: /^examples/ }).click();
@@ -338,19 +346,36 @@ test("reports invalid filenames", async ({ page }) => {
   await expect(editor).toHaveValue("unsaved content");
 });
 
-test("keeps in-memory files isolated between tabs", async ({
-  page,
-  context,
-}) => {
+test("shares saved files between tabs", async ({ page, context }) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  const otherPage = await context.newPage();
+  await otherPage.goto("./");
   await page.keyboard.press("Control+Alt+Shift+N");
   await editor.fill("clear();");
   await saveAs(page, "only-here.tc8");
 
-  const otherPage = await context.newPage();
-  await otherPage.goto("./");
   await otherPage.keyboard.press("Control+Alt+Shift+O");
+  const dialog = otherPage.getByRole("dialog", { name: "Open file" });
+  await dialog.getByRole("option", { name: /only-here\.tc8/ }).dblclick();
   await expect(
-    otherPage.getByRole("dialog", { name: "Open file" }),
-  ).toContainText("This folder is empty.");
+    otherPage.getByRole("textbox", { name: "TinyC8 source editor" }),
+  ).toHaveValue("clear();");
+});
+
+test("reports IndexedDB initialization failures instead of saving in memory", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", { value: undefined });
+  });
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("File operation failed");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  await page
+    .getByRole("textbox", { name: "TinyC8 source editor" })
+    .fill("clear();");
+  page.once("dialog", (dialog) => dialog.accept("program.tc8"));
+  await page.keyboard.press("Control+S");
+  await expect(page.getByRole("status")).toContainText("File operation failed");
+  await expect(page.getByRole("status")).toContainText("*");
 });

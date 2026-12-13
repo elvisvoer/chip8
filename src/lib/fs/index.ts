@@ -55,6 +55,7 @@ export {
   type FsBackend,
 } from "./backend-contract";
 export { InMemoryFsBackend } from "./in-memory-backend";
+export { IndexedDbFsBackend } from "./indexeddb-backend";
 export { MountBackend } from "./mount-backend";
 export {
   StaticFsBackend,

@@ -1,29 +1,32 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "fake-indexeddb/auto";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fs } from "../../lib/fs/index.ts";
 import {
   createDirectory,
   listFiles,
   mountExamples,
+  mountHome,
   openFile,
   saveNewFile,
   saveFile,
 } from "./file-storage.ts";
 
-beforeEach(() => {
-  fs.rmSync("/tinyc8", { recursive: true, force: true });
-  fs.rmSync("/workspace", { recursive: true, force: true });
-});
-
-afterEach(() => {
-  fs.rmSync("/tinyc8", { recursive: true, force: true });
+beforeEach(async () => {
+  await mountHome();
+  for (const name of await fs.promises.readdir("/home")) {
+    if (typeof name !== "string") {
+      throw new TypeError("Expected a filename");
+    }
+    await fs.promises.rm(`/home/${name}`, { recursive: true, force: true });
+  }
   fs.rmSync("/workspace", { recursive: true, force: true });
 });
 
 describe("editor file storage", () => {
-  it("creates and opens files through the in-memory filesystem", async () => {
+  it("creates and opens files through the persistent filesystem", async () => {
     const path = await saveNewFile("program.tc8", "LD V0, 1", () => false);
 
-    expect(path).toBe("/tinyc8/program.tc8");
+    expect(path).toBe("/home/program.tc8");
     if (!path) {
       throw new Error("Expected a file to be created.");
     }
@@ -44,7 +47,7 @@ describe("editor file storage", () => {
     });
 
     await expect(saveNewFile("program.tc8", "", () => true)).resolves.toBe(
-      "/tinyc8/program.tc8",
+      "/home/program.tc8",
     );
     await expect(openFile("program.tc8")).resolves.toMatchObject({
       contents: "",
@@ -59,11 +62,11 @@ describe("editor file storage", () => {
     await expect(listFiles()).resolves.toEqual([
       {
         name: "subdirectory",
-        path: "/tinyc8/subdirectory",
+        path: "/home/subdirectory",
         kind: "directory",
       },
-      { name: "alpha.tc8", path: "/tinyc8/alpha.tc8", kind: "file" },
-      { name: "zeta.tc8", path: "/tinyc8/zeta.tc8", kind: "file" },
+      { name: "alpha.tc8", path: "/home/alpha.tc8", kind: "file" },
+      { name: "zeta.tc8", path: "/home/zeta.tc8", kind: "file" },
     ]);
   });
 
@@ -74,8 +77,8 @@ describe("editor file storage", () => {
 
     expect(await listFiles("/")).toEqual([
       {
-        name: "tinyc8",
-        path: "/tinyc8",
+        name: "home",
+        path: "/home",
         kind: "directory",
       },
       {
@@ -98,7 +101,7 @@ describe("editor file storage", () => {
       saveNewFile("../outside.tc8", "", () => true),
     ).rejects.toThrow();
     await expect(createDirectory("..", "/")).rejects.toThrow();
-    expect(fs.existsSync("/tinyc8")).toBe(false);
+    expect(await fs.promises.readdir("/home")).toEqual([]);
   });
 
   it("mounts the bundled examples as a read-only folder", async () => {

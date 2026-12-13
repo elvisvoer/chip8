@@ -120,6 +120,7 @@ const errnoByCode: Record<string, number> = {
   ENOENT: -2,
   ENOTDIR: -20,
   ENOTEMPTY: -39,
+  ENOTSUP: -95,
   EPERM: -1,
   EROFS: -30,
   EXDEV: -18,

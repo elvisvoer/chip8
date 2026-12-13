@@ -3,7 +3,7 @@
 Development requires Node.js 22.18 or later in the 22.x series, or 24.11 or
 later.
 
-The Node-style in-memory filesystem module is in `src/lib/fs/`. Import its
+The Node-style filesystem module is in `src/lib/fs/`. Import its
 default `fs` instance or call `createFileSystem()` for an isolated filesystem
 in tests. Each instance starts with only `/`; relative paths resolve from `/`.
 The `FileSystem` API depends on the `FsBackend` interface, with
@@ -23,6 +23,16 @@ so `mount(mountPoint, backend)` and `unmount(mountPoint)` attach or detach
 another backend (for example a `StaticFsBackend`). Renames and hard links across
 mounts fail with `EXDEV`; removing a mount point fails with `EBUSY`.
 
+The browser IDE mounts `IndexedDbFsBackend` at `/home`. Its contents persist
+across reloads and are shared between tabs on the same origin. Each supported
+promise operation uses an IndexedDB transaction, and writes resolve only after
+the transaction commits. Storage can still be cleared or evicted by the
+browser. Synchronous and callback operations, file descriptors, streams,
+watching, `cp`, `glob`, `opendir`, `mkdtempDisposable`, and recursive listings
+spanning mount points are not supported on this backend. Use the promise-based path operations
+instead. Renames and hard links across mounts fail with `EXDEV`; `copyFile`
+can copy between mounts.
+
 ```ts
 const staticFs = await createStaticFileSystem({
   "/examples/hello.tc8": "/assets/hello.tc8",
@@ -38,10 +48,10 @@ Use
 **File > New file** to create an untitled buffer (`untitled (1)`, `untitled (2)`,
 and so on), **File > Open file** to browse folders from `/` and choose a file,
 and **File > Save** to save changes. Saving an untitled buffer prompts for a
-filename and creates it in `/tinyc8`, regardless of the folder currently being
+filename and creates it in `/home`, regardless of the folder currently being
 browsed. The picker can create folders. Existing files are replaced only after
 confirmation; unsaved changes prompt for confirmation before switching files.
-Files are held in memory and are cleared when the page is reloaded.
+Files outside `/home` are held in memory unless another backend is mounted.
 Use **Edit > Toggle Comment** to
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
 **Ctrl/Cmd+Alt+Shift+N** for a new file, **Ctrl/Cmd+Alt+Shift+O** to open a

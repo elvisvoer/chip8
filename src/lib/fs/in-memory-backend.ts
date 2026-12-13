@@ -37,6 +37,12 @@ interface SymlinkEntry extends BaseEntry {
 
 type Entry = DirectoryEntry | FileEntry | SymlinkEntry;
 
+export interface InMemoryFsSnapshot {
+  entries: Map<string, Entry>;
+  nextInode: number;
+  nextTempName: number;
+}
+
 interface Descriptor {
   entry: FileEntry;
   flags: string;
@@ -83,6 +89,23 @@ export class InMemoryFsBackend implements FsBackend {
       "/",
       this.createEntry("directory", 0o777) as DirectoryEntry,
     );
+  }
+
+  snapshot(): InMemoryFsSnapshot {
+    return structuredClone({
+      entries: this.entries,
+      nextInode: this.nextInode,
+      nextTempName: this.nextTempName,
+    });
+  }
+
+  restore(snapshot: InMemoryFsSnapshot): void {
+    this.entries.clear();
+    for (const [pathname, entry] of structuredClone(snapshot.entries)) {
+      this.entries.set(pathname, entry);
+    }
+    this.nextInode = snapshot.nextInode;
+    this.nextTempName = snapshot.nextTempName;
   }
 
   access(pathname: string, mode = 0): void {

@@ -7,6 +7,7 @@ import {
   type FsBackend,
 } from "./backend-contract";
 import { InMemoryFsBackend } from "./in-memory-backend";
+import { IndexedDbFsBackend } from "./indexeddb-backend";
 
 interface ResolvedPath {
   backend: FsBackend;
@@ -85,6 +86,37 @@ export class MountBackend implements FsBackend {
 
   mountPoints(): string[] {
     return [...this.mounts.keys()].sort();
+  }
+
+  runAsync<T>(
+    paths: string[],
+    write: boolean,
+    operation: (backend: MountBackend) => T,
+  ): Promise<T> {
+    const resolved = paths.map((pathname) => this.resolve(pathname));
+    const indexed = resolved.find(
+      (item) => item.backend instanceof IndexedDbFsBackend,
+    );
+    if (!indexed) {
+      return Promise.resolve().then(() => operation(this));
+    }
+    if (resolved.some((item) => item.backend !== indexed.backend)) {
+      return Promise.reject(this.error("EXDEV", paths[0], "operation"));
+    }
+    const backend = indexed.backend;
+    if (!(backend instanceof IndexedDbFsBackend)) {
+      throw new Error("Expected IndexedDB backend");
+    }
+    return backend.run(write, (transactionBackend) => {
+      const transactionMount = new MountBackend(this.root);
+      for (const [point, mounted] of this.mounts) {
+        transactionMount.mounts.set(
+          point,
+          mounted === backend ? transactionBackend : mounted,
+        );
+      }
+      return operation(transactionMount);
+    });
   }
 
   access(pathname: string, mode?: number): void {
