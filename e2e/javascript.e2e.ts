@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+
+test("runs JavaScript files in the console and restores CHIP-8 routing", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  let editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill('console.log("hello", { answer: 42 });\n6 * 7');
+  page.once("dialog", (dialog) => dialog.accept("example.JS"));
+  await editor.press("Control+S");
+  editor = page.getByRole("textbox", { name: "JavaScript source editor" });
+  await expect(editor).toBeVisible();
+  await editor.press("Control+Enter");
+  const panel = page.getByRole("region", { name: "JS Console" });
+  await expect(panel).toContainText('hello {"answer":42}');
+  await expect(panel).toContainText("42");
+  await expect(page.locator("#emulator-panel")).toBeHidden();
+
+  await page.keyboard.press("Control+Alt+Shift+J");
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  const item = page.getByRole("menuitemcheckbox", { name: /JS Console/ });
+  await expect(item).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Control+Alt+Shift+J Meta+Alt+Shift+J",
+  );
+  await item.click();
+  await expect(panel).toContainText("hello");
+
+  await page.keyboard.press("Control+Alt+Shift+N");
+  editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill("clear();");
+  await editor.press("Control+Enter");
+  await expect(page.getByLabel("CHIP-8 display")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.keyboard.press("Control+Alt+Shift+O");
+  await page.getByRole("option", { name: /example\.JS/ }).dblclick();
+  editor = page.getByRole("textbox", { name: "JavaScript source editor" });
+  await expect(editor).toHaveValue(/console\.log/);
+  await editor.press("Control+Enter");
+  await expect(panel).toContainText('hello {"answer":42}');
+});
+
+test("reports asynchronous output and errors, and stops the previous run", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  let editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await editor.fill(
+    'setTimeout(() => console.log("late"), 50); Promise.resolve(7)',
+  );
+  page.once("dialog", (dialog) => dialog.accept("async.js"));
+  await editor.press("Control+S");
+  editor = page.getByRole("textbox", { name: "JavaScript source editor" });
+  await editor.press("Control+Enter");
+  const panel = page.getByRole("region", { name: "JS Console" });
+  await expect(panel).toContainText("7");
+  await expect(panel).toContainText("late");
+  await editor.fill('throw new Error("broken")');
+  await editor.press("Control+Enter");
+  await expect(panel).toContainText("Error: broken");
+  await expect(panel).not.toContainText("late");
+  await editor.fill('Promise.reject(new Error("rejected"))');
+  await editor.press("Control+Enter");
+  await expect(panel).toContainText("Error: rejected");
+  await editor.fill("const =");
+  await editor.press("Control+Enter");
+  await expect(panel).toContainText("SyntaxError");
+  await editor.fill("while (true) {}");
+  await editor.press("Control+Enter");
+  await editor.fill('console.warn("restarted"); 2 + 3');
+  await editor.press("Control+Enter");
+  await expect(panel).toContainText("restarted");
+  await expect(panel).toContainText("5");
+});

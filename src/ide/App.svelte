@@ -89,6 +89,26 @@
   void mountHome().catch(files.reportFileError);
   const pluginCommands = plugins
     .flatMap((plugin) => plugin.commands)
+    .map((command) =>
+      command.id === "run"
+        ? {
+            ...command,
+            execute() {
+              const filename = files.filePath.toLowerCase();
+              const runner = plugins.find((plugin) =>
+                plugin.fileExtensions.some((extension) =>
+                  filename.endsWith(extension),
+                ),
+              );
+              if (runner?.runFile) {
+                runner.runFile();
+              } else {
+                command.execute();
+              }
+            },
+          }
+        : command,
+    )
     .sort((a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0));
   const panelPlugins = plugins.flatMap((plugin) => plugin.panels ?? []);
 
@@ -194,6 +214,7 @@
     status={files.status}
     isError={files.isError}
     currentFile={files.currentFile}
+    filePath={files.filePath}
     fileBusy={files.busy}
     {compileError}
     initialState={workspaceState}

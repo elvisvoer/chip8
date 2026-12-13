@@ -339,6 +339,9 @@ export function createFileSession(options: FileSessionOptions) {
         ? `${currentFile} *`
         : currentFile;
     },
+    get filePath() {
+      return filePath ?? "";
+    },
     get status() {
       return status;
     },

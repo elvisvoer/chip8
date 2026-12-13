@@ -120,6 +120,31 @@ describe("plugin registry", () => {
     ]);
   });
 
+  it("selects file-specific highlighting without changing the default", () => {
+    const registry = createPluginRegistry(
+      [
+        plugin("default", { highlight: (text) => [{ text, kind: "keyword" }] }),
+        plugin("javascript", { fileExtensions: [".js"] }),
+      ],
+      {},
+    );
+    expect(registry.highlightSource("source", "/home/TEST.JS")).toEqual([
+      { text: "source" },
+    ]);
+    expect(registry.highlightSource("source", "/home/test.tc8")).toEqual([
+      { text: "source", kind: "keyword" },
+    ]);
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", { fileExtensions: [".js"] }),
+          plugin("two", { fileExtensions: [".js"] }),
+        ],
+        {},
+      ),
+    ).toThrow("duplicate plugin file extension");
+  });
+
   it("retries only failed plugin initialization and deduplicates concurrent calls", async () => {
     const successful = vi.fn(async () => {});
     const recovering = vi

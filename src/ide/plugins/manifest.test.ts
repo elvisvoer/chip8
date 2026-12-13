@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { plugins } from "./index.ts";
 import { validatePluginManifest } from "./manifest.ts";
 import chip8Manifest from "./chip8/manifest.json";
+import javascriptManifest from "./javascript/manifest.json";
 
 describe("plugin manifests", () => {
   it("registers the manifest from each plugin", () => {
-    expect(plugins.map((plugin) => plugin.manifest)).toEqual([chip8Manifest]);
+    expect(plugins.map((plugin) => plugin.manifest)).toEqual([
+      chip8Manifest,
+      javascriptManifest,
+    ]);
   });
 
   it.each(["1.2.3", "0.0.0", "1.2.3-alpha.1", "1.2.3-01a+build.007"])(

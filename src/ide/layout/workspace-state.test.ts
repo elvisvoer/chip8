@@ -20,13 +20,24 @@ describe("workspace state", () => {
 
   it("uses the default panel layout when nothing has been saved", () => {
     expect(loadWorkspaceState()).toEqual({
-      visible: { emulator: false, errors: false, asm: false },
-      locations: { emulator: "right", errors: "bottom", asm: "right" },
+      visible: {
+        emulator: false,
+        errors: false,
+        asm: false,
+        "js-console": false,
+      },
+      locations: {
+        emulator: "right",
+        errors: "bottom",
+        asm: "right",
+        "js-console": "bottom",
+      },
       dockSizes: { left: 25, right: 25, top: 25, bottom: 25 },
       floatingRects: {
         emulator: { x: 0, y: 0, width: 480, height: 360 },
         errors: { x: 0, y: 0, width: 480, height: 240 },
         asm: { x: 0, y: 0, width: 480, height: 360 },
+        "js-console": { x: 0, y: 0, width: 480, height: 240 },
       },
       activeTabs: {
         left: "emulator",
@@ -66,11 +77,13 @@ describe("workspace state", () => {
       emulator: false,
       errors: false,
       asm: false,
+      "js-console": false,
     });
     expect(state.locations).toEqual({
       emulator: "right",
       errors: "bottom",
       asm: "right",
+      "js-console": "bottom",
     });
     expect(warn).toHaveBeenCalledWith(
       "Ignoring invalid values in saved workspace state.",
@@ -96,6 +109,8 @@ describe("workspace state", () => {
     expect(restored.locations.emulator).toBe("left");
     expect(restored.locations.asm).toBe("right");
     expect(restored.visible.asm).toBe(false);
+    expect(restored.locations["js-console"]).toBe("bottom");
+    expect(restored.visible["js-console"]).toBe(false);
     expect(warn).not.toHaveBeenCalled();
   });
 });

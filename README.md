@@ -66,6 +66,7 @@ saved file, **Ctrl/Cmd+S** to save, **Ctrl/Cmd+Shift+S** to save as,
 **Ctrl/Cmd+Shift+F7** to toggle the emulator panel,
 **Ctrl/Cmd+Shift+F8** to toggle the Errors panel,
 **Ctrl/Cmd+Alt+Shift+A** to toggle the Assembly panel,
+**Ctrl/Cmd+Alt+Shift+J** to toggle the JS Console,
 **Ctrl/Cmd+Shift+.** to open About, and **Ctrl/Cmd+Shift+,** to open the
 keyboard shortcuts dialog.
 Shortcuts are also shown in the menus and under
@@ -92,6 +93,16 @@ separate tab. Compilation errors appear in the bottom panel. Click the CHIP-8
 display to give it keyboard focus; the keypad is mapped to `1 2 3 4`,
 `Q W E R`, `A S D F`, and `Z X C V`.
 
+Save or open a `.js` file to work with JavaScript. **Run > Run** executes the
+current editor contents in a fresh web worker and opens the JS Console. Console
+messages, errors, and the final expression value appear there; asynchronous
+output continues until the next JavaScript run or the page closes. Running again
+stops the previous worker and clears its output. Workers have no DOM access and
+are not a security sandbox: run only trusted code. JavaScript is displayed as
+plain text; Run in a new tab and assembly compilation are CHIP-8 actions.
+JavaScript runs as a classic script, not a module, so static imports and
+top-level `await` are not supported.
+
 Use **Run > Compile to Chip8 asm** to show the generated assembly in a
 read-only Assembly panel, docked on the right by default. Recompiling updates
 and reopens the same panel. Its dock position is remembered, but generated
@@ -99,7 +110,8 @@ output is not saved across reloads.
 The Assembly panel uses syntax highlighting for instructions, registers, values,
 and operators.
 
-Use **View > Emulator**, **View > Errors**, and **View > Assembly** to show
+Use **View > Emulator**, **View > Errors**, **View > Assembly**, and
+**View > JS Console** to show
 or hide the panels.
 Hiding a panel retains its contents; the emulator keeps running while hidden.
 Emulator and Errors visibility, docking positions, tab selection, and sizes
@@ -141,12 +153,16 @@ mounting; plugins are bundled application code, not sandboxed.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
 volumes. Plugins can also provide a standalone URL-matched view, a default file extension,
-and a syntax highlighter that returns text tokens. At most one plugin can
-provide each editor contribution; without one, files have no default extension
-and source is shown as plain text. If plugin initialization fails, opening a
+and a syntax highlighter that returns text tokens. A plugin can associate file
+extensions with its highlighter, editor labels, and Run handler; other files
+use the default highlighter and Run action. At most one plugin can provide each
+default editor contribution or claim a given extension; without a default
+extension or highlighter, files have no default extension or use plain text.
+If plugin initialization fails, opening a
 file picker retries it while keeping `/home` accessible. The CHIP-8 plugin in
 `src/ide/plugins/chip8/` provides the Run, Run in
 a new tab, and assembly compilation actions and their dockable panels.
+The JavaScript plugin provides `.js` execution and the JS Console panel.
 Assembly highlighting uses text tokens rather than
 HTML; the standalone tab uses the plugin's shared emulator view. Plugins are
 registered statically and bundled with the IDE. Panel layout is persisted;

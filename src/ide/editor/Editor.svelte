@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { highlightSource } from "../plugins/index.ts";
+  import { editorLabels, highlightSource } from "../plugins/index.ts";
   import { language, translate } from "../preferences/language.ts";
   import Panel from "../layout/Panel.svelte";
 
@@ -9,6 +9,7 @@
     status,
     isError,
     currentFile,
+    filePath,
     fileBusy,
     onActivity,
     style,
@@ -18,6 +19,7 @@
     status: string;
     isError: boolean;
     currentFile: string;
+    filePath: string;
     fileBusy: boolean;
     onActivity: () => void;
     style: string;
@@ -25,10 +27,11 @@
 
   let scrollTop = $state(0);
   let scrollLeft = $state(0);
-  let highlighted = $derived(highlightSource(source));
+  let highlighted = $derived(highlightSource(source, filePath));
+  let labels = $derived(editorLabels(filePath));
 </script>
 
-<Panel variant="editor" label={translate($language, "tinyc8Editor")} {style}>
+<Panel variant="editor" label={translate($language, labels.editor)} {style}>
   <div class="editor-container">
     <pre id="syntax-highlight" aria-hidden="true"><code
         id="highlighted-code"
@@ -41,7 +44,7 @@
       id="code-editor"
       bind:this={element}
       bind:value={source}
-      aria-label={translate($language, "sourceEditor")}
+      aria-label={translate($language, labels.source)}
       autocomplete="off"
       autocapitalize="off"
       autocorrect="off"

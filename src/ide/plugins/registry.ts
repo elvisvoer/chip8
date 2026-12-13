@@ -1,6 +1,7 @@
 import { validatePluginManifest } from "./manifest.ts";
 import { mountStaticVolume } from "./static-volume.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
+import type { TranslationKey } from "../preferences/language.ts";
 import type { IdePlugin, PluginContext } from "./types.ts";
 
 export function createPluginRegistry(
@@ -13,6 +14,7 @@ export function createPluginRegistry(
   const registeredPluginNames = new Set<string>();
   let editorFileExtension: string | undefined;
   let editorHighlighter: IdePlugin["highlight"];
+  const filePlugins = new Map<string, IdePlugin>();
 
   for (const plugin of plugins) {
     validatePluginManifest(plugin.manifest);
@@ -20,7 +22,15 @@ export function createPluginRegistry(
       throw new Error(`Duplicate plugin name: ${plugin.manifest.name}`);
     }
     registeredPluginNames.add(plugin.manifest.name);
-    if (plugin.highlight) {
+    for (const extension of plugin.fileExtensions ?? []) {
+      if (!/^\.[a-z0-9]+$/.test(extension) || filePlugins.has(extension)) {
+        throw new Error(
+          `Invalid or duplicate plugin file extension: ${extension}`,
+        );
+      }
+      filePlugins.set(extension, plugin);
+    }
+    if (plugin.highlight && !plugin.fileExtensions?.length) {
       if (editorHighlighter) {
         throw new Error("Multiple plugins provide an editor highlighter");
       }
@@ -58,6 +68,11 @@ export function createPluginRegistry(
   );
   const initializations = new Map<IdePlugin, Promise<void>>();
 
+  function pluginForFile(path: string) {
+    const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
+    return filePlugins.get(name.slice(name.lastIndexOf(".")));
+  }
+
   function initializePlugin(plugin: IdePlugin): Promise<void> {
     let ready = initializations.get(plugin);
     if (!ready) {
@@ -79,8 +94,22 @@ export function createPluginRegistry(
     pluginPanels,
     pluginShortcuts,
     defaultFileExtension: editorFileExtension ?? "",
-    highlightSource:
-      editorHighlighter ?? ((source: string) => [{ text: source }]),
+    highlightSource(source: string, path = "") {
+      const filePlugin = pluginForFile(path);
+      const highlight = filePlugin ? filePlugin.highlight : editorHighlighter;
+      return highlight ? highlight(source) : [{ text: source }];
+    },
+    editorLabels(path: string): {
+      editor: TranslationKey;
+      source: TranslationKey;
+    } {
+      return (
+        pluginForFile(path)?.editorLabels ?? {
+          editor: "tinyc8Editor",
+          source: "sourceEditor",
+        }
+      );
+    },
     standaloneView(hash: string) {
       const matches = plugins.flatMap((plugin) =>
         plugin.standalone?.matches(hash) ? [plugin.standalone] : [],
@@ -135,7 +164,7 @@ export function createPluginRegistry(
             throw new Error(`Missing plugin command: ${commandId}`);
           }
         }
-        return instance;
+        return { ...instance, fileExtensions: plugin.fileExtensions ?? [] };
       });
     },
   };

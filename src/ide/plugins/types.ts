@@ -44,6 +44,7 @@ export type PanelPluginInstance<Id extends string = string> = {
 export type PluginInstance = {
   panels?: PanelPluginInstance[];
   commands: PluginCommand[];
+  runFile?: () => void;
 };
 
 export type PluginManifest = {
@@ -60,6 +61,8 @@ export type IdePlugin = {
   panels?: readonly PluginPanel[];
   shortcuts: Record<string, ShortcutDefinition>;
   defaultFileExtension?: string;
+  fileExtensions?: readonly string[];
+  editorLabels?: { editor: TranslationKey; source: TranslationKey };
   highlight?: (source: string) => SyntaxToken[];
   standalone?: {
     matches: (hash: string) => boolean;
