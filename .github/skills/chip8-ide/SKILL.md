@@ -14,12 +14,13 @@ workspace, docking and shared panel components: `DockPanel.svelte` connects
 panels to workspace docking, `dock-layout.svelte.ts` manages dock state and
 `dock-geometry.ts` contains its geometry helpers. Keep general-purpose helpers in
 `src/ide/utils/`; `comments.ts` toggles line comments. IDE-specific modules live
-in domain folders: `editor/highlight.ts` handles syntax highlighting,
+in domain folders: `plugins/chip8/highlight.ts` supplies TinyC8 syntax tokens,
 `plugins/chip8/run.ts` compiles source and encodes ROMs for the standalone
 tab, and `shortcuts.ts` owns shortcut labels, metadata,
 and matching. `preferences/` groups the theme and language settings,
 their shared persistence helper, and tests; `language.ts` also owns UI
-translations. The editor mounts the CHIP-8 plugin's bundled TinyC8 programs
+translations. `files/file-session.svelte.ts` owns document and picker workflows.
+The editor mounts the CHIP-8 plugin's bundled TinyC8 programs
 listed in `plugins/chip8/chip8-volume.json` from `public/` read-only at
 `/chip8`, using its `static-fs` permission.
 

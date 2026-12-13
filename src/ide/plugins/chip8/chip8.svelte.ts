@@ -11,6 +11,7 @@ import {
   createAssembly,
 } from "./assembly.svelte.ts";
 import manifest from "./manifest.json";
+import { highlightTinyC8 } from "./highlight.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
 const emulatorPanel = {
@@ -44,6 +45,7 @@ const shortcuts = {
 export const chip8Plugin = {
   manifest,
   defaultFileExtension: ".tc8",
+  highlight: highlightTinyC8,
   standalone: {
     matches: isRomHash,
     load: () => import("./EmulatorView.svelte"),

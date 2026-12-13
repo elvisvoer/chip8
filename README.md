@@ -123,6 +123,8 @@ their stories live in `src/ide/menu/`, and preference settings live in
 `src/ide/preferences/`. The menu bar dispatches menu shortcuts; the app
 coordinates file operations, dialogs, and workspace actions. File management and
 editor components live in `src/ide/files/` and `src/ide/editor/`, respectively.
+The file-session controller in `src/ide/files/` owns the current document and
+file-picker workflows.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
 Each plugin provides a `manifest.json` with a name, semantic version,
@@ -138,9 +140,11 @@ permissions object requests no permissions. These declarations control volume
 mounting; plugins are bundled application code, not sandboxed.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
-volumes. Plugins can also provide a standalone URL-matched view and a default
-file extension; at most one plugin can provide the editor's default extension,
-and files have no default extension if none does. The CHIP-8 plugin in
+volumes. Plugins can also provide a standalone URL-matched view, a default file extension,
+and a syntax highlighter that returns text tokens. At most one plugin can
+provide each editor contribution; without one, files have no default extension
+and source is shown as plain text. If plugin initialization fails, opening a
+file picker retries it while keeping `/home` accessible. The CHIP-8 plugin in
 `src/ide/plugins/chip8/` provides the Run, Run in
 a new tab, and assembly compilation actions and their dockable panels.
 Assembly highlighting uses text tokens rather than

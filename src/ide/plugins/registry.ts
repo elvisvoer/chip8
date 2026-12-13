@@ -1,0 +1,142 @@
+import { validatePluginManifest } from "./manifest.ts";
+import { mountStaticVolume } from "./static-volume.ts";
+import type { ShortcutDefinition } from "../shortcut-definitions.ts";
+import type { IdePlugin, PluginContext } from "./types.ts";
+
+export function createPluginRegistry(
+  plugins: readonly IdePlugin[],
+  volumeFiles: Readonly<Record<string, unknown>>,
+) {
+  const pluginPanels = plugins.flatMap((plugin) => plugin.panels ?? []);
+  const registeredShortcuts: Record<string, ShortcutDefinition> = {};
+  const registeredPanelIds = new Set<string>(["errors"]);
+  const registeredPluginNames = new Set<string>();
+  let editorFileExtension: string | undefined;
+  let editorHighlighter: IdePlugin["highlight"];
+
+  for (const plugin of plugins) {
+    validatePluginManifest(plugin.manifest);
+    if (registeredPluginNames.has(plugin.manifest.name)) {
+      throw new Error(`Duplicate plugin name: ${plugin.manifest.name}`);
+    }
+    registeredPluginNames.add(plugin.manifest.name);
+    if (plugin.highlight) {
+      if (editorHighlighter) {
+        throw new Error("Multiple plugins provide an editor highlighter");
+      }
+      editorHighlighter = plugin.highlight;
+    }
+    if (plugin.defaultFileExtension !== undefined) {
+      if (editorFileExtension !== undefined) {
+        throw new Error("Multiple plugins provide a default file extension");
+      }
+      if (!/^\.[^/\\\0]+$/.test(plugin.defaultFileExtension)) {
+        throw new Error(
+          `Invalid default file extension: ${plugin.defaultFileExtension}`,
+        );
+      }
+      editorFileExtension = plugin.defaultFileExtension;
+    }
+    for (const panel of plugin.panels ?? []) {
+      if (registeredPanelIds.has(panel.id)) {
+        throw new Error(`Duplicate plugin panel: ${panel.id}`);
+      }
+      registeredPanelIds.add(panel.id);
+    }
+    for (const [commandId, shortcut] of Object.entries(plugin.shortcuts)) {
+      if (Object.hasOwn(registeredShortcuts, commandId)) {
+        throw new Error(`Duplicate plugin command: ${commandId}`);
+      }
+      registeredShortcuts[commandId] = shortcut;
+    }
+  }
+
+  const pluginShortcuts = Object.fromEntries(
+    Object.entries(registeredShortcuts).sort(
+      ([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0),
+    ),
+  );
+  const initializations = new Map<IdePlugin, Promise<void>>();
+
+  function initializePlugin(plugin: IdePlugin): Promise<void> {
+    let ready = initializations.get(plugin);
+    if (!ready) {
+      ready = Promise.resolve()
+        .then(async () => {
+          await mountStaticVolume(plugin.manifest, volumeFiles);
+          await plugin.initialize?.();
+        })
+        .catch((error: unknown) => {
+          initializations.delete(plugin);
+          throw error;
+        });
+      initializations.set(plugin, ready);
+    }
+    return ready;
+  }
+
+  return {
+    pluginPanels,
+    pluginShortcuts,
+    defaultFileExtension: editorFileExtension ?? "",
+    highlightSource:
+      editorHighlighter ?? ((source: string) => [{ text: source }]),
+    standaloneView(hash: string) {
+      const matches = plugins.flatMap((plugin) =>
+        plugin.standalone?.matches(hash) ? [plugin.standalone] : [],
+      );
+      if (matches.length > 1) {
+        throw new Error("Multiple plugin standalone views match the URL");
+      }
+      return matches[0];
+    },
+    async initializePlugins(): Promise<void> {
+      const results = await Promise.allSettled(plugins.map(initializePlugin));
+      const errors = results.flatMap((result) =>
+        result.status === "rejected" ? [result.reason] : [],
+      );
+      if (errors.length === 1) {
+        throw errors[0];
+      }
+      if (errors.length > 1) {
+        throw new AggregateError(
+          errors,
+          `Plugin initialization failed: ${errors.map(String).join("; ")}`,
+        );
+      }
+    },
+    createPlugins(context: PluginContext) {
+      return plugins.map((plugin) => {
+        const instance = plugin.create(context);
+        const definitions = plugin.panels ?? [];
+        const panels = instance.panels ?? [];
+        if (
+          panels.length !== definitions.length ||
+          panels.some(
+            (panel, index) => panel.panel.id !== definitions[index].id,
+          )
+        ) {
+          throw new Error("Plugin returned different panels than registered");
+        }
+
+        const registeredCommandIds = new Set<string>();
+        for (const command of instance.commands) {
+          if (
+            registeredCommandIds.has(command.id) ||
+            !Object.hasOwn(plugin.shortcuts, command.id) ||
+            plugin.shortcuts[command.id] !== command.shortcut
+          ) {
+            throw new Error(`Invalid plugin command: ${command.id}`);
+          }
+          registeredCommandIds.add(command.id);
+        }
+        for (const commandId of Object.keys(plugin.shortcuts)) {
+          if (!registeredCommandIds.has(commandId)) {
+            throw new Error(`Missing plugin command: ${commandId}`);
+          }
+        }
+        return instance;
+      });
+    },
+  };
+}

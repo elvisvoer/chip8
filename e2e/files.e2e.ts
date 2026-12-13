@@ -157,11 +157,14 @@ test("navigates folders and selects files with the keyboard", async ({
   ).toHaveValue(/pictureData/);
 });
 
-test("reports a CHIP-8 volume load failure while keeping home accessible", async ({
+test("retries a failed CHIP-8 volume while keeping home accessible", async ({
   page,
 }) => {
+  let blocked = true;
   await page.route("**/pong.tc8", (route) =>
-    route.fulfill({ status: 503, body: "Unavailable" }),
+    blocked
+      ? route.fulfill({ status: 503, body: "Unavailable" })
+      : route.continue(),
   );
   await page.reload();
   await expect(page.getByRole("status")).toContainText("File operation failed");
@@ -172,6 +175,18 @@ test("reports a CHIP-8 volume load failure while keeping home accessible", async
   const dialog = page.getByRole("dialog", { name: "Open file" });
   await expect(dialog.getByText("/home", { exact: true })).toBeVisible();
   await expect(dialog).toContainText("This folder is empty.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  blocked = false;
+  await page.keyboard.press("Control+Alt+Shift+O");
+  await expect(page.getByRole("status")).not.toContainText(
+    "File operation failed",
+  );
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await dialog.getByRole("option", { name: /^chip8/ }).click();
+  await dialog.getByRole("option", { name: /^pong\.tc8/ }).dblclick();
+  await expect(
+    page.getByRole("textbox", { name: "TinyC8 source editor" }),
+  ).not.toBeEmpty();
 });
 
 test("keeps folder navigation usable on a narrow screen", async ({ page }) => {

@@ -1,17 +1,8 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { toggleComment } from "./utils/comments.ts";
-  import {
-    createDirectory,
-    fileStorageRoot,
-    isValidEntryName,
-    listFiles,
-    mountHome,
-    openFile,
-    saveNewFile,
-    saveFile,
-    type FileEntry,
-  } from "./files/file-storage.ts";
+  import { mountHome } from "./files/file-storage.ts";
+  import { createFileSession } from "./files/file-session.svelte.ts";
   import {
     createPlugins,
     defaultFileExtension,
@@ -33,17 +24,6 @@
   import ShortcutsDialog from "./ShortcutsDialog.svelte";
   import Workspace from "./layout/Workspace.svelte";
 
-  let source = $state("");
-  let currentFile = $state("");
-  let filePath = $state<string>();
-  let isUntitled = $state(false);
-  let suggestedName = "";
-  let untitledCounter = 0;
-  let savedSource = $state("");
-  let fileBusy = $state(false);
-  let hasUnsavedChanges = $derived(source !== savedSource);
-  let status = $state(translate($language, "ready"));
-  let isError = $state(false);
   let compileError = $state("");
   const workspaceState = loadWorkspaceState();
   let errorsVisible = $state(workspaceState.visible.errors);
@@ -52,34 +32,51 @@
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
   let openFileDialog = $state<HTMLDialogElement>(undefined!);
   let filePicker: { focusOpenFileEntry: () => void };
-  let fileEntries = $state<FileEntry[]>([]);
-  let currentDirectory = $state(fileStorageRoot);
-  let selectedFile = $state("");
-  let pickerMode = $state<"open" | "save">("open");
-  let saveName = $state("");
-  let pickerError = $state("");
-  let openDirectory = fileStorageRoot;
-  let menuBar: {
-    closeMenus: () => void;
-  };
+  let menuBar: { closeMenus: () => void };
   let workspaceView: {
     cancelDrag: () => boolean;
     showPanel: (panel: PanelName) => void;
   };
+  let pluginsReady: Promise<void> | undefined;
+  let pluginFailureStatus: string | undefined;
+  const files = createFileSession({
+    defaultFileExtension,
+    language: () => $language,
+    editor: () => editor,
+    dialog: () => openFileDialog,
+    focusFileEntry: () => filePicker.focusOpenFileEntry(),
+    pluginsReady: () => ensurePluginsReady(),
+  });
+
+  function ensurePluginsReady() {
+    pluginsReady ??= initializePlugins()
+      .then(() => {
+        if (
+          pluginFailureStatus &&
+          files.isError &&
+          files.status === pluginFailureStatus
+        ) {
+          files.editorActivity();
+        }
+        pluginFailureStatus = undefined;
+      })
+      .catch((error: unknown) => {
+        pluginsReady = undefined;
+        files.reportFileError(error);
+        pluginFailureStatus = files.status;
+      });
+    return pluginsReady;
+  }
+
   function registeredPanel(panel: string): PanelName {
     if (!isPanelName(panel)) {
       throw new Error(`Unknown plugin panel: ${panel}`);
     }
     return panel;
   }
-  function fileDisplayName(path: string) {
-    const storagePrefix = `${fileStorageRoot}/`;
-    return path.startsWith(storagePrefix)
-      ? path.slice(storagePrefix.length)
-      : path;
-  }
+
   const plugins = createPlugins({
-    source: () => source,
+    source: () => files.source,
     closeMenus: () => menuBar.closeMenus(),
     showPanel: (panel) => workspaceView.showPanel(registeredPanel(panel)),
     clearCompileError: () => clearCompileError(),
@@ -88,8 +85,8 @@
     initialVisibility: (panel) =>
       workspaceState.visible[registeredPanel(panel)],
   });
-  const pluginsReady = initializePlugins().catch(reportFileError);
-  void mountHome().catch(reportFileError);
+  void ensurePluginsReady();
+  void mountHome().catch(files.reportFileError);
   const pluginCommands = plugins
     .flatMap((plugin) => plugin.commands)
     .sort((a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0));
@@ -101,8 +98,8 @@
     );
     if (dialog) {
       if (dialog === openFileDialog) {
-        if (!fileBusy) {
-          cancelOpenFile();
+        if (!files.busy) {
+          files.cancelOpenFile();
         }
       } else {
         dialog.close();
@@ -129,309 +126,22 @@
   }
 
   async function applyToggleComment() {
-    if (fileBusy) {
+    if (files.busy) {
       return;
     }
     const commentResult = toggleComment(
-      source,
+      files.source,
       editor.selectionStart,
       editor.selectionEnd,
     );
-    source = commentResult.text;
-    isError = false;
-    status = translate($language, "ready");
+    files.source = commentResult.text;
+    files.editorActivity();
     await tick();
     editor.setSelectionRange(
       commentResult.selectionStart,
       commentResult.selectionEnd,
     );
     editor.focus();
-  }
-
-  function confirmDiscardChanges() {
-    return (
-      !hasUnsavedChanges ||
-      window.confirm(translate($language, "discardChanges"))
-    );
-  }
-
-  function confirmReplacement(filename: string) {
-    return window.confirm(
-      translate($language, "replaceFile").replace("{name}", filename),
-    );
-  }
-
-  function reportFileError(error: unknown) {
-    console.error(error);
-    status = `${translate($language, "fileOperationFailed")}: ${
-      error instanceof Error ? error.message : String(error)
-    }`;
-    isError = true;
-  }
-
-  async function newFile() {
-    if (fileBusy) {
-      return;
-    }
-    if (!confirmDiscardChanges()) {
-      return;
-    }
-    fileBusy = true;
-    try {
-      await tick();
-      filePath = undefined;
-      isUntitled = true;
-      source = "";
-      savedSource = "";
-      currentFile = `untitled (${++untitledCounter})`;
-      suggestedName = `${currentFile}${defaultFileExtension}`;
-      isError = false;
-      status = translate($language, "fileCreated");
-      await tick();
-      editor.focus();
-    } finally {
-      fileBusy = false;
-    }
-  }
-
-  async function saveCurrentFile() {
-    if (fileBusy) {
-      return;
-    }
-    if (!filePath && !isUntitled) {
-      status = translate($language, "noFileToSave");
-      isError = true;
-      return;
-    }
-    fileBusy = true;
-    try {
-      const contents = source;
-      await tick();
-      if (filePath) {
-        await saveFile(filePath, contents);
-      } else {
-        const input = window.prompt(
-          translate($language, "filenamePrompt"),
-          suggestedName,
-        );
-        if (input === null) {
-          return;
-        }
-        const filename = input.trim();
-        if (!isValidEntryName(filename)) {
-          status = translate($language, "invalidFilename");
-          isError = true;
-          return;
-        }
-        const newPath = await saveNewFile(filename, contents, () =>
-          confirmReplacement(filename),
-        );
-        if (!newPath) {
-          return;
-        }
-        filePath = newPath;
-        isUntitled = false;
-        currentFile = fileDisplayName(newPath);
-      }
-      savedSource = contents;
-      status = translate($language, "fileSaved");
-      isError = false;
-    } catch (error) {
-      reportFileError(error);
-    } finally {
-      fileBusy = false;
-      await tick();
-      editor.focus();
-    }
-  }
-
-  function showOpenFileDialog() {
-    return showFileDialog("open");
-  }
-
-  function showSaveAsDialog() {
-    return showFileDialog("save");
-  }
-
-  async function showFileDialog(mode: "open" | "save") {
-    if (fileBusy || openFileDialog.open) {
-      return;
-    }
-    if (mode === "save" && !filePath && !isUntitled) {
-      status = translate($language, "noFileToSave");
-      isError = true;
-      return;
-    }
-    fileBusy = true;
-    let shown = false;
-    try {
-      await pluginsReady;
-      pickerMode = mode;
-      currentDirectory = mode === "save" ? fileStorageRoot : openDirectory;
-      if (mode === "save") {
-        saveName = filePath
-          ? filePath.slice(filePath.lastIndexOf("/") + 1)
-          : suggestedName;
-      }
-      pickerError = "";
-      fileEntries = await listFiles(currentDirectory);
-      selectedFile = "";
-      await tick();
-      openFileDialog.showModal();
-      shown = true;
-    } catch (error) {
-      reportFileError(error);
-    } finally {
-      fileBusy = false;
-    }
-    if (shown) {
-      await tick();
-      filePicker.focusOpenFileEntry();
-    }
-  }
-
-  async function saveAsFile() {
-    if (fileBusy) {
-      return;
-    }
-    const filename = saveName.trim();
-    if (!isValidEntryName(filename)) {
-      pickerError = translate($language, "invalidFilename");
-      return;
-    }
-    fileBusy = true;
-    pickerError = "";
-    let saved = false;
-    try {
-      const contents = source;
-      const newPath = await saveNewFile(
-        filename,
-        contents,
-        () => confirmReplacement(filename),
-        currentDirectory,
-      );
-      if (!newPath) {
-        return;
-      }
-      filePath = newPath;
-      isUntitled = false;
-      currentFile = fileDisplayName(newPath);
-      savedSource = contents;
-      status = translate($language, "fileSaved");
-      isError = false;
-      openFileDialog.close();
-      saved = true;
-    } catch (error) {
-      reportFileError(error);
-      pickerError = status;
-    } finally {
-      fileBusy = false;
-      if (saved) {
-        await tick();
-        editor.focus();
-      }
-    }
-  }
-
-  async function navigateDirectory(directory: string) {
-    if (fileBusy) {
-      return;
-    }
-    fileBusy = true;
-    try {
-      const entries = await listFiles(directory);
-      currentDirectory = directory;
-      if (pickerMode === "open") {
-        openDirectory = directory;
-      }
-      fileEntries = entries;
-      selectedFile = "";
-    } catch (error) {
-      reportFileError(error);
-    } finally {
-      fileBusy = false;
-    }
-  }
-
-  function navigateUp() {
-    const parent =
-      currentDirectory.slice(0, currentDirectory.lastIndexOf("/")) || "/";
-    if (currentDirectory !== parent) {
-      void navigateDirectory(parent);
-    }
-  }
-
-  async function newFolder() {
-    if (fileBusy) {
-      return;
-    }
-    const input = window.prompt(translate($language, "folderNamePrompt"));
-    if (input === null) {
-      return;
-    }
-    const name = input.trim();
-    if (!isValidEntryName(name)) {
-      status = translate($language, "invalidFolderName");
-      isError = true;
-      return;
-    }
-
-    fileBusy = true;
-    try {
-      await tick();
-      await createDirectory(name, currentDirectory);
-      fileEntries = await listFiles(currentDirectory);
-      selectedFile = "";
-      status = translate($language, "folderCreated");
-      isError = false;
-    } catch (error) {
-      reportFileError(error);
-    } finally {
-      fileBusy = false;
-    }
-  }
-
-  function cancelOpenFile() {
-    openFileDialog.close();
-    editor.focus();
-  }
-
-  async function openSelectedFile() {
-    if (fileBusy || !selectedFile || !confirmDiscardChanges()) {
-      return;
-    }
-    fileBusy = true;
-    try {
-      await tick();
-      const file = await openFile(selectedFile);
-      filePath = file.path;
-      isUntitled = false;
-      source = file.contents;
-      savedSource = file.contents;
-      currentFile = fileDisplayName(file.path);
-      isError = false;
-      status = translate($language, "opened");
-      openFileDialog.close();
-    } catch (error) {
-      openFileDialog.close();
-      reportFileError(error);
-    } finally {
-      fileBusy = false;
-    }
-    await tick();
-    editor.focus();
-  }
-
-  function handleBeforeUnload(event: BeforeUnloadEvent) {
-    if ((filePath || isUntitled) && hasUnsavedChanges) {
-      event.preventDefault();
-      event.returnValue = "";
-    }
-  }
-
-  function editorActivity() {
-    status = translate($language, "ready");
-    isError = false;
   }
 
   function showCompileError(error: unknown) {
@@ -455,7 +165,7 @@
   }
 </script>
 
-<svelte:window onbeforeunload={handleBeforeUnload} />
+<svelte:window onbeforeunload={files.handleBeforeUnload} />
 
 <div class="page">
   <MenuBar
@@ -464,51 +174,49 @@
     {pluginCommands}
     shortcutsBlocked={() => openFileDialog.open}
     onEscape={handleEscape}
-    onNewFile={newFile}
-    onOpenFile={showOpenFileDialog}
-    onSaveFile={saveCurrentFile}
-    onSaveAs={showSaveAsDialog}
-    {fileBusy}
+    onNewFile={files.newFile}
+    onOpenFile={files.showOpenFileDialog}
+    onSaveFile={files.saveCurrentFile}
+    onSaveAs={files.showSaveAsDialog}
+    fileBusy={files.busy}
     onComment={applyToggleComment}
     onToggleErrors={toggleErrors}
     onShowShortcuts={showShortcutsDialog}
     onShowAbout={showAboutDialog}
-    onLanguageChange={(value) => (status = translate(value, "ready"))}
+    onLanguageChange={files.languageChanged}
   />
   <Workspace
     bind:this={workspaceView}
-    bind:source
+    bind:source={files.source}
     bind:editor
     bind:errorsVisible
     plugins={panelPlugins}
-    {status}
-    {isError}
-    currentFile={currentFile && hasUnsavedChanges
-      ? `${currentFile} *`
-      : currentFile}
-    {fileBusy}
+    status={files.status}
+    isError={files.isError}
+    currentFile={files.currentFile}
+    fileBusy={files.busy}
     {compileError}
     initialState={workspaceState}
-    onEditorActivity={editorActivity}
+    onEditorActivity={files.editorActivity}
   />
 </div>
 
 <FilePickerDialog
   bind:this={filePicker}
   bind:openFileDialog
-  bind:selectedFile
-  bind:saveName
-  {fileEntries}
-  {currentDirectory}
-  {fileBusy}
-  {pickerMode}
-  {pickerError}
-  onOpenFile={openSelectedFile}
-  onSaveAs={saveAsFile}
-  onCancelOpenFile={cancelOpenFile}
-  onNavigateDirectory={navigateDirectory}
-  onNavigateUp={navigateUp}
-  onCreateFolder={newFolder}
+  bind:selectedFile={files.selectedFile}
+  bind:saveName={files.saveName}
+  fileEntries={files.fileEntries}
+  currentDirectory={files.currentDirectory}
+  fileBusy={files.busy}
+  pickerMode={files.pickerMode}
+  pickerError={files.pickerError}
+  onOpenFile={files.openSelectedFile}
+  onSaveAs={files.saveAsFile}
+  onCancelOpenFile={files.cancelOpenFile}
+  onNavigateDirectory={files.navigateDirectory}
+  onNavigateUp={files.navigateUp}
+  onCreateFolder={files.newFolder}
 />
 <AboutDialog bind:element={aboutDialog} />
 <ShortcutsDialog bind:element={shortcutsDialog} />

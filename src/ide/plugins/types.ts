@@ -60,6 +60,7 @@ export type IdePlugin = {
   panels?: readonly PluginPanel[];
   shortcuts: Record<string, ShortcutDefinition>;
   defaultFileExtension?: string;
+  highlight?: (source: string) => SyntaxToken[];
   standalone?: {
     matches: (hash: string) => boolean;
     load: () => Promise<{ default: Component }>;
@@ -70,5 +71,16 @@ export type IdePlugin = {
 
 export type SyntaxToken = {
   text: string;
-  kind?: "opcode" | "keyword" | "register" | "number" | "operator";
+  kind?:
+    | "opcode"
+    | "keyword"
+    | "register"
+    | "number"
+    | "operator"
+    | "comment"
+    | "string"
+    | "builtin"
+    | "label"
+    | "function"
+    | "punctuation";
 };

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { highlightTinyC8 } from "./highlight.ts";
+  import { highlightSource } from "../plugins/index.ts";
   import { language, translate } from "../preferences/language.ts";
   import Panel from "../layout/Panel.svelte";
 
@@ -25,7 +25,7 @@
 
   let scrollTop = $state(0);
   let scrollLeft = $state(0);
-  let highlighted = $derived(highlightTinyC8(source));
+  let highlighted = $derived(highlightSource(source));
 </script>
 
 <Panel variant="editor" label={translate($language, "tinyc8Editor")} {style}>
@@ -33,7 +33,9 @@
     <pre id="syntax-highlight" aria-hidden="true"><code
         id="highlighted-code"
         style={`transform: translate(${-scrollLeft}px, ${-scrollTop}px)`}
-        >{@html highlighted}</code
+        >{#each highlighted as token}{#if token.kind}<span
+              class={`syntax-${token.kind}`}>{token.text}</span
+            >{:else}{token.text}{/if}{/each}</code
       ></pre>
     <textarea
       id="code-editor"

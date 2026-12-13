@@ -1,0 +1,195 @@
+import { describe, expect, it, vi } from "vitest";
+import { altShift } from "../shortcut-definitions.ts";
+import { chip8Plugin } from "./chip8/chip8.svelte.ts";
+import { createPluginRegistry } from "./registry.ts";
+import type { IdePlugin, PluginContext } from "./types.ts";
+
+function plugin(name: string, overrides: Partial<IdePlugin> = {}): IdePlugin {
+  return {
+    manifest: { name, version: "1.0.0", description: name, permissions: {} },
+    shortcuts: {},
+    create: () => ({ commands: [] }),
+    ...overrides,
+  };
+}
+
+const context: PluginContext = {
+  source: () => "",
+  closeMenus: () => {},
+  showPanel: () => {},
+  clearCompileError: () => {},
+  showCompileError: () => {},
+  showErrorMessage: () => {},
+  initialVisibility: () => false,
+};
+
+describe("plugin registry", () => {
+  it("rejects duplicate names, panels, and commands", () => {
+    expect(() =>
+      createPluginRegistry([plugin("one"), plugin("one")], {}),
+    ).toThrow("Duplicate plugin name");
+    const panel = chip8Plugin.panels[0];
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", { panels: [panel] }),
+          plugin("two", { panels: [panel] }),
+        ],
+        {},
+      ),
+    ).toThrow("Duplicate plugin panel");
+    const shortcut = altShift("assembly", "Assembly", "A");
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", { shortcuts: { action: shortcut } }),
+          plugin("two", { shortcuts: { action: shortcut } }),
+        ],
+        {},
+      ),
+    ).toThrow("Duplicate plugin command");
+  });
+
+  it("rejects conflicting editor contributions and standalone routes", () => {
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", { defaultFileExtension: ".one" }),
+          plugin("two", { defaultFileExtension: ".two" }),
+        ],
+        {},
+      ),
+    ).toThrow("Multiple plugins provide a default file extension");
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", { highlight: (text) => [{ text }] }),
+          plugin("two", { highlight: (text) => [{ text }] }),
+        ],
+        {},
+      ),
+    ).toThrow("Multiple plugins provide an editor highlighter");
+    const standalone = chip8Plugin.standalone;
+    const registry = createPluginRegistry(
+      [plugin("one", { standalone }), plugin("two", { standalone })],
+      {},
+    );
+    expect(() => registry.standaloneView("#rom=00e0")).toThrow(
+      "Multiple plugin standalone views",
+    );
+    expect(registry.standaloneView("#other")).toBeUndefined();
+  });
+
+  it("rejects missing and invalid instance commands and panels", () => {
+    const shortcut = altShift("assembly", "Assembly", "A");
+    const missing = plugin("missing", { shortcuts: { action: shortcut } });
+    expect(() =>
+      createPluginRegistry([missing], {}).createPlugins(context),
+    ).toThrow("Missing plugin command: action");
+    const invalid = plugin("invalid", {
+      create: () => ({
+        commands: [{ id: "action", menu: "view", shortcut, execute: () => {} }],
+      }),
+    });
+    expect(() =>
+      createPluginRegistry([invalid], {}).createPlugins(context),
+    ).toThrow("Invalid plugin command: action");
+    const command = {
+      id: "action",
+      menu: "view" as const,
+      shortcut,
+      execute: () => {},
+    };
+    const duplicate = plugin("duplicate", {
+      shortcuts: { action: shortcut },
+      create: () => ({ commands: [command, command] }),
+    });
+    expect(() =>
+      createPluginRegistry([duplicate], {}).createPlugins(context),
+    ).toThrow("Invalid plugin command: action");
+    const wrongPanel = plugin("panel", { panels: [chip8Plugin.panels[0]] });
+    expect(() =>
+      createPluginRegistry([wrongPanel], {}).createPlugins(context),
+    ).toThrow("different panels");
+  });
+
+  it("uses plain text when no plugin provides an editor highlighter", () => {
+    const registry = createPluginRegistry([], {});
+    expect(registry.highlightSource("<source>")).toEqual([
+      { text: "<source>" },
+    ]);
+  });
+
+  it("retries only failed plugin initialization and deduplicates concurrent calls", async () => {
+    const successful = vi.fn(async () => {});
+    const recovering = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error("Unavailable"))
+      .mockResolvedValue(undefined);
+    const registry = createPluginRegistry(
+      [
+        plugin("one", { initialize: successful }),
+        plugin("two", { initialize: recovering }),
+      ],
+      {},
+    );
+    await expect(registry.initializePlugins()).rejects.toThrow("Unavailable");
+    await Promise.all([
+      registry.initializePlugins(),
+      registry.initializePlugins(),
+    ]);
+    expect(successful).toHaveBeenCalledOnce();
+    expect(recovering).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits for other plugins when initialization fails", async () => {
+    let finish!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const failing = vi.fn(async () => {
+      throw new Error("Unavailable");
+    });
+    const registry = createPluginRegistry(
+      [
+        plugin("failed", { initialize: failing }),
+        plugin("waiting", { initialize: () => waiting }),
+      ],
+      {},
+    );
+    let settled = false;
+    const initialization = registry.initializePlugins().then(
+      () => undefined,
+      (error: unknown) => {
+        settled = true;
+        return error;
+      },
+    );
+    await vi.waitFor(() => expect(failing).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(settled).toBe(false);
+    finish();
+    expect(await initialization).toEqual(new Error("Unavailable"));
+  });
+
+  it("reports all initialization failures", async () => {
+    const registry = createPluginRegistry(
+      [
+        plugin("one", {
+          initialize: async () => {
+            throw new Error("First");
+          },
+        }),
+        plugin("two", {
+          initialize: async () => {
+            throw new Error("Second");
+          },
+        }),
+      ],
+      {},
+    );
+    await expect(registry.initializePlugins()).rejects.toThrow(
+      "First; Error: Second",
+    );
+  });
+});

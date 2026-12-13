@@ -27,6 +27,10 @@ test("syntax highlighting follows the comment shortcut", async ({ page }) => {
     "color",
     "rgb(44, 55, 66)",
   );
+  const markup = '<img src=x onerror="alert(1)"> & text';
+  await editor.fill(markup);
+  await expect(page.locator("#highlighted-code")).toHaveText(markup);
+  await expect(page.locator("#highlighted-code img")).toHaveCount(0);
 });
 
 test("editor scrolling keeps the highlight aligned and status bar fixed", async ({

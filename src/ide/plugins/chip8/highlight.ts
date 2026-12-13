@@ -1,3 +1,5 @@
+import type { SyntaxToken } from "../types.ts";
+
 const keywords = new Set([
   "static",
   "const",
@@ -53,56 +55,58 @@ const opcodes = new Set([
 const tokenPattern =
   /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|0[xX][\da-fA-F]+|0[bB][01]+|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z_0-9]*|<<=|>>=|\+=|-=|~=|&=|\|=|\^=|\+\+|--|==|!=|&&|\|\||[=+\-*/%<>!&|^~]|[\[\]{}(),;:]/g;
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-export function highlightTinyC8(source: string): string {
-  return source.replace(tokenPattern, (token, offset: number) => {
-    let className: string | undefined;
+export function highlightTinyC8(source: string): SyntaxToken[] {
+  const tokens: SyntaxToken[] = [];
+  let previousMatchEnd = 0;
+  for (const match of source.matchAll(tokenPattern)) {
+    const token = match[0];
+    const offset = match.index;
+    if (offset > previousMatchEnd) {
+      tokens.push({ text: source.slice(previousMatchEnd, offset) });
+    }
+    let kind: SyntaxToken["kind"];
 
     if (token.startsWith("//") || token.startsWith("/*")) {
-      className = "syntax-comment";
+      kind = "comment";
     } else if (token.startsWith('"')) {
-      className = "syntax-string";
+      kind = "string";
     } else if (/^(?:0[xX][\da-fA-F]+|0[bB][01]+|\d)/.test(token)) {
-      className = "syntax-number";
+      kind = "number";
     } else if (keywords.has(token)) {
-      className = "syntax-keyword";
+      kind = "keyword";
     } else if (builtins.has(token)) {
-      className = "syntax-builtin";
+      kind = "builtin";
     } else if (
       /^V[0-9A-F]$/i.test(token) ||
       ["I", "DT", "ST", "KEY"].includes(token)
     ) {
-      className = "syntax-register";
+      kind = "register";
     } else if (opcodes.has(token)) {
-      className = "syntax-opcode";
+      kind = "opcode";
     } else if (
       /^\s*$/.test(
         source.slice(source.lastIndexOf("\n", offset - 1) + 1, offset),
       ) &&
       /^\s*:/.test(source.slice(offset + token.length))
     ) {
-      className = "syntax-label";
+      kind = "label";
     } else if (/^\s*\(/.test(source.slice(offset + token.length))) {
-      className = "syntax-function";
+      kind = "function";
     } else if (
       /^(?:<<=|>>=|\+=|-=|~=|&=|\|=|\^=|\+\+|--|==|!=|&&|\|\||[=+\-*/%<>!&|^~])$/.test(
         token,
       )
     ) {
-      className = "syntax-operator";
+      kind = "operator";
     } else if (/^[\[\]{}(),;:]$/.test(token)) {
-      className = "syntax-punctuation";
+      kind = "punctuation";
     }
 
-    const escaped = escapeHtml(token);
-    return className ? `<span class="${className}">${escaped}</span>` : escaped;
-  });
+    tokens.push({ text: token, kind });
+    previousMatchEnd = offset + token.length;
+  }
+  if (previousMatchEnd < source.length) {
+    tokens.push({ text: source.slice(previousMatchEnd) });
+  }
+  return tokens;
 }
