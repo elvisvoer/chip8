@@ -28,7 +28,9 @@
     type PanelName,
   } from "./utils/workspace-state.ts";
   import MenuBar from "./MenuBar.svelte";
-  import IdeDialogs from "./IdeDialogs.svelte";
+  import AboutDialog from "./AboutDialog.svelte";
+  import FilePickerDialog from "./FilePickerDialog.svelte";
+  import ShortcutsDialog from "./ShortcutsDialog.svelte";
   import Workspace from "./Workspace.svelte";
 
   let source = $state("");
@@ -49,7 +51,7 @@
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
   let openFileDialog = $state<HTMLDialogElement>(undefined!);
-  let ideDialogs: { focusOpenFileEntry: () => void };
+  let filePicker: { focusOpenFileEntry: () => void };
   let fileEntries = $state<FileEntry[]>([]);
   let currentDirectory = $state(fileStorageRoot);
   let selectedFile = $state("");
@@ -363,7 +365,7 @@
     }
     if (shown) {
       await tick();
-      ideDialogs.focusOpenFileEntry();
+      filePicker.focusOpenFileEntry();
     }
   }
 
@@ -399,7 +401,7 @@
     }
     if (shown) {
       await tick();
-      ideDialogs.focusOpenFileEntry();
+      filePicker.focusOpenFileEntry();
     }
   }
 
@@ -611,10 +613,8 @@
   />
 </div>
 
-<IdeDialogs
-  bind:this={ideDialogs}
-  bind:aboutDialog
-  bind:shortcutsDialog
+<FilePickerDialog
+  bind:this={filePicker}
   bind:openFileDialog
   bind:selectedFile
   bind:saveName
@@ -630,3 +630,5 @@
   onNavigateUp={navigateUp}
   onCreateFolder={newFolder}
 />
+<AboutDialog bind:element={aboutDialog} />
+<ShortcutsDialog bind:element={shortcutsDialog} />

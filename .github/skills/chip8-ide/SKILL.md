@@ -6,9 +6,11 @@ description: Work on the browser-based TinyC8 IDE, its menus, editor, and emulat
 # Chip8 IDE
 
 `src/ide/App.svelte` coordinates the IDE. `Editor.svelte`, `MenuBar.svelte`,
-`FileMenu.svelte`, `IdeDialogs.svelte`, and `Workspace.svelte` contain its main
-UI sections; `DockPanel.svelte` connects panels to workspace docking,
-`dock-layout.svelte.ts` manages dock state and
+`FileMenu.svelte`, `FilePickerDialog.svelte`, `AboutDialog.svelte`,
+`ShortcutsDialog.svelte`, and `Workspace.svelte` contain its main
+UI sections. `PreferencesMenu.svelte` contains the File preferences submenu and
+`FileList.svelte` contains file-picker list interaction. `DockPanel.svelte`
+connects panels to workspace docking, `dock-layout.svelte.ts` manages dock state and
 `dock-geometry.ts` contains its geometry helpers. Keep reusable IDE logic in
 `src/ide/utils/`: `highlight.ts` handles syntax highlighting, `comments.ts`
 toggles comments, `examples.json` is the static manifest of example programs, `run.ts` compiles source and
