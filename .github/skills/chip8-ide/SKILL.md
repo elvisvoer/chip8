@@ -15,8 +15,8 @@ panels to workspace docking, `dock-layout.svelte.ts` manages dock state and
 `dock-geometry.ts` contains its geometry helpers. Keep general-purpose helpers in
 `src/ide/utils/`; `comments.ts` toggles line comments. IDE-specific modules live
 in domain folders: `editor/highlight.ts` handles syntax highlighting,
-`run.ts` compiles source and encodes
-ROMs for the standalone tab, and `shortcuts.ts` owns shortcut labels, metadata,
+`plugins/chip8/run.ts` compiles source and encodes ROMs for the standalone
+tab, and `shortcuts.ts` owns shortcut labels, metadata,
 and matching. `preferences/` groups the theme and language settings,
 their shared persistence helper, and tests; `language.ts` also owns UI
 translations. The editor mounts the CHIP-8 plugin's bundled TinyC8 programs
@@ -28,7 +28,8 @@ Place unit tests alongside the modules they test.
 The CHIP-8 plugin in `plugins/chip8/` contains the assembly panel and highlighting,
 as well as the shared emulator view and display.
 The plugin's Run action opens its `EmulatorView.svelte` in a side panel. Its Run
-in a new tab action opens the same view from a ROM encoded in the URL hash.
+in a new tab action opens the same view from a ROM encoded in the URL hash; the
+plugin supplies the standalone route and default `.tc8` file extension.
 `EmulatorDisplay.svelte` runs the
 emulator and handles keypad input; click the display to give it keyboard focus.
 

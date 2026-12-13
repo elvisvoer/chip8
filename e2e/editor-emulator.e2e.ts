@@ -248,6 +248,28 @@ test("assembly content scrolls without moving the title when docked or floating"
   }
 });
 
+test("standalone emulator reports invalid ROM URLs", async ({ page }) => {
+  await page.goto("./#rom=invalid");
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText(
+    "Invalid ROM in the tab URL.",
+  );
+  await expect(
+    page.getByRole("textbox", { name: "TinyC8 source editor" }),
+  ).toHaveCount(0);
+});
+
+test("standalone view reports loading failures", async ({ page }) => {
+  await page.route("**/src/ide/plugins/chip8/EmulatorView.svelte*", (route) =>
+    route.abort(),
+  );
+  await page.goto("./#rom=00e0");
+  await page.reload();
+  const alert = page.locator("#app[role=alert]");
+  await expect(alert).toBeVisible();
+  await expect(alert).not.toBeEmpty();
+});
+
 test("standalone emulator maps the PC keyboard to CHIP-8 keys", async ({
   page,
 }) => {

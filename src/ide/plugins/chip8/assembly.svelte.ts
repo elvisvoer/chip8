@@ -1,4 +1,4 @@
-import { compileSource } from "../../run.ts";
+import { compileSource } from "./run.ts";
 import { altShift, functionKey } from "../../shortcut-definitions.ts";
 import AssemblyPanel from "./AssemblyPanel.svelte";
 import type { PluginContext } from "../types.ts";

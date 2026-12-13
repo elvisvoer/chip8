@@ -138,7 +138,10 @@ permissions object requests no permissions. These declarations control volume
 mounting; plugins are bundled application code, not sandboxed.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
-volumes. The CHIP-8 plugin in `src/ide/plugins/chip8/` provides the Run, Run in
+volumes. Plugins can also provide a standalone URL-matched view and a default
+file extension; at most one plugin can provide the editor's default extension,
+and files have no default extension if none does. The CHIP-8 plugin in
+`src/ide/plugins/chip8/` provides the Run, Run in
 a new tab, and assembly compilation actions and their dockable panels.
 Assembly highlighting uses text tokens rather than
 HTML; the standalone tab uses the plugin's shared emulator view. Plugins are

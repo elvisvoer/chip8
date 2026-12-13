@@ -41,6 +41,12 @@ test("creates, saves, and opens files after reload", async ({ page }) => {
   await newFile.click();
   await expect(status).toContainText("File created");
   await expect(status).toContainText("untitled (1)");
+  await page.keyboard.press("Control+Shift+S");
+  const saveAsDialog = page.getByRole("dialog", { name: "Save as" });
+  await expect(
+    saveAsDialog.getByRole("textbox", { name: "File name:" }),
+  ).toHaveValue("untitled (1).tc8");
+  await saveAsDialog.getByRole("button", { name: "Cancel" }).click();
   await page.keyboard.press("Control+Alt+Shift+O");
   const emptyPicker = page.getByRole("dialog", { name: "Open file" });
   await expect(emptyPicker).toContainText("This folder is empty.");

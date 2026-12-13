@@ -3,11 +3,20 @@ import "./ide/preferences/theme.ts";
 import "./ide/preferences/language.ts";
 import { mount } from "svelte";
 import App from "./ide/App.svelte";
-import EmulatorView from "./ide/plugins/chip8/EmulatorView.svelte";
+import { standaloneView } from "./ide/plugins/index.ts";
 
 const target = document.getElementById("app")!;
-if (window.location.hash.startsWith("#rom=")) {
-  mount(EmulatorView, { target });
+const standalone = standaloneView(window.location.hash);
+if (standalone) {
+  void standalone
+    .load()
+    .then(({ default: component }) => mount(component, { target }))
+    .catch((error: unknown) => {
+      console.error("Could not load standalone view.", error);
+      target.setAttribute("role", "alert");
+      target.textContent =
+        error instanceof Error ? error.message : String(error);
+    });
 } else {
   mount(App, { target });
 }

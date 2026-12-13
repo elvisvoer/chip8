@@ -59,6 +59,11 @@ export type IdePlugin = {
   manifest: PluginManifest;
   panels?: readonly PluginPanel[];
   shortcuts: Record<string, ShortcutDefinition>;
+  defaultFileExtension?: string;
+  standalone?: {
+    matches: (hash: string) => boolean;
+    load: () => Promise<{ default: Component }>;
+  };
   initialize?: () => Promise<void>;
   create: (context: PluginContext) => PluginInstance;
 };

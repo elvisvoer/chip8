@@ -12,12 +12,24 @@ export const pluginPanels = plugins.flatMap(
 const registeredShortcuts: Record<string, ShortcutDefinition> = {};
 const registeredPanelIds = new Set<string>(["errors"]);
 const registeredPluginNames = new Set<string>();
+let editorFileExtension: string | undefined;
 for (const pluginDefinition of plugins) {
   validatePluginManifest(pluginDefinition.manifest);
   if (registeredPluginNames.has(pluginDefinition.manifest.name)) {
     throw new Error(`Duplicate plugin name: ${pluginDefinition.manifest.name}`);
   }
   registeredPluginNames.add(pluginDefinition.manifest.name);
+  if (pluginDefinition.defaultFileExtension !== undefined) {
+    if (editorFileExtension !== undefined) {
+      throw new Error("Multiple plugins provide a default file extension");
+    }
+    if (!/^\.[^/\\\0]+$/.test(pluginDefinition.defaultFileExtension)) {
+      throw new Error(
+        `Invalid default file extension: ${pluginDefinition.defaultFileExtension}`,
+      );
+    }
+    editorFileExtension = pluginDefinition.defaultFileExtension;
+  }
   for (const panel of pluginDefinition.panels ?? []) {
     if (registeredPanelIds.has(panel.id)) {
       throw new Error(`Duplicate plugin panel: ${panel.id}`);
@@ -33,11 +45,22 @@ for (const pluginDefinition of plugins) {
     registeredShortcuts[commandId] = shortcut;
   }
 }
+export const defaultFileExtension = editorFileExtension ?? "";
 export const pluginShortcuts = Object.fromEntries(
   Object.entries(registeredShortcuts).sort(
     ([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0),
   ),
 );
+
+export function standaloneView(hash: string) {
+  const matches = plugins.flatMap((plugin) =>
+    plugin.standalone?.matches(hash) ? [plugin.standalone] : [],
+  );
+  if (matches.length > 1) {
+    throw new Error("Multiple plugin standalone views match the URL");
+  }
+  return matches[0];
+}
 
 const volumeFiles = import.meta.glob("./*/*-volume.json", {
   eager: true,

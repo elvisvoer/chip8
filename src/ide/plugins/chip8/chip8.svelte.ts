@@ -1,4 +1,4 @@
-import { compileProgram, romToHash } from "../../run.ts";
+import { compileProgram, isRomHash, romToHash } from "./run.ts";
 import {
   defineShortcut,
   functionKey,
@@ -43,6 +43,11 @@ const shortcuts = {
 
 export const chip8Plugin = {
   manifest,
+  defaultFileExtension: ".tc8",
+  standalone: {
+    matches: isRomHash,
+    load: () => import("./EmulatorView.svelte"),
+  },
   panels: [emulatorPanel, assemblyPanel],
   shortcuts: { ...shortcuts, ...assemblyShortcuts },
   create(context: PluginContext) {

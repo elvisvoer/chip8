@@ -1,7 +1,8 @@
-import { compileAsm } from "../chip8/asm/assembler.ts";
-import { compileTinyC8ToAsm } from "../chip8/tinyc8/compiler.ts";
+import { compileAsm } from "../../../chip8/asm/assembler.ts";
+import { compileTinyC8ToAsm } from "../../../chip8/tinyc8/compiler.ts";
 
 const maxRomSize = 4096 - 0x200;
+const romHashPrefix = "#rom=";
 
 export function compileSource(source: string): {
   asm: string;
@@ -23,12 +24,16 @@ export function compileProgram(source: string): Uint8Array {
 }
 
 export function romToHash(rom: Uint8Array): string {
-  return `#rom=${Array.from(rom, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+  return `${romHashPrefix}${Array.from(rom, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function isRomHash(hash: string): boolean {
+  return hash.startsWith(romHashPrefix);
 }
 
 export function romFromHash(hash: string): Uint8Array {
-  const encodedRom = hash.slice("#rom=".length);
-  if (!hash.startsWith("#rom=") || !/^(?:[0-9a-f]{2})+$/i.test(encodedRom)) {
+  const encodedRom = hash.slice(romHashPrefix.length);
+  if (!isRomHash(hash) || !/^(?:[0-9a-f]{2})+$/i.test(encodedRom)) {
     throw new Error("Invalid ROM in the tab URL.");
   }
   if (encodedRom.length / 2 > maxRomSize) {

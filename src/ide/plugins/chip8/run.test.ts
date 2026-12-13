@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compileAsm } from "../chip8/asm/assembler.ts";
+import { compileAsm } from "../../../chip8/asm/assembler.ts";
 import {
   compileProgram,
   compileSource,

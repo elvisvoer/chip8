@@ -1,7 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPlugins, pluginShortcuts } from "../index.ts";
+import {
+  createPlugins,
+  defaultFileExtension,
+  pluginShortcuts,
+  standaloneView,
+} from "../index.ts";
+import { chip8Plugin } from "./chip8.svelte.ts";
 
 describe("CHIP-8 plugin", () => {
+  it("provides the editor extension and standalone ROM route", () => {
+    expect(defaultFileExtension).toBe(".tc8");
+    expect(standaloneView("#rom=00e0")).toBe(chip8Plugin.standalone);
+    expect(standaloneView("#rom=invalid")).toBe(chip8Plugin.standalone);
+    expect(standaloneView("#other")).toBeUndefined();
+  });
+
   it("registers Run and View commands and restores panel visibility", () => {
     let source = "V0 = 0x01;";
     const context = {

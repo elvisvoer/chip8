@@ -12,7 +12,11 @@
     saveFile,
     type FileEntry,
   } from "./files/file-storage.ts";
-  import { createPlugins, initializePlugins } from "./plugins/index.ts";
+  import {
+    createPlugins,
+    defaultFileExtension,
+    initializePlugins,
+  } from "./plugins/index.ts";
   import {
     language,
     translate,
@@ -180,7 +184,7 @@
       source = "";
       savedSource = "";
       currentFile = `untitled (${++untitledCounter})`;
-      suggestedName = `${currentFile}.tc8`;
+      suggestedName = `${currentFile}${defaultFileExtension}`;
       isError = false;
       status = translate($language, "fileCreated");
       await tick();
