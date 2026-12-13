@@ -39,14 +39,15 @@ export type PanelPluginInstance<Id extends string = string> = {
   readonly visible: boolean;
   readonly content: unknown;
   close: () => void;
+};
+
+export type PluginInstance = {
+  panels?: PanelPluginInstance[];
   commands: PluginCommand[];
 };
 
-export type PluginInstance =
-  PanelPluginInstance | { panel?: never; commands: PluginCommand[] };
-
 export type IdePlugin = {
-  panel?: PluginPanel;
+  panels?: readonly PluginPanel[];
   shortcuts: Record<string, ShortcutDefinition>;
   create: (context: PluginContext) => PluginInstance;
 };

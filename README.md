@@ -126,15 +126,13 @@ editor components live in `src/ide/files/` and `src/ide/editor/`, respectively.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
-a dockable panel and its own state. The Run in a new tab plugin lives in
-`src/ide/plugins/run-in-new-tab/`. The Assembly plugin in
-`src/ide/plugins/assembly/` compiles the editor source and renders the
-highlighted output in its panel; highlighting
-uses text tokens rather than HTML. Plugins are registered statically and bundled
-with the IDE. Panel layout is persisted; plugins choose whether their panel's
-visibility is persisted.
-The CHIP-8 plugin in `src/ide/plugins/chip8/` provides the Run action and
-the dockable emulator panel; the standalone tab uses its shared emulator view.
+dockable panels and their own state. The Run in a new tab plugin lives in
+`src/ide/plugins/run-in-new-tab/`. The CHIP-8 plugin in
+`src/ide/plugins/chip8/` provides the Run and assembly compilation actions
+and their dockable panels. Assembly highlighting uses text tokens rather than
+HTML; the standalone tab uses the plugin's shared emulator view. Plugins are
+registered statically and bundled with the IDE. Panel layout is persisted;
+plugins choose whether each panel's visibility is persisted.
 
 Run `npm run storybook` to explore the shared IDE UI components, or
 `npm run build-storybook` to build the static component catalog.

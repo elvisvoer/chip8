@@ -5,6 +5,11 @@ import {
   withoutAlt,
 } from "../../shortcut-definitions.ts";
 import EmulatorPanel from "./EmulatorPanel.svelte";
+import {
+  assemblyPanel,
+  assemblyShortcuts,
+  createAssembly,
+} from "./assembly.svelte.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
 const emulatorPanel = {
@@ -30,23 +35,29 @@ const shortcuts = {
 };
 
 export const chip8Plugin = {
-  panel: emulatorPanel,
-  shortcuts,
+  panels: [emulatorPanel, assemblyPanel],
+  shortcuts: { ...shortcuts, ...assemblyShortcuts },
   create(context: PluginContext) {
     let isPanelVisible = $state(context.initialVisibility(emulatorPanel.id));
     let runningRom = $state.raw<Uint8Array | null>(null);
+    const assembly = createAssembly(context);
 
     return {
-      panel: emulatorPanel,
-      get visible() {
-        return isPanelVisible;
-      },
-      get content() {
-        return runningRom;
-      },
-      close() {
-        isPanelVisible = false;
-      },
+      panels: [
+        {
+          panel: emulatorPanel,
+          get visible() {
+            return isPanelVisible;
+          },
+          get content() {
+            return runningRom;
+          },
+          close() {
+            isPanelVisible = false;
+          },
+        },
+        ...assembly.panels,
+      ],
       commands: [
         {
           id: "run",
@@ -78,6 +89,7 @@ export const chip8Plugin = {
             isPanelVisible = !isPanelVisible;
           },
         },
+        ...assembly.commands,
       ],
     };
   },

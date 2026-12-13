@@ -13,7 +13,7 @@
     saveFile,
     type FileEntry,
   } from "./files/file-storage.ts";
-  import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
+  import { createPlugins } from "./plugins/index.ts";
   import {
     language,
     translate,
@@ -87,8 +87,10 @@
   });
   const examplesReady = mountExamples().catch(reportFileError);
   void mountHome().catch(reportFileError);
-  const pluginCommands = plugins.flatMap((plugin) => plugin.commands);
-  const panelPlugins = plugins.filter(hasPluginPanel);
+  const pluginCommands = plugins
+    .flatMap((plugin) => plugin.commands)
+    .sort((a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0));
+  const panelPlugins = plugins.flatMap((plugin) => plugin.panels ?? []);
 
   function handleEscape() {
     const dialog = [openFileDialog, shortcutsDialog, aboutDialog].find(

@@ -1,31 +1,21 @@
-import { assemblyPlugin } from "./assembly/assembly.svelte.ts";
 import { chip8Plugin } from "./chip8/chip8.svelte.ts";
 import { runInNewTabPlugin } from "./run-in-new-tab/run-in-new-tab.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
-import type {
-  IdePlugin,
-  PanelPluginInstance,
-  PluginContext,
-  PluginInstance,
-} from "./types.ts";
+import type { IdePlugin, PluginContext } from "./types.ts";
 
-export const plugins: readonly IdePlugin[] = [
-  chip8Plugin,
-  runInNewTabPlugin,
-  assemblyPlugin,
-];
+export const plugins: readonly IdePlugin[] = [chip8Plugin, runInNewTabPlugin];
 export type PluginPanelName = string;
-export const pluginPanels = plugins.flatMap((pluginDefinition) =>
-  pluginDefinition.panel ? [pluginDefinition.panel] : [],
+export const pluginPanels = plugins.flatMap(
+  (pluginDefinition) => pluginDefinition.panels ?? [],
 );
 const registeredShortcuts: Record<string, ShortcutDefinition> = {};
 const registeredPanelIds = new Set<string>(["errors"]);
 for (const pluginDefinition of plugins) {
-  if (pluginDefinition.panel) {
-    if (registeredPanelIds.has(pluginDefinition.panel.id)) {
-      throw new Error(`Duplicate plugin panel: ${pluginDefinition.panel.id}`);
+  for (const panel of pluginDefinition.panels ?? []) {
+    if (registeredPanelIds.has(panel.id)) {
+      throw new Error(`Duplicate plugin panel: ${panel.id}`);
     }
-    registeredPanelIds.add(pluginDefinition.panel.id);
+    registeredPanelIds.add(panel.id);
   }
   for (const [commandId, shortcut] of Object.entries(
     pluginDefinition.shortcuts,
@@ -36,15 +26,24 @@ for (const pluginDefinition of plugins) {
     registeredShortcuts[commandId] = shortcut;
   }
 }
-export const pluginShortcuts = registeredShortcuts;
+export const pluginShortcuts = Object.fromEntries(
+  Object.entries(registeredShortcuts).sort(
+    ([, a], [, b]) => (a.order ?? 0) - (b.order ?? 0),
+  ),
+);
 
 export function createPlugins(context: PluginContext) {
   return plugins.map((pluginDefinition) => {
     const pluginInstance = pluginDefinition.create(context);
-    if (pluginInstance.panel?.id !== pluginDefinition.panel?.id) {
-      throw new Error(
-        `Plugin returned a different panel: ${pluginInstance.panel?.id ?? "(none)"}`,
-      );
+    const definitions = pluginDefinition.panels ?? [];
+    const panels = pluginInstance.panels ?? [];
+    if (
+      panels.length !== definitions.length ||
+      panels.some(
+        (instance, index) => instance.panel.id !== definitions[index].id,
+      )
+    ) {
+      throw new Error("Plugin returned different panels than registered");
     }
 
     const registeredCommandIds = new Set<string>();
@@ -65,10 +64,4 @@ export function createPlugins(context: PluginContext) {
     }
     return pluginInstance;
   });
-}
-
-export function hasPluginPanel(
-  plugin: PluginInstance,
-): plugin is PanelPluginInstance {
-  return plugin.panel !== undefined;
 }

@@ -27,7 +27,7 @@ describe("run in new tab plugin", () => {
     )!;
     const command = plugin.commands[0];
 
-    expect(plugin.panel).toBeUndefined();
+    expect(plugin.panels).toBeUndefined();
     expect(command.menu).toBe("run");
     expect(command.shortcut).toBe(pluginShortcuts["run-tab"]);
     command.execute();

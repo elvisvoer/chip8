@@ -13,6 +13,7 @@ export type ShortcutDefinition = {
   aria: string;
   matches: (event: ShortcutEvent) => boolean;
   priority: number;
+  order?: number;
 };
 
 export function formatShortcut(keys: string) {

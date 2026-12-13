@@ -25,7 +25,8 @@ programs from
 
 Place unit tests alongside the modules they test.
 
-The CHIP-8 plugin in `plugins/chip8/` contains the shared emulator view and display.
+The CHIP-8 plugin in `plugins/chip8/` contains the assembly panel and highlighting,
+as well as the shared emulator view and display.
 Run opens its `EmulatorView.svelte` in a side panel. Run in a new tab opens the
 same view from a ROM encoded in the URL hash. `EmulatorDisplay.svelte` runs the
 emulator and handles keypad input; click the display to give it keyboard focus.
