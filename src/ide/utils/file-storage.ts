@@ -42,8 +42,12 @@ function getDirectoryPath(input: string): string {
   return path.resolve(input);
 }
 
+export function isValidEntryName(name: string): boolean {
+  return !!name && name !== "." && name !== ".." && !/[/\\\0]/.test(name);
+}
+
 function validateName(name: string) {
-  if (!name || name === "." || name === ".." || /[/\\\0]/.test(name)) {
+  if (!isValidEntryName(name)) {
     throw new Error("Enter a valid name without path separators.");
   }
 }
@@ -77,10 +81,8 @@ export async function saveNewFile(
   ensureDirectory();
 
   const exists = fs.existsSync(filePath);
-  if (exists) {
-    if (!confirmReplacement()) {
-      return null;
-    }
+  if (exists && !confirmReplacement()) {
+    return null;
   }
   await fs.promises.writeFile(filePath, contents, {
     flag: exists ? "w" : "wx",

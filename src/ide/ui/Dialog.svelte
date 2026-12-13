@@ -4,6 +4,7 @@
   let {
     element = $bindable(),
     className,
+    size = "default",
     labelledBy,
     title,
     children,
@@ -11,6 +12,7 @@
   }: {
     element?: HTMLDialogElement;
     className: string;
+    size?: "default" | "compact";
     labelledBy: string;
     title: string;
     children?: Snippet;
@@ -18,7 +20,12 @@
   } = $props();
 </script>
 
-<dialog class={className} aria-labelledby={labelledBy} bind:this={element}>
+<dialog
+  class={className}
+  data-size={size}
+  aria-labelledby={labelledBy}
+  bind:this={element}
+>
   <header class="dialog-header">
     <h2 id={labelledBy}>{title}</h2>
   </header>
@@ -85,7 +92,7 @@
     margin-top: 20px;
   }
 
-  dialog:global(.about-dialog) {
+  dialog[data-size="compact"] {
     width: min(320px, calc(100vw - 48px));
   }
 </style>

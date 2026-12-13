@@ -76,6 +76,18 @@ test("dialog keeps its title and footer visible while scrolling", async ({
   await expect(dialog).toBeHidden();
 });
 
+test("compact dialog uses a responsive width independent of its class", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto("iframe.html?id=ide-ui-dialog--compact&viewMode=story");
+  await page.getByRole("button", { name: "Open compact dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "Compact dialog" });
+  await expect(dialog).toHaveCSS("width", "320px");
+  await page.setViewportSize({ width: 320, height: 600 });
+  await expect(dialog).toHaveCSS("width", "272px");
+});
+
 for (const [theme, hoverColor] of [
   ["dark", "rgb(255, 215, 0)"],
   ["light", "rgb(128, 96, 0)"],

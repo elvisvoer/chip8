@@ -1,15 +1,15 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/svelte";
-  import ListBox from "./ListBox.svelte";
+  import DefinitionList from "./DefinitionList.svelte";
 
   const { Story } = defineMeta({
-    title: "IDE UI/ListBox",
-    component: ListBox,
+    title: "IDE UI/DefinitionList",
+    component: DefinitionList,
   });
 </script>
 
 <Story name="Keyboard shortcuts" asChild>
-  <ListBox>
+  <DefinitionList>
     <div>
       <dt>Run</dt>
       <dd><kbd>Ctrl/Cmd+Enter</kbd></dd>
@@ -22,5 +22,5 @@
       <dt>Close dialog</dt>
       <dd><kbd>Esc</kbd></dd>
     </div>
-  </ListBox>
+  </DefinitionList>
 </Story>

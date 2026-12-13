@@ -4,6 +4,7 @@
   import {
     createDirectory,
     fileStorageRoot,
+    isValidEntryName,
     listFiles,
     mountExamples,
     openFile,
@@ -47,6 +48,7 @@
   let aboutDialog = $state<HTMLDialogElement>(undefined!);
   let shortcutsDialog = $state<HTMLDialogElement>(undefined!);
   let openFileDialog = $state<HTMLDialogElement>(undefined!);
+  let ideDialogs: { focusOpenFileEntry: () => void };
   let fileEntries = $state<FileEntry[]>([]);
   let currentDirectory = $state(fileStorageRoot);
   let selectedFile = $state("");
@@ -299,12 +301,7 @@
           return;
         }
         const filename = input.trim();
-        if (
-          !filename ||
-          filename === "." ||
-          filename === ".." ||
-          /[/\\\0]/.test(filename)
-        ) {
+        if (!isValidEntryName(filename)) {
           status = translate($language, "invalidFilename");
           isError = true;
           return;
@@ -354,10 +351,7 @@
     }
     if (shown) {
       await tick();
-      (
-        openFileDialog.querySelector<HTMLElement>("[data-file-entry]") ??
-        openFileDialog.querySelector<HTMLElement>("[data-new-folder]")
-      )?.focus();
+      ideDialogs.focusOpenFileEntry();
     }
   }
 
@@ -395,7 +389,7 @@
       return;
     }
     const name = input.trim();
-    if (!name || name === "." || name === ".." || /[/\\\0]/.test(name)) {
+    if (!isValidEntryName(name)) {
       status = translate($language, "invalidFolderName");
       isError = true;
       return;
@@ -520,6 +514,7 @@
 </div>
 
 <IdeDialogs
+  bind:this={ideDialogs}
   bind:aboutDialog
   bind:shortcutsDialog
   bind:openFileDialog

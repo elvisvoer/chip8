@@ -19,7 +19,6 @@ function parseManifest(manifest: StaticFsManifest): StaticAsset[] {
     throw new TypeError("Static filesystem manifest must be an object.");
   }
 
-  const paths = new Set<string>();
   const assets = Object.entries(manifest).map(([virtualPath, url]) => {
     if (!path.isAbsolute(virtualPath)) {
       throw new TypeError(
@@ -33,15 +32,10 @@ function parseManifest(manifest: StaticFsManifest): StaticAsset[] {
     if (typeof url !== "string" || !url.trim()) {
       throw new TypeError(`Static asset URL is missing for: ${virtualPath}`);
     }
-    if (paths.has(normalizedPath)) {
-      throw new TypeError(
-        `Duplicate static filesystem path: ${normalizedPath}`,
-      );
-    }
-    paths.add(normalizedPath);
     return { path: normalizedPath, url };
   });
 
+  const paths = new Set(assets.map((asset) => asset.path));
   for (const asset of assets) {
     let parent = path.dirname(asset.path);
     while (parent !== "/") {

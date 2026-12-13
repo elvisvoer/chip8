@@ -33,3 +33,22 @@
     {/each}
   </Dialog>
 </Story>
+
+<Story name="Compact" asChild>
+  <Button type="button" variant="inverted" onclick={() => dialog.showModal()}>
+    Open compact dialog
+  </Button>
+  <Dialog
+    className="compact-story-dialog"
+    size="compact"
+    labelledBy="storybook-compact-dialog-title"
+    title="Compact dialog"
+    bind:element={dialog}
+  >
+    {#snippet footer()}
+      <Button type="button" variant="inverted" onclick={() => dialog.close()}>
+        Close
+      </Button>
+    {/snippet}
+  </Dialog>
+</Story>

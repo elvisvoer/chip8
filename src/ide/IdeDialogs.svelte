@@ -3,7 +3,7 @@
   import { shortcuts } from "./utils/shortcuts.ts";
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
-  import ListBox from "./ui/ListBox.svelte";
+  import DefinitionList from "./ui/DefinitionList.svelte";
   import { language, translate } from "./utils/language.ts";
   import type { FileEntry } from "./utils/file-storage.ts";
 
@@ -35,13 +35,17 @@
     onCreateFolder: () => void;
   } = $props();
 
-  async function enterDirectory(path: string) {
-    await onNavigateDirectory(path);
-    await tick();
+  export function focusOpenFileEntry() {
     (
       openFileDialog.querySelector<HTMLElement>("[data-file-entry]") ??
       openFileDialog.querySelector<HTMLElement>("[data-new-folder]")
     )?.focus();
+  }
+
+  async function enterDirectory(path: string) {
+    await onNavigateDirectory(path);
+    await tick();
+    focusOpenFileEntry();
   }
 
   function moveFileFocus(event: KeyboardEvent) {
@@ -227,6 +231,7 @@
 
 <Dialog
   className="about-dialog"
+  size="compact"
   labelledBy="about-dialog-title"
   title="TinyC8 IDE"
   footer={aboutFooter}
@@ -240,7 +245,7 @@
   footer={shortcutsFooter}
   bind:element={shortcutsDialog}
 >
-  <ListBox>
+  <DefinitionList>
     {#each Object.values(shortcuts) as shortcut}
       <div>
         <dt>{translate($language, shortcut.labelKey)}</dt>
@@ -251,7 +256,7 @@
       <dt>{translate($language, "closeMenusOrDialog")}</dt>
       <dd><kbd>Esc</kbd></dd>
     </div>
-  </ListBox>
+  </DefinitionList>
 </Dialog>
 
 <style>
