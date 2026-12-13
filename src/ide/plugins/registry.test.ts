@@ -163,12 +163,17 @@ describe("plugin registry", () => {
       fileExtensions: [".js"],
       highlight: (text) => [{ text, kind: "string" }],
     });
-    const registry = createPluginRegistry([chip8, javascript], {});
-    expect(registry.pluginForFile("")).toBe(chip8);
-    expect(registry.pluginForFile("/home/test.C8")).toBe(chip8);
-    expect(registry.pluginForFile("/home/test.JS")).toBe(javascript);
-    expect(registry.pluginForFile("/home.js/test")).toBeUndefined();
-    expect(registry.pluginForFile("/home/test.txt")).toBeUndefined();
+    const assembly = plugin("assembly", { fileExtensions: [".tc8"] });
+    const registry = createPluginRegistry([chip8, assembly, javascript], {});
+    expect(registry.pluginsForFile("")).toEqual([chip8, assembly]);
+    expect(registry.pluginsForFile("/home/test.TC8")).toEqual([
+      chip8,
+      assembly,
+    ]);
+    expect(registry.pluginsForFile("/home/test.C8")).toEqual([chip8]);
+    expect(registry.pluginsForFile("/home/test.JS")).toEqual([javascript]);
+    expect(registry.pluginsForFile("/home.js/test")).toEqual([]);
+    expect(registry.pluginsForFile("/home/test.txt")).toEqual([]);
     expect(registry.highlightSource("source", "/home/TEST.JS")).toEqual([
       { text: "source", kind: "string" },
     ]);
@@ -184,13 +189,44 @@ describe("plugin registry", () => {
     });
     expect(() =>
       createPluginRegistry(
+        [plugin("one", { fileExtensions: [".js", ".js"] })],
+        {},
+      ),
+    ).toThrow("Duplicate plugin file extension");
+  });
+
+  it("rejects conflicting editor providers and Run handlers for an extension", () => {
+    const highlighter = (text: string) => [{ text }];
+    expect(() =>
+      createPluginRegistry(
         [
-          plugin("one", { fileExtensions: [".js"] }),
-          plugin("two", { fileExtensions: [".js"] }),
+          plugin("one", { fileExtensions: [".tc8"], highlight: highlighter }),
+          plugin("two", { fileExtensions: [".tc8"], highlight: highlighter }),
         ],
         {},
       ),
-    ).toThrow("duplicate plugin file extension");
+    ).toThrow("Conflicting editor providers for .tc8");
+    const labels = { editor: "tinyc8Editor", source: "sourceEditor" } as const;
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", { fileExtensions: [".tc8"], editorLabels: labels }),
+          plugin("two", { fileExtensions: [".tc8"], editorLabels: labels }),
+        ],
+        {},
+      ),
+    ).toThrow("Conflicting editor providers for .tc8");
+    const runner = () => ({ commands: [], runFile: () => {} });
+    const registry = createPluginRegistry(
+      [
+        plugin("one", { fileExtensions: [".tc8"], create: runner }),
+        plugin("two", { fileExtensions: [".tc8"], create: runner }),
+      ],
+      {},
+    );
+    expect(() => registry.createPlugins(context)).toThrow(
+      "Multiple Run handlers for .tc8",
+    );
   });
 
   it("retries only failed plugin initialization and deduplicates concurrent calls", async () => {

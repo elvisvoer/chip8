@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
-import { createTestContext } from "./test-context.ts";
-import { compileSource } from "./compile.ts";
+import { createTestContext } from "../test-context.ts";
+import { compileSource } from "../tinyc8-compiler/compile.ts";
 
-vi.mock("./compiler-client.ts", () => ({
-  createCompiler: () => async (source: string) => compileSource(source),
+vi.mock("../tinyc8-compiler/compiler-client.ts", () => ({
+  compile: async (source: string) => compileSource(source),
 }));
 
 describe("CHIP-8 run in a new tab", () => {

@@ -1,7 +1,7 @@
 {
   "name": "chip8",
   "version": "1.0.0",
-  "description": "Runs CHIP-8 programs in the IDE or a new tab and displays their compiled assembly.",
+  "description": "Runs CHIP-8 programs in the IDE or a new tab.",
   "permissions": {
     "static-fs": true
   }

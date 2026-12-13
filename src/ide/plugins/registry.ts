@@ -13,8 +13,7 @@ export function createPluginRegistry(
   const registeredPanelIds = new Set<string>(["errors"]);
   const registeredPluginNames = new Set<string>();
   let editorFileExtension: string | undefined;
-  const filePlugins = new Map<string, IdePlugin>();
-  let defaultFilePlugin: IdePlugin | undefined;
+  const filePlugins = new Map<string, IdePlugin[]>();
 
   for (const plugin of plugins) {
     validatePluginManifest(plugin.manifest);
@@ -23,12 +22,24 @@ export function createPluginRegistry(
     }
     registeredPluginNames.add(plugin.manifest.name);
     for (const extension of plugin.fileExtensions ?? []) {
-      if (!/^\.[a-z0-9]+$/.test(extension) || filePlugins.has(extension)) {
-        throw new Error(
-          `Invalid or duplicate plugin file extension: ${extension}`,
-        );
+      if (!/^\.[a-z0-9]+$/.test(extension)) {
+        throw new Error(`Invalid plugin file extension: ${extension}`);
       }
-      filePlugins.set(extension, plugin);
+      const matches = filePlugins.get(extension) ?? [];
+      if (matches.includes(plugin)) {
+        throw new Error(`Duplicate plugin file extension: ${extension}`);
+      }
+      if (
+        matches.some(
+          (other) =>
+            (other.highlight && plugin.highlight) ||
+            (other.editorLabels && plugin.editorLabels),
+        )
+      ) {
+        throw new Error(`Conflicting editor providers for ${extension}`);
+      }
+      matches.push(plugin);
+      filePlugins.set(extension, matches);
     }
     if (plugin.defaultFileExtension !== undefined) {
       if (editorFileExtension !== undefined) {
@@ -40,7 +51,6 @@ export function createPluginRegistry(
         );
       }
       editorFileExtension = plugin.defaultFileExtension;
-      defaultFilePlugin = plugin;
     }
     for (const panel of plugin.panels ?? []) {
       if (registeredPanelIds.has(panel.id)) {
@@ -58,7 +68,9 @@ export function createPluginRegistry(
 
   if (
     editorFileExtension !== undefined &&
-    filePlugins.get(editorFileExtension) !== defaultFilePlugin
+    !filePlugins
+      .get(editorFileExtension)
+      ?.some((plugin) => plugin.defaultFileExtension === editorFileExtension)
   ) {
     throw new Error("Default file extension must be registered by its plugin");
   }
@@ -70,13 +82,13 @@ export function createPluginRegistry(
   );
   const initializations = new Map<IdePlugin, Promise<void>>();
 
-  function pluginForFile(path: string) {
+  function pluginsForFile(path: string): readonly IdePlugin[] {
     if (!path) {
-      return defaultFilePlugin;
+      return filePlugins.get(editorFileExtension ?? "") ?? [];
     }
     const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
     const dot = name.lastIndexOf(".");
-    return dot < 0 ? undefined : filePlugins.get(name.slice(dot));
+    return dot < 0 ? [] : (filePlugins.get(name.slice(dot)) ?? []);
   }
 
   function initializePlugin(plugin: IdePlugin): Promise<void> {
@@ -100,9 +112,11 @@ export function createPluginRegistry(
     pluginPanels,
     pluginShortcuts,
     defaultFileExtension: editorFileExtension ?? "",
-    pluginForFile,
+    pluginsForFile,
     highlightSource(source: string, path = "") {
-      const highlight = pluginForFile(path)?.highlight;
+      const highlight = pluginsForFile(path).find(
+        (plugin) => plugin.highlight,
+      )?.highlight;
       return highlight ? highlight(source) : [{ text: source }];
     },
     editorLabels(path: string): {
@@ -110,7 +124,8 @@ export function createPluginRegistry(
       source: TranslationKey;
     } {
       return (
-        pluginForFile(path)?.editorLabels ?? {
+        pluginsForFile(path).find((plugin) => plugin.editorLabels)
+          ?.editorLabels ?? {
           editor: "plainTextEditor",
           source: "plainTextSourceEditor",
         }
@@ -141,7 +156,7 @@ export function createPluginRegistry(
       }
     },
     createPlugins(context: PluginContext) {
-      return plugins.map((plugin) => {
+      const instances = plugins.map((plugin) => {
         const instance = plugin.create(context);
         const definitions = plugin.panels ?? [];
         const panels = instance.panels ?? [];
@@ -172,6 +187,17 @@ export function createPluginRegistry(
         }
         return { ...instance, commands, definition: plugin };
       });
+      for (const [extension, definitions] of filePlugins) {
+        if (
+          instances.filter(
+            (instance) =>
+              instance.runFile && definitions.includes(instance.definition),
+          ).length > 1
+        ) {
+          throw new Error(`Multiple Run handlers for ${extension}`);
+        }
+      }
+      return instances;
     },
   };
 }

@@ -17,6 +17,7 @@ export function createCompiler() {
     for (const request of pending.values()) {
       request.reject(error);
     }
+
     pending.clear();
   }
 
@@ -85,3 +86,5 @@ export function createCompiler() {
       }
     });
 }
+
+export const compile = createCompiler();

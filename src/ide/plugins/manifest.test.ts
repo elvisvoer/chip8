@@ -3,11 +3,13 @@ import { plugins } from "./index.ts";
 import { validatePluginManifest } from "./manifest.ts";
 import chip8Manifest from "./chip8/manifest.json";
 import javascriptManifest from "./javascript/manifest.json";
+import tinyc8ToAsmManifest from "./tinyc8-to-asm/manifest.json";
 
 describe("plugin manifests", () => {
   it("registers the manifest from each plugin", () => {
     expect(plugins.map((plugin) => plugin.manifest)).toEqual([
       chip8Manifest,
+      tinyc8ToAsmManifest,
       javascriptManifest,
     ]);
   });

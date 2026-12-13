@@ -1,0 +1,6 @@
+{
+  "name": "tinyc8-to-asm",
+  "version": "1.0.0",
+  "description": "Compiles TinyC8 programs to CHIP-8 assembly.",
+  "permissions": {}
+}

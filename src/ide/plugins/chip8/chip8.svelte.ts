@@ -1,17 +1,12 @@
 import { isRomHash, romToHash } from "./run.ts";
-import { compileForCommand } from "./compile-command.ts";
-import { createCompiler } from "./compiler-client.ts";
+import { compileForCommand } from "../tinyc8-compiler/compile-command.ts";
+import { compile } from "../tinyc8-compiler/compiler-client.ts";
 import {
   defineShortcut,
   functionKey,
   withoutAlt,
 } from "../../shortcut-definitions.ts";
 import EmulatorPanel from "./EmulatorPanel.svelte";
-import {
-  assemblyPanel,
-  assemblyShortcuts,
-  createAssembly,
-} from "./assembly.svelte.ts";
 import manifest from "./manifest.json";
 import { highlightTinyC8 } from "./highlight.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
@@ -48,14 +43,11 @@ export const chip8Plugin = {
     matches: isRomHash,
     load: () => import("./EmulatorView.svelte"),
   },
-  panels: [emulatorPanel, assemblyPanel],
-  shortcuts: { ...shortcuts, ...assemblyShortcuts },
+  panels: [emulatorPanel],
+  shortcuts,
   create(context: PluginContext) {
     let isPanelVisible = $state(context.initialVisibility(emulatorPanel.id));
     let runningRom = $state.raw<Uint8Array | null>(null);
-    const compile = createCompiler();
-    const assembly = createAssembly(context, compile);
-
     return {
       panels: [
         {
@@ -70,7 +62,6 @@ export const chip8Plugin = {
             isPanelVisible = false;
           },
         },
-        ...assembly.panels,
       ],
       commands: [
         {
@@ -121,7 +112,6 @@ export const chip8Plugin = {
             }
           },
         },
-        ...assembly.commands,
       ],
       async runFile() {
         const result = await compileForCommand(context, compile);

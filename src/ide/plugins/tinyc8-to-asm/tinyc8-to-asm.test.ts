@@ -1,31 +1,54 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
-import { createTestContext } from "./test-context.ts";
-import { compileSource } from "./compile.ts";
+import { createTestContext } from "../test-context.ts";
+import { compileSource } from "../tinyc8-compiler/compile.ts";
+import { createPluginRegistry } from "../registry.ts";
+import { tinyc8ToAsmPlugin } from "./tinyc8-to-asm.svelte.ts";
 
-vi.mock("./compiler-client.ts", () => ({
-  createCompiler: () => async (source: string) => compileSource(source),
+vi.mock("../tinyc8-compiler/compiler-client.ts", () => ({
+  compile: async (source: string) => compileSource(source),
 }));
 
-describe("CHIP-8 assembly", () => {
+describe("TinyC8 to assembly plugin", () => {
+  it("compiles assembly independently for TinyC8 files", async () => {
+    const registry = createPluginRegistry([tinyc8ToAsmPlugin], {});
+    expect(registry.pluginsForFile("/test.tc8")).toEqual([tinyc8ToAsmPlugin]);
+    expect(registry.pluginsForFile("/test.js")).toEqual([]);
+    const context = createTestContext(() => "V0 = 0x01;");
+    const [instance] = registry.createPlugins(context);
+    expect(instance.panels?.[0].panel.id).toBe("asm");
+    await instance.commands
+      .find((command) => command.id === "compile-asm")!
+      .execute();
+    expect(instance.panels?.[0].content).toContain("V0 := 0x01");
+    expect(context.showPanel).toHaveBeenCalledWith("asm");
+  });
+
   it("registers commands that compile, show, hide and preserve the panel", async () => {
     let source = "V0 = 0x01;";
     const context = createTestContext(
       () => source,
       () => true,
     );
-    const plugin = createPlugins(context).find((candidate) =>
+    const instances = createPlugins(context);
+    const plugin = instances.find((candidate) =>
       candidate.panels?.some((panel) => panel.panel.id === "asm"),
     )!;
     const panel = plugin.panels?.find(
       (candidate) => candidate.panel.id === "asm",
     );
-    const emulator = plugin.panels?.find(
+    const emulatorPlugin = instances.find((candidate) =>
+      candidate.panels?.some(
+        (candidatePanel) => candidatePanel.panel.id === "emulator",
+      ),
+    )!;
+    const emulator = emulatorPlugin.panels?.find(
       (candidate) => candidate.panel.id === "emulator",
     );
     if (!panel || !emulator) {
       throw new Error("Assembly panel was not registered");
     }
+    expect(plugin).not.toBe(emulatorPlugin);
     const compile = plugin.commands.find(
       (command) => command.id === "compile-asm",
     )!;
@@ -59,7 +82,7 @@ describe("CHIP-8 assembly", () => {
     expect(panel.visible).toBe(true);
 
     source = "V0 = 0x02;";
-    await plugin.runFile!();
+    await emulatorPlugin.runFile!();
     expect(emulator.content).toEqual(Uint8Array.of(0x60, 0x02));
     expect(panel.content).toBe(previousOutput);
     emulator.close();

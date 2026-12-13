@@ -167,16 +167,18 @@ volumes. Declare shortcuts once in the plugin's `shortcuts` map; command
 instances refer to them by ID. Plugins can also provide a standalone URL-matched view, a default file extension,
 and a syntax highlighter that returns text tokens. A plugin registers its
 `fileExtensions` (lowercase, including the leading dot) to associate those
-files with its highlighter, editor labels, and `runFile` handler. Matching is
-case-insensitive, and at most one plugin may claim an extension. A plugin's
+files with its commands, highlighter, editor labels, and `runFile` handler.
+Matching is case-insensitive. Multiple plugins can support an extension, but
+at most one may provide its highlighter, editor labels, or Run handler. A plugin's
 `defaultFileExtension`, if provided, must be one it registered; untitled
 buffers use that plugin. Unmatched files use plain text and cannot be run.
-Run and View commands are available only for the matching plugin. Existing
+Run and View commands are available only for matching plugins. Existing
 panels remain open when the file type changes.
 If plugin initialization fails, opening a
 file picker retries it while keeping `/home` accessible. The CHIP-8 plugin in
-`src/ide/plugins/chip8/` provides the Run, Run in
-a new tab, and assembly compilation actions and their dockable panels.
+`src/ide/plugins/chip8/` provides the Run and Run in a new tab actions and the
+emulator panel. The `tinyc8-to-asm` plugin provides assembly compilation and
+the Assembly panel.
 The JavaScript plugin provides `.js` execution and the JS Console panel.
 Assembly highlighting uses text tokens rather than
 HTML; the standalone tab uses the plugin's shared emulator view. Plugins are

@@ -1,9 +1,14 @@
 import { chip8Plugin } from "./chip8/chip8.svelte.ts";
 import { javascriptPlugin } from "./javascript/javascript.svelte.ts";
+import { tinyc8ToAsmPlugin } from "./tinyc8-to-asm/tinyc8-to-asm.svelte.ts";
 import { createPluginRegistry } from "./registry.ts";
 import type { IdePlugin } from "./types.ts";
 
-export const plugins: readonly IdePlugin[] = [chip8Plugin, javascriptPlugin];
+export const plugins: readonly IdePlugin[] = [
+  chip8Plugin,
+  tinyc8ToAsmPlugin,
+  javascriptPlugin,
+];
 export type PluginPanelName = string;
 
 const volumeFiles = import.meta.glob("./*/*-volume.json", {
@@ -15,7 +20,7 @@ export const {
   pluginPanels,
   pluginShortcuts,
   defaultFileExtension,
-  pluginForFile,
+  pluginsForFile,
   highlightSource,
   editorLabels,
   standaloneView,

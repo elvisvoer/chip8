@@ -7,7 +7,7 @@
     createPlugins,
     defaultFileExtension,
     initializePlugins,
-    pluginForFile,
+    pluginsForFile,
   } from "./plugins/index.ts";
   import {
     language,
@@ -89,16 +89,17 @@
   });
   void ensurePluginsReady();
   void mountHome().catch(files.reportFileError);
-  let filePlugin = $derived(
-    plugins.find(
-      (plugin) => plugin.definition === pluginForFile(files.filePath),
+  let filePlugins = $derived(
+    plugins.filter((plugin) =>
+      pluginsForFile(files.filePath).includes(plugin.definition),
     ),
   );
-  let showRun = $derived(!filePlugin || !!filePlugin.runFile);
+  let filePlugin = $derived(filePlugins.find((plugin) => plugin.runFile));
+  let showRun = $derived(filePlugins.length === 0 || !!filePlugin);
   let pluginCommands = $derived(
-    [...(filePlugin?.commands ?? [])].sort(
-      (a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0),
-    ),
+    filePlugins
+      .flatMap((plugin) => plugin.commands)
+      .sort((a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0)),
   );
   const panelPlugins = plugins.flatMap((plugin) => plugin.panels ?? []);
 
