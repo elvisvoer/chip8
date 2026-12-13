@@ -139,6 +139,14 @@ test("opening a saved file confirms before discarding changes", async ({
   await page.keyboard.press("Control+Alt+Shift+O");
   await page
     .getByRole("listbox", { name: "Folder contents" })
+    .getByRole("option", { name: /first\.tc8/ })
+    .click();
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(editor).toHaveValue("V1 = 0x02;");
+
+  await page.keyboard.press("Control+Alt+Shift+O");
+  await page
+    .getByRole("listbox", { name: "Folder contents" })
     .getByRole("option", { name: /second\.tc8/ })
     .click();
   await page.getByRole("button", { name: "Open", exact: true }).click();
@@ -238,7 +246,7 @@ test("confirms before discarding edits or replacing an existing file", async ({
   await expect(editor).toHaveValue(/pictureData/);
 });
 
-test("opens read-only examples from the mounted examples folder", async ({
+test("reports an error when saving an opened read-only example", async ({
   page,
 }) => {
   const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
@@ -255,19 +263,22 @@ test("opens read-only examples from the mounted examples folder", async ({
   expect(example.length).toBeGreaterThan(0);
 
   await editor.fill(`${example}\n// my changes`);
-  await saveAs(page, "my-pong.tc8", "pong.tc8");
-  await expect(status).toContainText("my-pong.tc8");
+  await page.keyboard.press("Control+S");
+  await expect(status).toContainText("File operation failed");
+  await expect(status).toContainText("EROFS");
+  await expect(status).toContainText("/examples/pong.tc8");
+  await expect(status).toContainText("*");
+  await expect(editor).toHaveValue(`${example}\n// my changes`);
 
   await page.keyboard.press("Control+Alt+Shift+O");
   await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Up" }).click();
   await dialog.getByRole("option", { name: /^tinyc8/ }).click();
-  await expect(
-    dialog.getByRole("option", { name: /my-pong\.tc8/ }),
-  ).toBeVisible();
+  await expect(dialog).toContainText("This folder is empty.");
   await dialog.getByRole("button", { name: "Up" }).click();
   await dialog.getByRole("option", { name: /^examples/ }).click();
   await dialog.getByRole("option", { name: /^pong\.tc8/ }).click();
+  page.once("dialog", (confirmation) => confirmation.accept());
   await dialog.getByRole("button", { name: "Open", exact: true }).click();
   await expect(editor).toHaveValue(example);
 });

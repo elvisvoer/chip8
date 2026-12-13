@@ -30,7 +30,6 @@ describe("editor file storage", () => {
     await expect(openFile("program.tc8")).resolves.toEqual({
       path,
       contents: "LD V0, 1",
-      readOnly: false,
     });
   });
 
@@ -121,7 +120,6 @@ describe("editor file storage", () => {
     await expect(openFile("/examples/pong.tc8")).resolves.toEqual({
       path: "/examples/pong.tc8",
       contents: "// /base/pong.tc8",
-      readOnly: true,
     });
     await expect(saveFile("/examples/pong.tc8", "changed")).rejects.toThrow(
       expect.objectContaining({ code: "EROFS", path: "/examples/pong.tc8" }),

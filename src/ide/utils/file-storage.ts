@@ -128,13 +128,7 @@ export async function openFile(input: string) {
   if (typeof contents !== "string") {
     throw new TypeError("Expected text file contents.");
   }
-  let readOnly = false;
-  try {
-    fs.accessSync(filePath, fs.constants.W_OK);
-  } catch {
-    readOnly = true;
-  }
-  return { path: filePath, contents, readOnly };
+  return { path: filePath, contents };
 }
 
 export function saveFile(inputPath: string, contents: string): Promise<void> {

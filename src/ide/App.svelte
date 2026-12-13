@@ -428,10 +428,8 @@
     try {
       await tick();
       const file = await openFile(selectedFile);
-      // Read-only files (such as examples) are saved as new files.
-      filePath = file.readOnly ? undefined : file.path;
-      isUntitled = file.readOnly;
-      suggestedName = file.path.slice(file.path.lastIndexOf("/") + 1);
+      filePath = file.path;
+      isUntitled = false;
       source = file.contents;
       savedSource = file.contents;
       currentFile = fileDisplayName(file.path);
