@@ -58,8 +58,8 @@ Shortcuts are also shown in the menus and under
 **Help > Keyboard Shortcuts**.
 On desktop, click a menu to open it, then hover over other menus or submenus
 to switch between them.
-In the file selection dialog, use the arrow keys to select a file, Enter to
-open it, and Escape to cancel.
+In the file selection dialog, use folders and Up to browse,
+the arrow keys to select a file, Enter to open it, and Escape to cancel.
 
 Use **File > Preferences > Theme** to choose System, Dark, or Light. System is
 the default and follows your operating system's color theme. The choice is

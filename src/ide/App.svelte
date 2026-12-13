@@ -354,9 +354,10 @@
     }
     if (shown) {
       await tick();
-      openFileDialog
-        .querySelector<HTMLElement>("[data-file-entry], [data-new-folder]")
-        ?.focus();
+      (
+        openFileDialog.querySelector<HTMLElement>("[data-file-entry]") ??
+        openFileDialog.querySelector<HTMLElement>("[data-new-folder]")
+      )?.focus();
     }
   }
 

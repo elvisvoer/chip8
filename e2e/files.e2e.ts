@@ -99,6 +99,48 @@ test("the open dialog handles an empty file list without discarding edits", asyn
   await expect(editor).toBeFocused();
 });
 
+test("navigates folders and selects files with the keyboard", async ({
+  page,
+}) => {
+  await page.keyboard.press("Control+Alt+Shift+O");
+  const dialog = page.getByRole("dialog", { name: "Open file" });
+  await expect(dialog.getByRole("navigation")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await expect(dialog.getByText("/", { exact: true })).toBeVisible();
+  await dialog.getByRole("option", { name: /^examples/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    dialog.getByRole("option", { name: /^br8kout\.tc8/ }),
+  ).toBeFocused();
+  await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
+  const first = dialog.getByRole("option", { name: /^br8kout\.tc8/ });
+  const second = dialog.getByRole("option", { name: /^chip8-picture\.tc8/ });
+  await first.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(second).toBeFocused();
+  await expect(second).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.locator(".selected-file")).toContainText(
+    "chip8-picture.tc8",
+  );
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByRole("textbox", { name: "TinyC8 source editor" }),
+  ).toHaveValue(/pictureData/);
+});
+
+test("keeps folder navigation usable on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.keyboard.press("Control+Alt+Shift+O");
+  const dialog = page.getByRole("dialog", { name: "Open file" });
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await dialog.getByRole("option", { name: /^examples/ }).click();
+  await dialog.getByRole("option", { name: /^pong\.tc8/ }).click();
+  await dialog.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("status")).toContainText("/examples/pong.tc8");
+});
+
 test("opening a saved file confirms before discarding changes", async ({
   page,
 }) => {
