@@ -2,8 +2,8 @@
   import Button from "./ui/Button.svelte";
   import DefinitionList from "./ui/DefinitionList.svelte";
   import Dialog from "./ui/Dialog.svelte";
-  import { language, translate } from "./utils/language.ts";
-  import { shortcuts } from "./utils/shortcuts.ts";
+  import { language, translate } from "./language.ts";
+  import { shortcuts } from "./shortcuts.ts";
 
   let { element = $bindable() }: { element: HTMLDialogElement } = $props();
 </script>

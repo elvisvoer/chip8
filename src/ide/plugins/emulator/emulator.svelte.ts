@@ -1,9 +1,9 @@
-import { compileProgram } from "../../utils/run.ts";
+import { compileProgram } from "../../run.ts";
 import {
   defineShortcut,
   functionKey,
   withoutAlt,
-} from "../../utils/shortcut-definitions.ts";
+} from "../../shortcut-definitions.ts";
 import EmulatorPanel from "./EmulatorPanel.svelte";
 import type { IdePlugin, PluginContext } from "../types.ts";
 

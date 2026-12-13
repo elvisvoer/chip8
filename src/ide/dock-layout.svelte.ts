@@ -10,7 +10,7 @@ import {
   type PanelLocation,
   type PanelName,
   type WorkspaceState,
-} from "./utils/workspace-state.ts";
+} from "./workspace-state.ts";
 
 export function createDockLayout(
   isVisible: (panel: PanelName) => boolean,

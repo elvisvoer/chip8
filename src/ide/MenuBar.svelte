@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { shortcuts, type ShortcutName } from "./utils/shortcuts.ts";
-  import type { Theme } from "./utils/theme.ts";
-  import type { Language } from "./utils/language.ts";
-  import { language, translate } from "./utils/language.ts";
+  import { shortcuts, type ShortcutName } from "./shortcuts.ts";
+  import type { Theme } from "./theme.ts";
+  import type { Language } from "./language.ts";
+  import { language, translate } from "./language.ts";
   import MenuItem from "./ui/MenuItem.svelte";
   import Menu from "./ui/Menu.svelte";
   import FileMenu from "./FileMenu.svelte";

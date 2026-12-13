@@ -3,12 +3,12 @@
   import { createDockLayout } from "./dock-layout.svelte.ts";
   import type { PanelPluginInstance } from "./plugins/types.ts";
   import type { PluginPanelName } from "./plugins/index.ts";
-  import { language, translate } from "./utils/language.ts";
+  import { language, translate } from "./language.ts";
   import {
     saveWorkspaceState,
     type PanelName,
     type WorkspaceState,
-  } from "./utils/workspace-state.ts";
+  } from "./workspace-state.ts";
   import Editor from "./Editor.svelte";
   import DockArea from "./DockArea.svelte";
   import DockPanel from "./DockPanel.svelte";

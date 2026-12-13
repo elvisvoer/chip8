@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { language, translate } from "./utils/language.ts";
-  import type { FileEntry } from "./utils/file-storage.ts";
+  import { language, translate } from "./language.ts";
+  import type { FileEntry } from "./file-storage.ts";
 
   let {
     fileEntries,

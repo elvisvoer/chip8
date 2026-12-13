@@ -12,21 +12,21 @@
     saveNewFile,
     saveFile,
     type FileEntry,
-  } from "./utils/file-storage.ts";
+  } from "./file-storage.ts";
   import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
-  import { shortcutAction } from "./utils/shortcuts.ts";
-  import { theme, type Theme } from "./utils/theme.ts";
+  import { shortcutAction } from "./shortcuts.ts";
+  import { theme, type Theme } from "./theme.ts";
   import {
     language,
     translate,
     type Language,
     type TranslationKey,
-  } from "./utils/language.ts";
+  } from "./language.ts";
   import {
     isPanelName,
     loadWorkspaceState,
     type PanelName,
-  } from "./utils/workspace-state.ts";
+  } from "./workspace-state.ts";
   import MenuBar from "./MenuBar.svelte";
   import AboutDialog from "./AboutDialog.svelte";
   import FilePickerDialog from "./FilePickerDialog.svelte";

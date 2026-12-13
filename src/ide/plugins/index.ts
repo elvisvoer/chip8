@@ -1,7 +1,7 @@
 import { assemblyPlugin } from "./assembly/assembly.svelte.ts";
 import { emulatorPlugin } from "./emulator/emulator.svelte.ts";
 import { runInNewTabPlugin } from "./run-in-new-tab/run-in-new-tab.ts";
-import type { ShortcutDefinition } from "../utils/shortcut-definitions.ts";
+import type { ShortcutDefinition } from "../shortcut-definitions.ts";
 import type {
   IdePlugin,
   PanelPluginInstance,

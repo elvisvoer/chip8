@@ -1,8 +1,8 @@
-import { compileProgram, romToHash } from "../../utils/run.ts";
+import { compileProgram, romToHash } from "../../run.ts";
 import {
   defineShortcut,
   withoutAlt,
-} from "../../utils/shortcut-definitions.ts";
+} from "../../shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
 const shortcuts = {

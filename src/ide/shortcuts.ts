@@ -1,4 +1,4 @@
-import { pluginShortcuts } from "../plugins/index.ts";
+import { pluginShortcuts } from "./plugins/index.ts";
 import {
   altShift,
   defineShortcut,

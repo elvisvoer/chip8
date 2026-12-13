@@ -1,6 +1,6 @@
 <script lang="ts">
   import EmulatorDisplay from "./EmulatorDisplay.svelte";
-  import { romFromHash } from "./utils/run.ts";
+  import { romFromHash } from "./run.ts";
 
   let { rom: providedRom }: { rom?: Uint8Array } = $props();
   let romLoadResult = $derived.by(() => {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick, type Snippet } from "svelte";
   import Button from "./Button.svelte";
-  import { language, translate } from "../utils/language.ts";
+  import { language, translate } from "../language.ts";
 
   let {
     variant,

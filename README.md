@@ -41,7 +41,7 @@ const source = staticFs.readFileSync("/examples/hello.tc8", "utf8");
 ```
 
 The browser app includes a TinyC8 editor. The bundled `.tc8` example programs
-are listed in `src/ide/utils/examples.json` and mounted read-only at
+are listed in `src/ide/examples.json` and mounted read-only at
 `/examples` through `StaticFsBackend`; open them with **File > Open file**.
 Saving an opened example reports an error because `/examples` is read-only;
 use **File > Save as** to save an editable copy.

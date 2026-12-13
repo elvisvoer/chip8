@@ -6,8 +6,8 @@ import {
   fs,
   mount,
   type StaticFsFetcher,
-} from "../../lib/fs/index.ts";
-import path from "../../lib/path.ts";
+} from "../lib/fs/index.ts";
+import path from "../lib/path.ts";
 import examples from "./examples.json";
 
 export const fileStorageRoot = "/home";

@@ -1,5 +1,5 @@
-import { compileAsm } from "../../chip8/asm/assembler.ts";
-import { compileTinyC8ToAsm } from "../../chip8/tinyc8/compiler.ts";
+import { compileAsm } from "../chip8/asm/assembler.ts";
+import { compileTinyC8ToAsm } from "../chip8/tinyc8/compiler.ts";
 
 const maxRomSize = 4096 - 0x200;
 
