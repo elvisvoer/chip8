@@ -93,8 +93,9 @@ export async function saveNewFile(
   name: string,
   contents: string,
   confirmReplacement: () => boolean,
+  parentDirectory = fileStorageRoot,
 ): Promise<string | null> {
-  const filePath = getChildPath(name, fileStorageRoot);
+  const filePath = getChildPath(name, parentDirectory);
   await mountHome();
   let exists = false;
   try {

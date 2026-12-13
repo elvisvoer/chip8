@@ -45,7 +45,7 @@ test("creates, saves, and opens files after reload", async ({ page }) => {
   await editor.fill("clear();");
   await expect(status).toContainText("untitled (1) *");
   await page.getByRole("button", { name: "File", exact: true }).click();
-  const save = page.getByRole("menuitem", { name: /^Save/ });
+  const save = page.getByRole("menuitem", { name: /^Save Ctrl/ });
   await expect(save).toHaveAttribute("aria-keyshortcuts", "Control+S Meta+S");
   page.once("dialog", (dialog) => {
     expect(dialog.defaultValue()).toBe("untitled (1).tc8");
@@ -262,7 +262,9 @@ test("confirms before discarding edits or replacing an existing file", async ({
   await page.keyboard.press("Control+S");
   await replacementDismissed;
   await page.getByRole("button", { name: "File", exact: true }).click();
-  await expect(page.getByRole("menuitem", { name: /^Save/ })).toBeEnabled();
+  await expect(
+    page.getByRole("menuitem", { name: /^Save Ctrl/ }),
+  ).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(editor).toHaveValue("replacement content");
 
@@ -331,6 +333,94 @@ test("reports an error when saving an opened read-only example", async ({
   page.once("dialog", (confirmation) => confirmation.accept());
   await dialog.getByRole("button", { name: "Open", exact: true }).click();
   await expect(editor).toHaveValue(example);
+});
+
+test("saves an example as a copy in a chosen folder", async ({ page }) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  const status = page.getByRole("status");
+  await openExample(page, "pong.tc8");
+  const original = await editor.inputValue();
+  await editor.fill(`${original}\n// copy`);
+
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  const saveAsItem = page.getByRole("menuitem", { name: /^Save as/ });
+  await expect(saveAsItem).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Control+Shift+S Meta+Shift+S",
+  );
+  await saveAsItem.click();
+  const dialog = page.getByRole("dialog", { name: "Save as" });
+  await expect(dialog.getByText("/home", { exact: true })).toBeVisible();
+  const filename = dialog.getByRole("textbox", { name: "File name:" });
+  await expect(filename).toHaveValue("pong.tc8");
+  await filename.fill("../invalid.tc8");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("valid filename");
+  await page.keyboard.press("Escape");
+  await expect(status).toContainText("/examples/pong.tc8 *");
+
+  await page.keyboard.press("Control+Shift+S");
+  await expect(dialog.getByText("/home", { exact: true })).toBeVisible();
+  page.once("dialog", (prompt) => prompt.accept("copies"));
+  await dialog.getByRole("button", { name: "New folder" }).click();
+  await dialog.getByRole("option", { name: /^copies/ }).click();
+  await filename.fill("copy.tc8");
+  await filename.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(editor).toBeFocused();
+  await expect(status).toContainText("copies/copy.tc8");
+  await expect(status).not.toContainText("*");
+
+  await editor.fill("changed copy");
+  await page.keyboard.press("Control+S");
+  await expect(status).toContainText("File saved");
+  await page.reload();
+  await openExample(page, "pong.tc8");
+  await expect(editor).toHaveValue(original);
+  await page.keyboard.press("Control+Alt+Shift+O");
+  const openDialog = page.getByRole("dialog", { name: "Open file" });
+  await openDialog.getByRole("button", { name: "Up" }).click();
+  await openDialog.getByRole("option", { name: /^home/ }).click();
+  await openDialog.getByRole("option", { name: /^copies/ }).click();
+  await openDialog.getByRole("option", { name: /^copy\.tc8/ }).dblclick();
+  await expect(editor).toHaveValue("changed copy");
+});
+
+test("save as confirms replacement and preserves the original on cancellation", async ({
+  page,
+}) => {
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  const status = page.getByRole("status");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  await editor.fill("original");
+  await saveAs(page, "original.tc8");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  await editor.fill("destination");
+  await saveAs(page, "destination.tc8");
+
+  await page.keyboard.press("Control+Shift+S");
+  const dialog = page.getByRole("dialog", { name: "Save as" });
+  await dialog.getByRole("option", { name: /^original\.tc8/ }).click();
+  const dismissed = new Promise<void>((resolve) => {
+    page.once("dialog", async (confirmation) => {
+      await confirmation.dismiss();
+      resolve();
+    });
+  });
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await dismissed;
+  await expect(
+    dialog.getByRole("button", { name: "Save", exact: true }),
+  ).toBeEnabled();
+  await expect(dialog).toBeVisible();
+  await expect(status).toContainText("destination.tc8");
+  page.once("dialog", (confirmation) => confirmation.accept());
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(status).toContainText("original.tc8");
+  await page.keyboard.press("Control+Alt+Shift+O");
+  await page.getByRole("option", { name: /^original\.tc8/ }).dblclick();
+  await expect(editor).toHaveValue("destination");
 });
 
 test("reports invalid filenames", async ({ page }) => {

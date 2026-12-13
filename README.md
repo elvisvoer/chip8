@@ -43,19 +43,23 @@ const source = staticFs.readFileSync("/examples/hello.tc8", "utf8");
 The browser app includes a TinyC8 editor. The bundled `.tc8` example programs
 are listed in `src/ide/utils/examples.json` and mounted read-only at
 `/examples` through `StaticFsBackend`; open them with **File > Open file**.
-Saving an opened example reports an error because `/examples` is read-only.
+Saving an opened example reports an error because `/examples` is read-only;
+use **File > Save as** to save an editable copy.
 Use
 **File > New file** to create an untitled buffer (`untitled (1)`, `untitled (2)`,
 and so on), **File > Open file** to browse folders from `/` and choose a file,
 and **File > Save** to save changes. Saving an untitled buffer prompts for a
 filename and creates it in `/home`, regardless of the folder currently being
-browsed. The picker can create folders. Existing files are replaced only after
+browsed. **File > Save as** opens a picker at `/home` to choose a filename and
+destination for a copy, which becomes the current file. `/home` is browser
+storage, not the host computer's home directory. The picker can create folders.
+Existing files are replaced only after
 confirmation; unsaved changes prompt for confirmation before switching files.
 Files outside `/home` are held in memory unless another backend is mounted.
 Use **Edit > Toggle Comment** to
 comment or uncomment the current line or selected lines. Keyboard shortcuts are
 **Ctrl/Cmd+Alt+Shift+N** for a new file, **Ctrl/Cmd+Alt+Shift+O** to open a
-saved file, **Ctrl/Cmd+S** to save,
+saved file, **Ctrl/Cmd+S** to save, **Ctrl/Cmd+Shift+S** to save as,
 **Ctrl/Cmd+/** to toggle comments,
 **Ctrl/Cmd+Enter** to run, **Ctrl/Cmd+Shift+Enter** to run in a new tab,
 **Ctrl/Cmd+Shift+F9** to compile to Chip8 assembly,

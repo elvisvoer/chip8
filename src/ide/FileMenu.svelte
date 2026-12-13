@@ -12,6 +12,7 @@
     onNewFile,
     onOpenFile,
     onSaveFile,
+    onSaveAs,
     fileBusy,
     currentTheme,
     currentLanguage,
@@ -26,6 +27,7 @@
     onNewFile: () => void;
     onOpenFile: () => void;
     onSaveFile: () => void;
+    onSaveAs: () => void;
     fileBusy: boolean;
     currentTheme: Theme;
     currentLanguage: Language;
@@ -147,6 +149,15 @@
   >
     <span>{shortcutLabel("save-file")}</span><kbd>
       {shortcuts["save-file"].keys}
+    </kbd>
+  </MenuItem>
+  <MenuItem
+    disabled={fileBusy}
+    aria-keyshortcuts={shortcuts["save-as"].aria}
+    onclick={onSaveAs}
+  >
+    <span>{shortcutLabel("save-as")}</span><kbd>
+      {shortcuts["save-as"].keys}
     </kbd>
   </MenuItem>
   <div

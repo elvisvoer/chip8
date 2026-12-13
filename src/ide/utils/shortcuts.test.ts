@@ -27,7 +27,11 @@ describe("menu shortcuts", () => {
     ],
     [{ key: "s", code: "KeyS" }, "save-file"],
     [{ key: "s", code: "KeyS", ctrlKey: false, metaKey: true }, "save-file"],
-    [{ key: "S", code: "KeyS", shiftKey: true }, undefined],
+    [{ key: "S", code: "KeyS", shiftKey: true }, "save-as"],
+    [
+      { key: "S", code: "KeyS", shiftKey: true, ctrlKey: false, metaKey: true },
+      "save-as",
+    ],
     [{ key: "P", code: "KeyP", altKey: true, shiftKey: true }, "preferences"],
     [{ key: "T", code: "KeyT", altKey: true, shiftKey: true }, "theme"],
     [{ key: "D", code: "KeyD", altKey: true, shiftKey: true }, "theme-dark"],
@@ -135,6 +139,7 @@ describe("menu shortcuts", () => {
       "Control+Alt+Shift+O Meta+Alt+Shift+O",
     ],
     ["save-file", "Ctrl/Cmd+S", "Control+S Meta+S"],
+    ["save-as", "Ctrl/Cmd+Shift+S", "Control+Shift+S Meta+Shift+S"],
     ["comment", "Ctrl/Cmd+/", "Control+/ Meta+/"],
     ["run-tab", "Ctrl/Cmd+Shift+Enter", "Control+Shift+Enter Meta+Shift+Enter"],
     [

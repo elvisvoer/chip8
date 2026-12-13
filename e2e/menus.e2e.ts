@@ -47,7 +47,12 @@ test("language preferences apply and persist", async ({ page, context }) => {
   await expect(
     page.getByRole("menuitem", { name: /^Deschide fișier/ }),
   ).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: /^Salvează/ })).toBeVisible();
+  await expect(
+    page.getByRole("menuitem", { name: /^Salvează Ctrl/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("menuitem", { name: /^Salvează ca/ }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await page
     .getByRole("textbox", { name: "Editor sursă TinyC8" })

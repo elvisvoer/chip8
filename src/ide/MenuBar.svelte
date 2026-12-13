@@ -18,6 +18,7 @@
     onNewFile,
     onOpenFile,
     onSaveFile,
+    onSaveAs,
     fileBusy,
     onComment,
     onToggleErrors,
@@ -33,6 +34,7 @@
     onNewFile: () => void;
     onOpenFile: () => void;
     onSaveFile: () => void;
+    onSaveAs: () => void;
     fileBusy: boolean;
     onComment: () => void;
     onToggleErrors: () => void;
@@ -138,6 +140,7 @@
     {onNewFile}
     {onOpenFile}
     {onSaveFile}
+    {onSaveAs}
     {fileBusy}
     {currentTheme}
     {currentLanguage}

@@ -22,6 +22,7 @@ const translations = {
     folderEntry: "Folder",
     fileEntry: "File",
     saveFile: "Save",
+    saveAs: "Save as",
     filenamePrompt: "Enter a filename:",
     invalidFilename: "Enter a valid filename without path separators.",
     replaceFile: 'Replace the existing file "{name}"?',
@@ -94,6 +95,7 @@ const translations = {
     folderEntry: "Dosar",
     fileEntry: "Fișier",
     saveFile: "Salvează",
+    saveAs: "Salvează ca",
     filenamePrompt: "Introdu un nume de fișier:",
     invalidFilename:
       "Introdu un nume de fișier valid, fără separatori de cale.",

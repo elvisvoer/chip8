@@ -12,10 +12,14 @@
     shortcutsDialog = $bindable(),
     openFileDialog = $bindable(),
     selectedFile = $bindable(),
+    saveName = $bindable(),
     fileEntries,
     currentDirectory,
     fileBusy,
+    pickerMode,
+    pickerError,
     onOpenFile,
+    onSaveAs,
     onCancelOpenFile,
     onNavigateDirectory,
     onNavigateUp,
@@ -25,10 +29,14 @@
     shortcutsDialog: HTMLDialogElement;
     openFileDialog: HTMLDialogElement;
     selectedFile: string;
+    saveName: string;
     fileEntries: FileEntry[];
     currentDirectory: string;
     fileBusy: boolean;
+    pickerMode: "open" | "save";
+    pickerError: string;
     onOpenFile: () => void;
+    onSaveAs: () => void;
     onCancelOpenFile: () => void;
     onNavigateDirectory: (path: string) => Promise<void>;
     onNavigateUp: () => void;
@@ -37,6 +45,9 @@
 
   export function focusOpenFileEntry() {
     (
+      (pickerMode === "save"
+        ? openFileDialog.querySelector<HTMLElement>("[data-save-name]")
+        : null) ??
       openFileDialog.querySelector<HTMLElement>("[data-file-entry]") ??
       openFileDialog.querySelector<HTMLElement>("[data-new-folder]")
     )?.focus();
@@ -76,8 +87,22 @@
               ),
             );
     entries[next].focus();
-    const entry = fileEntries[next];
+    selectEntry(fileEntries[next]);
+  }
+
+  function selectEntry(entry: FileEntry) {
     selectedFile = entry.kind === "file" ? entry.path : "";
+    if (pickerMode === "save" && entry.kind === "file") {
+      saveName = entry.name;
+    }
+  }
+
+  function submitFile() {
+    if (pickerMode === "save") {
+      onSaveAs();
+    } else {
+      onOpenFile();
+    }
   }
 </script>
 
@@ -93,10 +118,10 @@
   <Button
     variant="inverted"
     type="button"
-    disabled={fileBusy || !selectedFile}
-    onclick={onOpenFile}
+    disabled={fileBusy || (pickerMode === "open" && !selectedFile)}
+    onclick={submitFile}
   >
-    {translate($language, "open")}
+    {translate($language, pickerMode === "save" ? "saveFile" : "open")}
   </Button>
 {/snippet}
 
@@ -119,7 +144,7 @@
 <Dialog
   className="open-file-dialog"
   labelledBy="open-file-dialog-title"
-  title={translate($language, "openFile")}
+  title={translate($language, pickerMode === "save" ? "saveAs" : "openFile")}
   footer={openFileFooter}
   bind:element={openFileDialog}
 >
@@ -169,7 +194,7 @@
                   if (entry.kind === "directory") {
                     void enterDirectory(entry.path);
                   } else {
-                    selectedFile = entry.path;
+                    selectEntry(entry);
                   }
                 }}
                 onkeydown={(event) => {
@@ -180,14 +205,14 @@
                     !fileBusy
                   ) {
                     event.preventDefault();
-                    selectedFile = entry.path;
-                    onOpenFile();
+                    selectEntry(entry);
+                    submitFile();
                   }
                 }}
                 ondblclick={() => {
                   if (entry.kind === "file" && !fileBusy) {
-                    selectedFile = entry.path;
-                    onOpenFile();
+                    selectEntry(entry);
+                    submitFile();
                   }
                 }}
               >
@@ -220,12 +245,33 @@
         {/if}
       </div>
     </div>
-    <div class="selected-file">
-      <span>{translate($language, "selectedFile")}</span>
-      <span class="selected-file-name">
-        {fileEntries.find((entry) => entry.path === selectedFile)?.name ?? ""}
-      </span>
-    </div>
+    {#if pickerMode === "save"}
+      <label class="selected-file">
+        <span>{translate($language, "selectedFile")}</span>
+        <input
+          class="selected-file-name"
+          data-save-name
+          bind:value={saveName}
+          disabled={fileBusy}
+          onkeydown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              onSaveAs();
+            }
+          }}
+        />
+      </label>
+      {#if pickerError}
+        <p role="alert">{pickerError}</p>
+      {/if}
+    {:else}
+      <div class="selected-file">
+        <span>{translate($language, "selectedFile")}</span>
+        <span class="selected-file-name">
+          {fileEntries.find((entry) => entry.path === selectedFile)?.name ?? ""}
+        </span>
+      </div>
+    {/if}
   </div>
 </Dialog>
 
@@ -365,6 +411,7 @@
     padding: 5px 8px;
     overflow: hidden;
     color: var(--theme-text);
+    background: var(--theme-panel-background);
     border: 1px solid var(--theme-control-border);
     border-radius: 4px;
     text-overflow: ellipsis;

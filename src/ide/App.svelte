@@ -53,6 +53,10 @@
   let fileEntries = $state<FileEntry[]>([]);
   let currentDirectory = $state(fileStorageRoot);
   let selectedFile = $state("");
+  let pickerMode = $state<"open" | "save">("open");
+  let saveName = $state("");
+  let pickerError = $state("");
+  let openDirectory = fileStorageRoot;
   let menuBar: {
     closeMenus: () => void;
     showPreferencesMenu: () => void;
@@ -146,6 +150,9 @@
         break;
       case "save-file":
         void saveCurrentFile();
+        break;
+      case "save-as":
+        void showSaveAsDialog();
         break;
       case "preferences":
         menuBar.showPreferencesMenu();
@@ -341,6 +348,9 @@
     let shown = false;
     try {
       await examplesReady;
+      pickerMode = "open";
+      currentDirectory = openDirectory;
+      pickerError = "";
       fileEntries = await listFiles(currentDirectory);
       selectedFile = "";
       await tick();
@@ -357,6 +367,88 @@
     }
   }
 
+  async function showSaveAsDialog() {
+    if (fileBusy || openFileDialog.open) {
+      return;
+    }
+    closeMenus();
+    if (!filePath && !isUntitled) {
+      status = translate($language, "noFileToSave");
+      isError = true;
+      return;
+    }
+    fileBusy = true;
+    let shown = false;
+    try {
+      await examplesReady;
+      pickerMode = "save";
+      currentDirectory = fileStorageRoot;
+      saveName = filePath
+        ? filePath.slice(filePath.lastIndexOf("/") + 1)
+        : suggestedName;
+      pickerError = "";
+      selectedFile = "";
+      fileEntries = await listFiles(currentDirectory);
+      await tick();
+      openFileDialog.showModal();
+      shown = true;
+    } catch (error) {
+      reportFileError(error);
+    } finally {
+      fileBusy = false;
+    }
+    if (shown) {
+      await tick();
+      ideDialogs.focusOpenFileEntry();
+    }
+  }
+
+  async function saveAsFile() {
+    if (fileBusy) {
+      return;
+    }
+    const filename = saveName.trim();
+    if (!isValidEntryName(filename)) {
+      pickerError = translate($language, "invalidFilename");
+      return;
+    }
+    fileBusy = true;
+    pickerError = "";
+    let saved = false;
+    try {
+      const contents = source;
+      const newPath = await saveNewFile(
+        filename,
+        contents,
+        () =>
+          window.confirm(
+            translate($language, "replaceFile").replace("{name}", filename),
+          ),
+        currentDirectory,
+      );
+      if (!newPath) {
+        return;
+      }
+      filePath = newPath;
+      isUntitled = false;
+      currentFile = fileDisplayName(newPath);
+      savedSource = contents;
+      status = translate($language, "fileSaved");
+      isError = false;
+      openFileDialog.close();
+      saved = true;
+    } catch (error) {
+      reportFileError(error);
+      pickerError = status;
+    } finally {
+      fileBusy = false;
+      if (saved) {
+        await tick();
+        editor.focus();
+      }
+    }
+  }
+
   async function navigateDirectory(directory: string) {
     if (fileBusy) {
       return;
@@ -365,6 +457,9 @@
     try {
       const entries = await listFiles(directory);
       currentDirectory = directory;
+      if (pickerMode === "open") {
+        openDirectory = directory;
+      }
       fileEntries = entries;
       selectedFile = "";
     } catch (error) {
@@ -489,6 +584,7 @@
     onNewFile={newFile}
     onOpenFile={showOpenFileDialog}
     onSaveFile={saveCurrentFile}
+    onSaveAs={showSaveAsDialog}
     {fileBusy}
     onComment={applyToggleComment}
     onToggleErrors={toggleErrors}
@@ -521,10 +617,14 @@
   bind:shortcutsDialog
   bind:openFileDialog
   bind:selectedFile
+  bind:saveName
   {fileEntries}
   {currentDirectory}
   {fileBusy}
+  {pickerMode}
+  {pickerError}
   onOpenFile={openSelectedFile}
+  onSaveAs={saveAsFile}
   onCancelOpenFile={cancelOpenFile}
   onNavigateDirectory={navigateDirectory}
   onNavigateUp={navigateUp}

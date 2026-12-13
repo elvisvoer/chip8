@@ -16,6 +16,12 @@ const coreShortcuts = {
     "S",
     withoutAlt((event) => !event.shiftKey && event.key.toLowerCase() === "s"),
   ),
+  "save-as": defineShortcut(
+    "saveAs",
+    "Save as",
+    "Shift+S",
+    withoutAlt((event) => event.shiftKey && event.key.toLowerCase() === "s"),
+  ),
   preferences: altShift("preferences", "Preferences", "P"),
   theme: altShift("theme", "Theme", "T"),
   language: altShift("language", "Language", "G"),
