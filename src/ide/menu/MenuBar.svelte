@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     shortcutAction,
+    shortcutAvailable,
     shortcuts,
     type ShortcutName,
   } from "../shortcuts.ts";
@@ -17,6 +18,7 @@
   let {
     errorsVisible,
     pluginCommands,
+    showRun,
     canRun,
     onRun,
     shortcutsBlocked,
@@ -34,6 +36,7 @@
   }: {
     errorsVisible: boolean;
     pluginCommands: PluginCommand[];
+    showRun: boolean;
     canRun: boolean;
     onRun: () => void;
     shortcutsBlocked: () => boolean;
@@ -51,6 +54,9 @@
   } = $props();
 
   let activeMenu = $state<MenuName | null>(null);
+  let activePluginCommands = $derived(
+    new Set(pluginCommands.map((command) => command.id)),
+  );
   let fileMenu: {
     reset: () => void;
     showPreferences: () => void;
@@ -167,7 +173,9 @@
       return;
     }
 
-    const shortcutName = shortcutAction(event);
+    const shortcutName = shortcutAction(event, (name) =>
+      shortcutAvailable(name, activePluginCommands, showRun),
+    );
     if (!shortcutName) {
       return;
     }
@@ -298,13 +306,15 @@
     onToggle={() => toggleMenu("run")}
     onHover={(event) => hoverMenu("run", event)}
   >
-    <MenuItem
-      aria-keyshortcuts={shortcuts.run.aria}
-      disabled={!canRun}
-      onclick={onRun}
-    >
-      <span>{shortcutLabel("run")}</span><kbd>{shortcuts.run.keys}</kbd>
-    </MenuItem>
+    {#if showRun}
+      <MenuItem
+        aria-keyshortcuts={shortcuts.run.aria}
+        disabled={!canRun}
+        onclick={onRun}
+      >
+        <span>{shortcutLabel("run")}</span><kbd>{shortcuts.run.keys}</kbd>
+      </MenuItem>
+    {/if}
     {#each pluginCommands.filter((command) => command.menu === "run") as command}
       <MenuItem
         aria-keyshortcuts={command.shortcut.aria}

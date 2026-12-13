@@ -77,6 +77,17 @@ export const shortcuts: typeof coreShortcuts &
 
 export type ShortcutName = keyof typeof shortcuts;
 
+export function shortcutAvailable(
+  name: ShortcutName,
+  activePluginCommands: ReadonlySet<string>,
+  showRun = true,
+): boolean {
+  return (
+    (name !== "run" || showRun) &&
+    (!Object.hasOwn(pluginShortcuts, name) || activePluginCommands.has(name))
+  );
+}
+
 // Function keys take precedence over physical-code matches on remapped keyboards.
 const matchingShortcuts = (
   Object.entries(shortcuts) as [ShortcutName, ShortcutDefinition][]
@@ -84,10 +95,13 @@ const matchingShortcuts = (
 
 export function shortcutAction(
   event: Parameters<ShortcutDefinition["matches"]>[0],
+  available: (name: ShortcutName) => boolean = () => true,
 ): ShortcutName | undefined {
   if (!(event.ctrlKey || event.metaKey)) {
     return undefined;
   }
 
-  return matchingShortcuts.find(([, shortcut]) => shortcut.matches(event))?.[0];
+  return matchingShortcuts.find(
+    ([name, shortcut]) => available(name) && shortcut.matches(event),
+  )?.[0];
 }

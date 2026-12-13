@@ -3,9 +3,21 @@
   import DefinitionList from "./ui/DefinitionList.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import { language, translate } from "./preferences/language.ts";
-  import { shortcuts } from "./shortcuts.ts";
+  import { shortcutAvailable, shortcuts } from "./shortcuts.ts";
+  import type { PluginCommand } from "./plugins/types.ts";
 
-  let { element = $bindable() }: { element: HTMLDialogElement } = $props();
+  let {
+    element = $bindable(),
+    pluginCommands,
+    showRun,
+  }: {
+    element: HTMLDialogElement;
+    pluginCommands: PluginCommand[];
+    showRun: boolean;
+  } = $props();
+  let activePluginCommands = $derived(
+    new Set(pluginCommands.map((command) => command.id)),
+  );
 </script>
 
 {#snippet footer()}
@@ -22,11 +34,13 @@
   bind:element
 >
   <DefinitionList>
-    {#each Object.values(shortcuts) as shortcut}
-      <div>
-        <dt>{translate($language, shortcut.labelKey)}</dt>
-        <dd><kbd>{shortcut.keys}</kbd></dd>
-      </div>
+    {#each Object.entries(shortcuts) as [name, shortcut]}
+      {#if shortcutAvailable(name, activePluginCommands, showRun)}
+        <div>
+          <dt>{translate($language, shortcut.labelKey)}</dt>
+          <dd><kbd>{shortcut.keys}</kbd></dd>
+        </div>
+      {/if}
     {/each}
     <div>
       <dt>{translate($language, "closeMenusOrDialog")}</dt>

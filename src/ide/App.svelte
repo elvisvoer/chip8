@@ -94,9 +94,12 @@
       (plugin) => plugin.definition === pluginForFile(files.filePath),
     ),
   );
-  const pluginCommands = plugins
-    .flatMap((plugin) => plugin.commands)
-    .sort((a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0));
+  let showRun = $derived(!filePlugin || !!filePlugin.runFile);
+  let pluginCommands = $derived(
+    [...(filePlugin?.commands ?? [])].sort(
+      (a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0),
+    ),
+  );
   const panelPlugins = plugins.flatMap((plugin) => plugin.panels ?? []);
 
   function handleEscape() {
@@ -179,6 +182,7 @@
     bind:this={menuBar}
     {errorsVisible}
     {pluginCommands}
+    {showRun}
     canRun={!!filePlugin?.runFile && !files.busy}
     onRun={() => filePlugin?.runFile?.()}
     shortcutsBlocked={() => openFileDialog.open}
@@ -229,4 +233,4 @@
   onCreateFolder={files.newFolder}
 />
 <AboutDialog bind:element={aboutDialog} />
-<ShortcutsDialog bind:element={shortcutsDialog} />
+<ShortcutsDialog bind:element={shortcutsDialog} {pluginCommands} {showRun} />

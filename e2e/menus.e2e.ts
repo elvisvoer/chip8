@@ -151,7 +151,6 @@ test("help lists each menu shortcut and opens by menu and keyboard", async ({
           "Emulator",
           "Errors",
           "Assembly",
-          "JS Console",
         ]);
       }
       for (let index = 0; index < (await renderedMenuItems.count()); index++) {

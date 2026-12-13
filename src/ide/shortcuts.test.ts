@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortcutAction, shortcuts } from "./shortcuts.ts";
+import { shortcutAction, shortcutAvailable, shortcuts } from "./shortcuts.ts";
 
 describe("menu shortcuts", () => {
   const base = {
@@ -125,6 +125,43 @@ describe("menu shortcuts", () => {
     [{ key: "Enter", code: "Enter", ctrlKey: false, metaKey: true }, "run"],
   ] as const)("maps %o to %s", (event, expected) => {
     expect(shortcutAction({ ...base, ...event })).toBe(expected);
+  });
+
+  it("only matches active plugin shortcuts while retaining core shortcuts", () => {
+    const active = new Set(["view-js-console"]);
+    const available = (name: string) => shortcutAvailable(name, active);
+    expect(
+      shortcutAction(
+        { ...base, key: "F9", code: "F9", shiftKey: true },
+        available,
+      ),
+    ).toBeUndefined();
+    expect(
+      shortcutAction(
+        { ...base, key: "A", code: "KeyA", altKey: true, shiftKey: true },
+        available,
+      ),
+    ).toBeUndefined();
+    expect(
+      shortcutAction(
+        { ...base, key: "F8", code: "F8", shiftKey: true },
+        available,
+      ),
+    ).toBe("view-errors");
+    expect(
+      shortcutAction({ ...base, key: "Enter", code: "Enter" }, available),
+    ).toBe("run");
+    expect(
+      shortcutAction({ ...base, key: "Enter", code: "Enter" }, (name) =>
+        shortcutAvailable(name, active, false),
+      ),
+    ).toBeUndefined();
+    expect(
+      shortcutAction(
+        { ...base, key: "J", code: "KeyJ", altKey: true, shiftKey: true },
+        available,
+      ),
+    ).toBe("view-js-console");
   });
 
   it.each([

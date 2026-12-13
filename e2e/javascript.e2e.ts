@@ -31,6 +31,9 @@ test("runs JavaScript files in the console and restores CHIP-8 routing", async (
 
   await page.keyboard.press("Control+Alt+Shift+N");
   editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: "Close JS Console" }).click();
+  await expect(panel).toBeHidden();
   await editor.fill("clear();");
   await editor.press("Control+Enter");
   await expect(page.getByLabel("CHIP-8 display")).toBeVisible();
@@ -39,6 +42,9 @@ test("runs JavaScript files in the console and restores CHIP-8 routing", async (
   await page.getByRole("option", { name: /example\.JS/ }).dblclick();
   editor = page.getByRole("textbox", { name: "JavaScript source editor" });
   await expect(editor).toHaveValue(/console\.log/);
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await item.click();
+  await expect(panel).toContainText('hello {"answer":42}');
   await editor.press("Control+Enter");
   await expect(panel).toContainText('hello {"answer":42}');
 });
@@ -100,12 +106,28 @@ test("selects the file plugin on save as and disables Run for unknown files", as
   await page.getByRole("button", { name: "Run", exact: true }).click();
   const run = page.getByRole("menuitem", { name: /^Run Ctrl/ });
   await expect(run).toBeDisabled();
-  await expect(
-    page.getByRole("menuitem", { name: /Compile to Chip8 asm/ }),
-  ).toBeVisible();
+  await expect(page.locator("#run-menu [role=menuitem] span")).toHaveText([
+    "Run",
+  ]);
+  await page.keyboard.press("Escape");
   await textEditor.press("Control+Enter");
+  await textEditor.press("Control+Shift+F9");
   await expect(page.locator("#emulator-panel")).toBeHidden();
   await expect(page.locator("#js-console-panel")).toBeHidden();
+  await expect(page.locator("#asm-panel")).toBeHidden();
+  await expect(page.locator("#errors-panel")).toBeHidden();
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await expect(
+    page.locator("#view-menu [role=menuitemcheckbox] span"),
+  ).toHaveText(["Errors"]);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Alt+Shift+J");
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(page.locator("#emulator-panel")).toBeHidden();
+  await expect(page.locator("#js-console-panel")).toBeHidden();
+  await page.keyboard.press("Control+Shift+F8");
+  await expect(page.getByRole("region", { name: "Errors" })).toBeVisible();
+  await page.keyboard.press("Control+Shift+F8");
 
   await textEditor.fill('console.log("extension changed")');
   await textEditor.press("Control+Shift+S");
@@ -118,10 +140,44 @@ test("selects the file plugin on save as and disables Run for unknown files", as
   await expect(jsEditor).toBeVisible();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(run).toBeEnabled();
+  await expect(page.locator("#run-menu [role=menuitem] span")).toHaveText([
+    "Run",
+  ]);
   await run.click();
   await expect(page.getByRole("region", { name: "JS Console" })).toContainText(
     "extension changed",
   );
+  await page.evaluate(() => {
+    window.open = () => {
+      document.body.dataset.popupAttempted = "true";
+      return null;
+    };
+  });
+  await jsEditor.press("Control+Shift+F9");
+  await jsEditor.press("Control+Shift+Enter");
+  await expect(page.locator("body")).not.toHaveAttribute(
+    "data-popup-attempted",
+  );
+  await expect(page.locator("#asm-panel")).toBeHidden();
+  await expect(page.locator("#errors-panel")).toBeHidden();
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await expect(
+    page.locator("#view-menu [role=menuitemcheckbox] span"),
+  ).toHaveText(["Errors", "JS Console"]);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Alt+Shift+A");
+  await page.keyboard.press("Control+Shift+F7");
+  await expect(page.locator("#asm-panel")).toBeHidden();
+  await expect(page.locator("#emulator-panel")).toBeHidden();
+  await page.keyboard.press("Control+Shift+Comma");
+  const shortcuts = page.getByRole("dialog", { name: "Keyboard Shortcuts" });
+  await expect(shortcuts).not.toContainText("Compile to Chip8 asm");
+  await expect(shortcuts).not.toContainText("Run in a new tab");
+  await expect(shortcuts).not.toContainText("Assembly");
+  await expect(shortcuts).not.toContainText("Emulator");
+  await expect(shortcuts).toContainText("JS Console");
+  await expect(shortcuts).toContainText("Errors");
+  await page.keyboard.press("Escape");
 
   await jsEditor.fill("clear();");
   await jsEditor.press("Control+Shift+S");
@@ -135,6 +191,29 @@ test("selects the file plugin on save as and disables Run for unknown files", as
   await saveAs.getByRole("textbox", { name: "File name:" }).fill("script.tc8");
   await saveAs.getByRole("button", { name: "Save", exact: true }).click();
   await expect(tinyEditor).toBeVisible();
+  await expect(page.getByRole("region", { name: "JS Console" })).toContainText(
+    "extension changed",
+  );
+  await page.keyboard.press("Control+Alt+Shift+J");
+  await expect(page.getByRole("region", { name: "JS Console" })).toBeVisible();
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await expect(
+    page.locator("#view-menu [role=menuitemcheckbox] span"),
+  ).toHaveText(["Emulator", "Errors", "Assembly"]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator("#run-menu [role=menuitem] span")).toHaveText([
+    "Run",
+    "Run in a new tab",
+    "Compile to Chip8 asm",
+  ]);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Shift+Comma");
+  await expect(shortcuts).toContainText("Run in a new tab");
+  await expect(shortcuts).toContainText("Compile to Chip8 asm");
+  await expect(shortcuts).toContainText("Assembly");
+  await expect(shortcuts).not.toContainText("JS Console");
+  await page.keyboard.press("Escape");
   await tinyEditor.press("Control+Enter");
   await expect(page.getByLabel("CHIP-8 display")).toBeVisible();
 });

@@ -71,6 +71,9 @@ saved file, **Ctrl/Cmd+S** to save, **Ctrl/Cmd+Shift+S** to save as,
 keyboard shortcuts dialog.
 Shortcuts are also shown in the menus and under
 **Help > Keyboard Shortcuts**.
+The Run and View menus and their plugin shortcuts follow the current file's
+plugin; the shortcuts dialog lists the currently available plugin commands.
+Errors is always available.
 On desktop, click a menu to open it, then hover over other menus or submenus
 to switch between them.
 In the file selection dialog, use folders and Up to browse,
@@ -99,7 +102,8 @@ messages, errors, and the final expression value appear there; asynchronous
 output continues until the next JavaScript run or the page closes. Running again
 stops the previous worker and clears its output. Workers have no DOM access and
 are not a security sandbox: run only trusted code. JavaScript is displayed as
-plain text; Run in a new tab and assembly compilation are CHIP-8 actions.
+plain text; Run in a new tab and assembly compilation are available for
+CHIP-8 files.
 JavaScript runs as a classic script, not a module, so static imports and
 top-level `await` are not supported.
 Files with an unregistered extension (or no extension) use the text editor and
@@ -113,9 +117,10 @@ output is not saved across reloads.
 The Assembly panel uses syntax highlighting for instructions, registers, values,
 and operators.
 
-Use **View > Emulator**, **View > Errors**, **View > Assembly**, and
-**View > JS Console** to show
-or hide the panels.
+Use **View > Emulator** and **View > Assembly** with CHIP-8 files,
+**View > JS Console** with JavaScript files, and **View > Errors** with any file
+to show or hide panels. Open panels remain visible when switching file types
+and can still be closed from their headers.
 Hiding a panel retains its contents; the emulator keeps running while hidden.
 Emulator and Errors visibility, docking positions, tab selection, and sizes
 are restored when you reopen the IDE.
@@ -163,7 +168,8 @@ files with its highlighter, editor labels, and `runFile` handler. Matching is
 case-insensitive, and at most one plugin may claim an extension. A plugin's
 `defaultFileExtension`, if provided, must be one it registered; untitled
 buffers use that plugin. Unmatched files use plain text and cannot be run.
-Panels and other plugin commands remain available regardless of the file type.
+Run and View commands are available only for the matching plugin. Existing
+panels remain open when the file type changes.
 If plugin initialization fails, opening a
 file picker retries it while keeping `/home` accessible. The CHIP-8 plugin in
 `src/ide/plugins/chip8/` provides the Run, Run in
