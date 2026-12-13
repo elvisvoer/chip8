@@ -8,8 +8,8 @@ async function openExample(page: Page, name: string) {
   await page.keyboard.press("Control+Alt+Shift+O");
   const dialog = page.getByRole("dialog", { name: "Open file" });
   await dialog.getByRole("button", { name: "Up" }).click();
-  await dialog.getByRole("option", { name: /^examples/ }).click();
-  await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
+  await dialog.getByRole("option", { name: /^chip8/ }).click();
+  await expect(dialog.getByText("/chip8", { exact: true })).toBeVisible();
   await dialog.getByRole("option", { name: new RegExp(`^${name}`) }).click();
   await dialog.getByRole("button", { name: "Open", exact: true }).click();
 }
@@ -126,12 +126,15 @@ test("navigates folders and selects files with the keyboard", async ({
   await expect(dialog.getByRole("navigation")).toHaveCount(0);
   await dialog.getByRole("button", { name: "Up" }).click();
   await expect(dialog.getByText("/", { exact: true })).toBeVisible();
-  await dialog.getByRole("option", { name: /^examples/ }).focus();
+  await expect(dialog.getByRole("option", { name: /^examples/ })).toHaveCount(
+    0,
+  );
+  await dialog.getByRole("option", { name: /^chip8/ }).focus();
   await page.keyboard.press("Enter");
   await expect(
     dialog.getByRole("option", { name: /^br8kout\.tc8/ }),
   ).toBeFocused();
-  await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("/chip8", { exact: true })).toBeVisible();
   const first = dialog.getByRole("option", { name: /^br8kout\.tc8/ });
   const second = dialog.getByRole("option", { name: /^chip8-picture\.tc8/ });
   await first.focus();
@@ -148,16 +151,33 @@ test("navigates folders and selects files with the keyboard", async ({
   ).toHaveValue(/pictureData/);
 });
 
+test("reports a CHIP-8 volume load failure while keeping home accessible", async ({
+  page,
+}) => {
+  await page.route("**/pong.tc8", (route) =>
+    route.fulfill({ status: 503, body: "Unavailable" }),
+  );
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("File operation failed");
+  await expect(page.getByRole("status")).toContainText(
+    "Could not fetch static asset",
+  );
+  await page.keyboard.press("Control+Alt+Shift+O");
+  const dialog = page.getByRole("dialog", { name: "Open file" });
+  await expect(dialog.getByText("/home", { exact: true })).toBeVisible();
+  await expect(dialog).toContainText("This folder is empty.");
+});
+
 test("keeps folder navigation usable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.keyboard.press("Control+Alt+Shift+O");
   const dialog = page.getByRole("dialog", { name: "Open file" });
   await dialog.getByRole("button", { name: "Up" }).click();
-  await dialog.getByRole("option", { name: /^examples/ }).click();
+  await dialog.getByRole("option", { name: /^chip8/ }).click();
   await dialog.getByRole("option", { name: /^pong\.tc8/ }).click();
   await dialog.getByRole("button", { name: "Open", exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("status")).toContainText("/examples/pong.tc8");
+  await expect(page.getByRole("status")).toContainText("/chip8/pong.tc8");
 });
 
 test("opening a saved file confirms before discarding changes", async ({
@@ -327,10 +347,10 @@ test("reports an error when saving an opened read-only example", async ({
   await page.keyboard.press("Control+Alt+Shift+O");
   const dialog = page.getByRole("dialog", { name: "Open file" });
   await dialog.getByRole("button", { name: "Up" }).click();
-  await dialog.getByRole("option", { name: /^examples/ }).click();
+  await dialog.getByRole("option", { name: /^chip8/ }).click();
   await dialog.getByRole("option", { name: /^pong\.tc8/ }).dblclick();
   await expect(dialog).toBeHidden();
-  await expect(status).toContainText("/examples/pong.tc8");
+  await expect(status).toContainText("/chip8/pong.tc8");
   await expect(editor).toBeFocused();
   const example = await editor.inputValue();
   expect(example.length).toBeGreaterThan(0);
@@ -339,17 +359,17 @@ test("reports an error when saving an opened read-only example", async ({
   await page.keyboard.press("Control+S");
   await expect(status).toContainText("File operation failed");
   await expect(status).toContainText("EROFS");
-  await expect(status).toContainText("/examples/pong.tc8");
+  await expect(status).toContainText("/chip8/pong.tc8");
   await expect(status).toContainText("*");
   await expect(editor).toHaveValue(`${example}\n// my changes`);
 
   await page.keyboard.press("Control+Alt+Shift+O");
-  await expect(dialog.getByText("/examples", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("/chip8", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Up" }).click();
   await dialog.getByRole("option", { name: /^home/ }).click();
   await expect(dialog).toContainText("This folder is empty.");
   await dialog.getByRole("button", { name: "Up" }).click();
-  await dialog.getByRole("option", { name: /^examples/ }).click();
+  await dialog.getByRole("option", { name: /^chip8/ }).click();
   await dialog.getByRole("option", { name: /^pong\.tc8/ }).click();
   page.once("dialog", (confirmation) => confirmation.accept());
   await dialog.getByRole("button", { name: "Open", exact: true }).click();
@@ -378,7 +398,7 @@ test("saves an example as a copy in a chosen folder", async ({ page }) => {
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("valid filename");
   await page.keyboard.press("Escape");
-  await expect(status).toContainText("/examples/pong.tc8 *");
+  await expect(status).toContainText("/chip8/pong.tc8 *");
 
   await page.keyboard.press("Control+Shift+S");
   await expect(dialog.getByText("/home", { exact: true })).toBeVisible();

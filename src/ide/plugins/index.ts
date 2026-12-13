@@ -32,6 +32,10 @@ export const pluginShortcuts = Object.fromEntries(
   ),
 );
 
+export async function initializePlugins(): Promise<void> {
+  await Promise.all(plugins.map((plugin) => plugin.initialize?.()));
+}
+
 export function createPlugins(context: PluginContext) {
   return plugins.map((pluginDefinition) => {
     const pluginInstance = pluginDefinition.create(context);

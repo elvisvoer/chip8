@@ -2,18 +2,13 @@ import {
   Dirent,
   FsError,
   IndexedDbFsBackend,
-  StaticFsBackend,
   fs,
   mount,
-  type StaticFsFetcher,
 } from "../../lib/fs/index.ts";
 import path from "../../lib/path.ts";
-import examples from "./examples.json";
 
 export const fileStorageRoot = "/home";
-export const examplesRoot = "/examples";
 
-let examplesMount: Promise<void> | undefined;
 let homeMount: Promise<void> | undefined;
 
 export function mountHome(): Promise<void> {
@@ -32,22 +27,6 @@ export function mountHome(): Promise<void> {
       throw error;
     });
   return homeMount;
-}
-
-export function mountExamples(
-  fetcher?: StaticFsFetcher,
-  baseUrl: string = import.meta.env.BASE_URL,
-): Promise<void> {
-  examplesMount ??= (async () => {
-    const manifest = Object.fromEntries(
-      Object.entries(examples).map(([file, url]) => [file, `${baseUrl}${url}`]),
-    );
-    mount(examplesRoot, await StaticFsBackend.create(manifest, fetcher));
-  })().catch((error: unknown) => {
-    examplesMount = undefined;
-    throw error;
-  });
-  return examplesMount;
 }
 
 export interface FileEntry {

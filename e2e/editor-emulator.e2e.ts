@@ -200,7 +200,7 @@ test("assembly compilation shows a read-only snapshot and reuses its panel", asy
     await page.keyboard.press("Control+Alt+Shift+O");
     const dialog = page.getByRole("dialog", { name: "Open file" });
     await dialog.getByRole("button", { name: "Up" }).click();
-    await dialog.getByRole("option", { name: /^examples/ }).click();
+    await dialog.getByRole("option", { name: /^chip8/ }).click();
     await dialog.getByRole("option", { name: /chip8-picture\.tc8/ }).click();
     page.once("dialog", (confirmation) => confirmation.accept());
     await dialog.getByRole("button", { name: "Open", exact: true }).click();

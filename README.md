@@ -35,15 +35,15 @@ can copy between mounts.
 
 ```ts
 const staticFs = await createStaticFileSystem({
-  "/examples/hello.tc8": "/assets/hello.tc8",
+  "/samples/hello.tc8": "/assets/hello.tc8",
 });
-const source = staticFs.readFileSync("/examples/hello.tc8", "utf8");
+const source = staticFs.readFileSync("/samples/hello.tc8", "utf8");
 ```
 
-The browser app includes a TinyC8 editor. The bundled `.tc8` example programs
-are listed in `src/ide/files/examples.json` and mounted read-only at
-`/examples` through `StaticFsBackend`; open them with **File > Open file**.
-Saving an opened example reports an error because `/examples` is read-only;
+The browser app includes a TinyC8 editor. The CHIP-8 plugin mounts its bundled
+`.tc8` programs, listed in `src/ide/plugins/chip8/examples.json`, read-only at
+`/chip8` through `StaticFsBackend`; open them with **File > Open file**.
+Saving an opened example reports an error because `/chip8` is read-only;
 use **File > Save as** to save an editable copy.
 Use
 **File > New file** to create an untitled buffer (`untitled (1)`, `untitled (2)`,
@@ -126,7 +126,8 @@ editor components live in `src/ide/files/` and `src/ide/editor/`, respectively.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
-dockable panels and their own state. The Run in a new tab plugin lives in
+dockable panels, their own state, and initialization for resources such as
+volumes. The Run in a new tab plugin lives in
 `src/ide/plugins/run-in-new-tab/`. The CHIP-8 plugin in
 `src/ide/plugins/chip8/` provides the Run and assembly compilation actions
 and their dockable panels. Assembly highlighting uses text tokens rather than

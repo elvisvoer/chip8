@@ -10,6 +10,7 @@ import {
   assemblyShortcuts,
   createAssembly,
 } from "./assembly.svelte.ts";
+import { mountChip8Volume } from "./volume.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
 const emulatorPanel = {
@@ -37,6 +38,7 @@ const shortcuts = {
 export const chip8Plugin = {
   panels: [emulatorPanel, assemblyPanel],
   shortcuts: { ...shortcuts, ...assemblyShortcuts },
+  initialize: mountChip8Volume,
   create(context: PluginContext) {
     let isPanelVisible = $state(context.initialVisibility(emulatorPanel.id));
     let runningRom = $state.raw<Uint8Array | null>(null);

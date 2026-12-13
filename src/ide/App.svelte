@@ -6,14 +6,13 @@
     fileStorageRoot,
     isValidEntryName,
     listFiles,
-    mountExamples,
     mountHome,
     openFile,
     saveNewFile,
     saveFile,
     type FileEntry,
   } from "./files/file-storage.ts";
-  import { createPlugins } from "./plugins/index.ts";
+  import { createPlugins, initializePlugins } from "./plugins/index.ts";
   import {
     language,
     translate,
@@ -85,7 +84,7 @@
     initialVisibility: (panel) =>
       workspaceState.visible[registeredPanel(panel)],
   });
-  const examplesReady = mountExamples().catch(reportFileError);
+  const pluginsReady = initializePlugins().catch(reportFileError);
   void mountHome().catch(reportFileError);
   const pluginCommands = plugins
     .flatMap((plugin) => plugin.commands)
@@ -262,7 +261,7 @@
     fileBusy = true;
     let shown = false;
     try {
-      await examplesReady;
+      await pluginsReady;
       pickerMode = mode;
       currentDirectory = mode === "save" ? fileStorageRoot : openDirectory;
       if (mode === "save") {

@@ -1,10 +1,9 @@
 import "fake-indexeddb/auto";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { fs } from "../../lib/fs/index.ts";
 import {
   createDirectory,
   listFiles,
-  mountExamples,
   mountHome,
   openFile,
   saveNewFile,
@@ -102,31 +101,5 @@ describe("editor file storage", () => {
     ).rejects.toThrow();
     await expect(createDirectory("..", "/")).rejects.toThrow();
     expect(await fs.promises.readdir("/home")).toEqual([]);
-  });
-
-  it("mounts the bundled examples as a read-only folder", async () => {
-    const fetcher = vi.fn(async (url: string) => new Response(`// ${url}`));
-    await mountExamples(fetcher, "/base/");
-    await mountExamples(fetcher, "/base/");
-
-    expect(fetcher).toHaveBeenCalledWith("/base/pong.tc8");
-    expect(await listFiles("/")).toContainEqual({
-      name: "examples",
-      path: "/examples",
-      kind: "directory",
-    });
-    expect(await listFiles("/examples")).toContainEqual({
-      name: "pong.tc8",
-      path: "/examples/pong.tc8",
-      kind: "file",
-    });
-    await expect(openFile("/examples/pong.tc8")).resolves.toEqual({
-      path: "/examples/pong.tc8",
-      contents: "// /base/pong.tc8",
-    });
-    await expect(saveFile("/examples/pong.tc8", "changed")).rejects.toThrow(
-      expect.objectContaining({ code: "EROFS", path: "/examples/pong.tc8" }),
-    );
-    expect(fetcher.mock.calls.length).toBe(fs.readdirSync("/examples").length);
   });
 });

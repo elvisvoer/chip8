@@ -49,6 +49,7 @@ export type PluginInstance = {
 export type IdePlugin = {
   panels?: readonly PluginPanel[];
   shortcuts: Record<string, ShortcutDefinition>;
+  initialize?: () => Promise<void>;
   create: (context: PluginContext) => PluginInstance;
 };
 
