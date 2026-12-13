@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { language, translate } from "./language.ts";
+  import { language, translate } from "./preferences/language.ts";
   import type { FileEntry } from "./file-storage.ts";
 
   let {

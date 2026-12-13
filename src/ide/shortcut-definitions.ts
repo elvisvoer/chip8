@@ -1,4 +1,4 @@
-import type { TranslationKey } from "./language.ts";
+import type { TranslationKey } from "./preferences/language.ts";
 
 type ShortcutEvent = Pick<
   KeyboardEvent,

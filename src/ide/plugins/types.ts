@@ -1,6 +1,6 @@
 import type { Component } from "svelte";
 import type { DockEdge, FloatingRect } from "../dock-geometry.ts";
-import type { TranslationKey } from "../language.ts";
+import type { TranslationKey } from "../preferences/language.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
 
 export type PluginPanel<Id extends string = string> = {

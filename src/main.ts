@@ -1,6 +1,6 @@
 import "./style.css";
-import "./ide/theme.ts";
-import "./ide/language.ts";
+import "./ide/preferences/theme.ts";
+import "./ide/preferences/language.ts";
 import { mount } from "svelte";
 import App from "./ide/App.svelte";
 import EmulatorView from "./ide/EmulatorView.svelte";

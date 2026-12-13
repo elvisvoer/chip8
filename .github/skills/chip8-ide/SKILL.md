@@ -8,17 +8,17 @@ description: Work on the browser-based TinyC8 IDE, its menus, editor, and emulat
 `src/ide/App.svelte` coordinates the IDE. `Editor.svelte`, `MenuBar.svelte`,
 `FileMenu.svelte`, `FilePickerDialog.svelte`, `AboutDialog.svelte`,
 `ShortcutsDialog.svelte`, and `Workspace.svelte` contain its main
-UI sections. `PreferencesMenu.svelte` contains the File preferences submenu and
+UI sections. `preferences/PreferencesMenu.svelte` contains the File preferences submenu and
 `FileList.svelte` contains file-picker list interaction. `DockPanel.svelte`
 connects panels to workspace docking, `dock-layout.svelte.ts` manages dock state and
 `dock-geometry.ts` contains its geometry helpers. Keep general-purpose helpers in
 `src/ide/utils/`; `comments.ts` toggles line comments. IDE-specific modules live
 in `src/ide/`: `highlight.ts` handles syntax highlighting, `examples.json` is
 the static manifest of example programs, `run.ts` compiles source and encodes
-ROMs for the standalone tab, `shortcuts.ts` owns shortcut labels, metadata, and
-matching, `theme.ts` owns
-theme persistence and synchronization, and `language.ts` owns language
-persistence and UI translations. `file-storage.ts` mounts the bundled TinyC8
+ROMs for the standalone tab, and `shortcuts.ts` owns shortcut labels, metadata,
+and matching. `preferences/` groups the menu, theme and language settings,
+their shared persistence helper, and tests; `language.ts` also owns UI
+translations. `file-storage.ts` mounts the bundled TinyC8
 programs from
 `public/` read-only at `/examples` in the shared `fs`.
 
@@ -48,7 +48,7 @@ not collect them. Keep full-app integration tests in `e2e/` and run them with
 `npm run test:e2e`; both browser suites require Playwright Chromium.
 
 English and Romanian are the supported IDE languages. When adding or changing
-visible UI text, provide both translations through `language.ts` and use
+visible UI text, provide both translations through `preferences/language.ts` and use
 `translate(...)` instead of hard-coded labels. Keep the persisted language in
 sync across tabs and set `document.documentElement.lang` and
 `document.documentElement.dataset.language` through the language store.

@@ -15,13 +15,13 @@
   } from "./file-storage.ts";
   import { createPlugins, hasPluginPanel } from "./plugins/index.ts";
   import { shortcutAction } from "./shortcuts.ts";
-  import { theme, type Theme } from "./theme.ts";
+  import { theme, type Theme } from "./preferences/theme.ts";
   import {
     language,
     translate,
     type Language,
     type TranslationKey,
-  } from "./language.ts";
+  } from "./preferences/language.ts";
   import {
     isPanelName,
     loadWorkspaceState,

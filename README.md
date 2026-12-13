@@ -120,7 +120,8 @@ The IDE is composed in `src/ide/App.svelte`; its menu, file picker, About and
 shortcuts dialogs, editor, and workspace live in separate components. Workspace
 docking behavior is in `src/ide/dock-layout.svelte.ts`. Menus use the shared `Menu` and `MenuItem`
 components in `src/ide/ui/`; the preferences submenu and file-picker list have
-their own components.
+their own components. Preference settings and their menu live in
+`src/ide/preferences/`.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
 A plugin contributes Run or View menu commands and shortcuts, and may provide

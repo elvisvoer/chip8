@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import Emulator from "../chip8/emulator.ts";
   import { CanvasDisplay } from "../chip8/display.ts";
-  import { language, translate } from "./language.ts";
+  import { language, translate } from "./preferences/language.ts";
 
   let { rom }: { rom: Uint8Array } = $props();
   let canvas: HTMLCanvasElement;

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { shortcuts, type ShortcutName } from "./shortcuts.ts";
+  import { shortcuts, type ShortcutName } from "../shortcuts.ts";
   import type { Language } from "./language.ts";
   import type { Theme } from "./theme.ts";
-  import MenuItem from "./ui/MenuItem.svelte";
+  import MenuItem from "../ui/MenuItem.svelte";
 
   let {
     preferencesOpen = $bindable(),

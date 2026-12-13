@@ -1,7 +1,7 @@
 <script lang="ts">
   import Button from "./ui/Button.svelte";
   import Dialog from "./ui/Dialog.svelte";
-  import { language, translate } from "./language.ts";
+  import { language, translate } from "./preferences/language.ts";
 
   let { element = $bindable() }: { element: HTMLDialogElement } = $props();
 </script>

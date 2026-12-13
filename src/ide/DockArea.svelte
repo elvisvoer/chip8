@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { language, translate } from "./language.ts";
+  import { language, translate } from "./preferences/language.ts";
   import ResizeHandle from "./ui/ResizeHandle.svelte";
   import type { PanelName } from "./workspace-state.ts";
 
