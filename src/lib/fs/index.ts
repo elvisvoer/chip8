@@ -14,7 +14,7 @@ import {
   StaticFsBackend,
   type StaticFsFetcher,
   type StaticFsManifest,
-} from "./staticfs";
+} from "./static-fs";
 
 export {
   Dir,
@@ -54,13 +54,13 @@ export {
   type EntryKind,
   type FsBackend,
 } from "./backend";
-export { MemoryBackend } from "./memory-backend";
+export { InMemoryFsBackend } from "./in-memory-fs";
 export { MountBackend } from "./mount-backend";
 export {
   StaticFsBackend,
   type StaticFsFetcher,
   type StaticFsManifest,
-} from "./staticfs";
+} from "./static-fs";
 
 const rootBackend = new MountBackend();
 const instance = new FileSystem(rootBackend);

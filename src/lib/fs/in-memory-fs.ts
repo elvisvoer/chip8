@@ -70,7 +70,7 @@ const validFlags = new Set([
   "as+",
 ]);
 
-export class MemoryBackend implements FsBackend {
+export class InMemoryFsBackend implements FsBackend {
   private readonly entries = new Map<string, Entry>();
   private readonly descriptors = new Map<number, Descriptor>();
   private readonly watchers = new Set<Watcher>();

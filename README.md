@@ -7,7 +7,8 @@ The Node-style in-memory filesystem module is in `src/lib/fs/`. Import its
 default `fs` instance or call `createFileSystem()` for an isolated filesystem
 in tests. Each instance starts with only `/`; relative paths resolve from `/`.
 The `FileSystem` frontend depends on the `FsBackend` interface, with
-`MemoryBackend` as the default storage implementation. File contents are
+`InMemoryFsBackend` from `src/lib/fs/in-memory-fs.ts` as the default storage
+implementation. File contents are
 returned as `Uint8Array` values in this browser-compatible implementation.
 
 `StaticFsBackend` creates a read-only filesystem from a flat JSON manifest

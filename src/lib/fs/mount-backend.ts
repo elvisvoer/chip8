@@ -6,7 +6,7 @@ import {
   type BackendStats,
   type FsBackend,
 } from "./backend";
-import { MemoryBackend } from "./memory-backend";
+import { InMemoryFsBackend } from "./in-memory-fs";
 
 interface ResolvedPath {
   backend: FsBackend;
@@ -46,7 +46,7 @@ export class MountBackend implements FsBackend {
   private readonly descriptors = new Map<number, MountedDescriptor>();
   private nextDescriptor = 3;
 
-  constructor(readonly root: FsBackend = new MemoryBackend()) {}
+  constructor(readonly root: FsBackend = new InMemoryFsBackend()) {}
 
   mount(mountPoint: string, backend: FsBackend): void {
     const target = canonical(mountPoint);

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createFileSystem, MemoryBackend, MountBackend } from "./index";
+import { createFileSystem, InMemoryFsBackend, MountBackend } from "./index";
 
 function setup() {
   const backend = new MountBackend();
-  const mounted = new MemoryBackend();
+  const mounted = new InMemoryFsBackend();
   mounted.mkdir("/nested");
   mounted.writeFile("/nested/file.txt", new TextEncoder().encode("mounted"));
   backend.mount("/mnt/data", mounted);
@@ -59,9 +59,9 @@ describe("mount backend", () => {
     expect(() => fs.rmSync("/mnt", { recursive: true })).toThrow(
       expect.objectContaining({ code: "EBUSY" }),
     );
-    expect(() => backend.mount("/mnt/data/inner", new MemoryBackend())).toThrow(
-      expect.objectContaining({ code: "EBUSY" }),
-    );
+    expect(() =>
+      backend.mount("/mnt/data/inner", new InMemoryFsBackend()),
+    ).toThrow(expect.objectContaining({ code: "EBUSY" }));
 
     backend.unmount("/mnt/data");
     expect(fs.readdirSync("/mnt/data")).toEqual([]);

@@ -1,6 +1,6 @@
 import path from "../path";
 import { FsError, type FsBackend } from "./backend";
-import { MemoryBackend } from "./memory-backend";
+import { InMemoryFsBackend } from "./in-memory-fs";
 
 export type StaticFsManifest = Readonly<Record<string, string>>;
 export type StaticFsFetcher = (url: string) => Promise<Response>;
@@ -57,7 +57,7 @@ function parseManifest(manifest: StaticFsManifest): StaticAsset[] {
   return assets;
 }
 
-export class StaticFsBackend extends MemoryBackend implements FsBackend {
+export class StaticFsBackend extends InMemoryFsBackend implements FsBackend {
   private constructor() {
     super();
   }

@@ -4,7 +4,7 @@ import {
   type BackendStats,
   type FsBackend,
 } from "./backend";
-import { MemoryBackend } from "./memory-backend";
+import { InMemoryFsBackend } from "./in-memory-fs";
 import pathModule from "../path";
 
 export type Encoding =
@@ -866,7 +866,7 @@ export class FileSystem {
   private readonly fileWatcherStops = new Map<string, () => void>();
   private readonly fileWatcherStats = new Map<string, Stats>();
 
-  constructor(readonly backend: FsBackend = new MemoryBackend()) {
+  constructor(readonly backend: FsBackend = new InMemoryFsBackend()) {
     this.promises = this.createPromises();
   }
 
