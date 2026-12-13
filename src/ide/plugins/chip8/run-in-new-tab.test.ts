@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPlugins, pluginShortcuts } from "../index.ts";
 
-describe("run in new tab plugin", () => {
+describe("CHIP-8 run in a new tab", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -25,9 +25,15 @@ describe("run in new tab plugin", () => {
     const plugin = createPlugins(context).find((candidate) =>
       candidate.commands.some((command) => command.id === "run-tab"),
     )!;
-    const command = plugin.commands[0];
-
-    expect(plugin.panels).toBeUndefined();
+    const command = plugin.commands.find(
+      (candidate) => candidate.id === "run-tab",
+    )!;
+    const emulator = plugin.panels?.find(
+      (panel) => panel.panel.id === "emulator",
+    );
+    if (!emulator) {
+      throw new Error("Emulator panel was not registered");
+    }
     expect(command.menu).toBe("run");
     expect(command.shortcut).toBe(pluginShortcuts["run-tab"]);
     command.execute();
@@ -35,6 +41,8 @@ describe("run in new tab plugin", () => {
     url.hash = "#rom=6001";
     expect(open).toHaveBeenCalledWith(url.href, "_blank");
     expect(tab.opener).toBeNull();
+    expect(emulator.visible).toBe(false);
+    expect(emulator.content).toBeNull();
     expect(context.clearCompileError).toHaveBeenCalledOnce();
     expect(context.showCompileError).not.toHaveBeenCalled();
   });

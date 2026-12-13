@@ -129,10 +129,9 @@ Each plugin provides a `manifest.json` with a name, semantic version, and
 description; registration rejects invalid manifests.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
-volumes. The Run in a new tab plugin lives in
-`src/ide/plugins/run-in-new-tab/`. The CHIP-8 plugin in
-`src/ide/plugins/chip8/` provides the Run and assembly compilation actions
-and their dockable panels. Assembly highlighting uses text tokens rather than
+volumes. The CHIP-8 plugin in `src/ide/plugins/chip8/` provides the Run, Run in
+a new tab, and assembly compilation actions and their dockable panels.
+Assembly highlighting uses text tokens rather than
 HTML; the standalone tab uses the plugin's shared emulator view. Plugins are
 registered statically and bundled with the IDE. Panel layout is persisted;
 plugins choose whether each panel's visibility is persisted.

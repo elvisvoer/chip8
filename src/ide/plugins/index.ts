@@ -1,10 +1,9 @@
 import { chip8Plugin } from "./chip8/chip8.svelte.ts";
-import { runInNewTabPlugin } from "./run-in-new-tab/run-in-new-tab.ts";
 import { validatePluginManifest } from "./manifest.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "./types.ts";
 
-export const plugins: readonly IdePlugin[] = [chip8Plugin, runInNewTabPlugin];
+export const plugins: readonly IdePlugin[] = [chip8Plugin];
 export type PluginPanelName = string;
 export const pluginPanels = plugins.flatMap(
   (pluginDefinition) => pluginDefinition.panels ?? [],
