@@ -1,4 +1,5 @@
 import type { SyntaxToken } from "../types.ts";
+import { highlightMatches } from "../highlighting.ts";
 
 const keywords = new Set([
   "static",
@@ -56,14 +57,7 @@ const tokenPattern =
   /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|0[xX][\da-fA-F]+|0[bB][01]+|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z_0-9]*|<<=|>>=|\+=|-=|~=|&=|\|=|\^=|\+\+|--|==|!=|&&|\|\||[=+\-*/%<>!&|^~]|[\[\]{}(),;:]/g;
 
 export function highlightTinyC8(source: string): SyntaxToken[] {
-  const tokens: SyntaxToken[] = [];
-  let previousMatchEnd = 0;
-  for (const match of source.matchAll(tokenPattern)) {
-    const token = match[0];
-    const offset = match.index;
-    if (offset > previousMatchEnd) {
-      tokens.push({ text: source.slice(previousMatchEnd, offset) });
-    }
+  return highlightMatches(source, tokenPattern, (token, offset) => {
     let kind: SyntaxToken["kind"];
 
     if (token.startsWith("//") || token.startsWith("/*")) {
@@ -102,11 +96,6 @@ export function highlightTinyC8(source: string): SyntaxToken[] {
       kind = "punctuation";
     }
 
-    tokens.push({ text: token, kind });
-    previousMatchEnd = offset + token.length;
-  }
-  if (previousMatchEnd < source.length) {
-    tokens.push({ text: source.slice(previousMatchEnd) });
-  }
-  return tokens;
+    return kind;
+  });
 }

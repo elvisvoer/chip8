@@ -8,6 +8,8 @@ import type {
   PluginContext,
 } from "./types.ts";
 
+const extensionPattern = /^\.[a-z0-9]+$/;
+
 export function createPluginRegistry(
   plugins: readonly IdePlugin[],
   volumeFiles: Readonly<Record<string, unknown>>,
@@ -28,7 +30,7 @@ export function createPluginRegistry(
     }
     registeredPluginNames.add(plugin.manifest.name);
     for (const extension of plugin.fileExtensions ?? []) {
-      if (!/^\.[a-z0-9]+$/.test(extension)) {
+      if (!extensionPattern.test(extension)) {
         throw new Error(`Invalid plugin file extension: ${extension}`);
       }
       const matches = filePlugins.get(extension) ?? [];
@@ -50,7 +52,7 @@ export function createPluginRegistry(
       }
       languages.set(language.id, language);
       for (const extension of language.fileExtensions ?? []) {
-        if (!/^\.[a-z0-9]+$/.test(extension)) {
+        if (!extensionPattern.test(extension)) {
           throw new Error(`Invalid language file extension: ${extension}`);
         }
         if (fileLanguages.has(extension)) {
