@@ -6,7 +6,7 @@ import {
   type BackendStats,
   type EntryKind,
   type FsBackend,
-} from "./backend";
+} from "./backend-contract";
 
 interface BaseEntry {
   kind: EntryKind;

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createStaticFileSystem, StaticFsBackend } from "./index";
 
-describe("static-fs backend", () => {
+describe("static filesystem backend", () => {
   it("loads URL-backed files into an immutable filesystem", async () => {
     const fetcher = vi.fn(async (url: string) => {
       if (url === "/assets/readme.txt") {

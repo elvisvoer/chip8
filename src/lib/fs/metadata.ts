@@ -1,4 +1,4 @@
-import type { BackendDirent, BackendStats } from "./backend";
+import type { BackendDirent, BackendStats } from "./backend-contract";
 
 export class Stats {
   readonly dev: number;

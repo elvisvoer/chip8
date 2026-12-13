@@ -1,5 +1,5 @@
-import { FsError, type BackendStats, type FsBackend } from "./backend";
-import { InMemoryFsBackend } from "./in-memory-fs";
+import { FsError, type BackendStats, type FsBackend } from "./backend-contract";
+import { InMemoryFsBackend } from "./in-memory-backend";
 import { Dirent, Stats } from "./metadata";
 import pathModule from "../path";
 

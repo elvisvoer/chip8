@@ -5,8 +5,8 @@ import {
   type BackendFsStats,
   type BackendStats,
   type FsBackend,
-} from "./backend";
-import { InMemoryFsBackend } from "./in-memory-fs";
+} from "./backend-contract";
+import { InMemoryFsBackend } from "./in-memory-backend";
 
 interface ResolvedPath {
   backend: FsBackend;

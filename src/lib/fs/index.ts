@@ -7,14 +7,14 @@ import {
   ReadStream,
   Stats,
   WriteStream,
-} from "./frontend";
-import type { FsBackend } from "./backend";
+} from "./file-system";
+import type { FsBackend } from "./backend-contract";
 import { MountBackend } from "./mount-backend";
 import {
   StaticFsBackend,
   type StaticFsFetcher,
   type StaticFsManifest,
-} from "./static-fs";
+} from "./static-backend";
 
 export {
   Dir,
@@ -45,7 +45,7 @@ export {
   type WatchFileOptions,
   type WatchOptions,
   type WriteOptions,
-} from "./frontend";
+} from "./file-system";
 export {
   FsError,
   type BackendDirent,
@@ -53,14 +53,14 @@ export {
   type BackendStats,
   type EntryKind,
   type FsBackend,
-} from "./backend";
-export { InMemoryFsBackend } from "./in-memory-fs";
+} from "./backend-contract";
+export { InMemoryFsBackend } from "./in-memory-backend";
 export { MountBackend } from "./mount-backend";
 export {
   StaticFsBackend,
   type StaticFsFetcher,
   type StaticFsManifest,
-} from "./static-fs";
+} from "./static-backend";
 
 const rootBackend = new MountBackend();
 const instance = new FileSystem(rootBackend);
