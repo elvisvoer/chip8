@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { fs } from "../../../lib/fs/index.ts";
 import { initializePlugins } from "../index.ts";
-import examples from "./examples.json";
+import examples from "./chip8-volume.json";
 
 afterEach(() => {
   vi.unstubAllGlobals();

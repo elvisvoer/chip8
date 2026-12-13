@@ -41,7 +41,7 @@ const source = staticFs.readFileSync("/samples/hello.tc8", "utf8");
 ```
 
 The browser app includes a TinyC8 editor. The CHIP-8 plugin mounts its bundled
-`.tc8` programs, listed in `src/ide/plugins/chip8/examples.json`, read-only at
+`.tc8` programs, listed in `src/ide/plugins/chip8/chip8-volume.json`, read-only at
 `/chip8` through `StaticFsBackend`; open them with **File > Open file**.
 Saving an opened example reports an error because `/chip8` is read-only;
 use **File > Save as** to save an editable copy.
@@ -125,8 +125,17 @@ coordinates file operations, dialogs, and workspace actions. File management and
 editor components live in `src/ide/files/` and `src/ide/editor/`, respectively.
 
 IDE plugins live in `src/ide/plugins/` and are registered in `plugins/index.ts`.
-Each plugin provides a `manifest.json` with a name, semantic version, and
-description; registration rejects invalid manifests.
+Each plugin provides a `manifest.json` with a name, semantic version,
+description, and `permissions` object; registration rejects invalid manifests.
+Permission names use kebab-case.
+A plugin can request `"static-fs": true` in `permissions`. The editor reads
+`<name>/<name>-volume.json` from the plugin directory and mounts its asset
+mapping read-only at `/<name>` before initializing the plugin. The JSON maps
+absolute paths within the volume to asset URLs relative to the application
+base URL. Names for static volumes must use lowercase letters, digits, and
+single hyphens between segments; `home` is reserved for user storage. An empty
+permissions object requests no permissions. These declarations control volume
+mounting; plugins are bundled application code, not sandboxed.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
 volumes. The CHIP-8 plugin in `src/ide/plugins/chip8/` provides the Run, Run in

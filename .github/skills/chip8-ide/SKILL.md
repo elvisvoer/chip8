@@ -19,8 +19,9 @@ in domain folders: `editor/highlight.ts` handles syntax highlighting,
 ROMs for the standalone tab, and `shortcuts.ts` owns shortcut labels, metadata,
 and matching. `preferences/` groups the theme and language settings,
 their shared persistence helper, and tests; `language.ts` also owns UI
-translations. The CHIP-8 plugin mounts the bundled TinyC8 programs listed in
-`plugins/chip8/examples.json` from `public/` read-only at `/chip8` in the shared `fs`.
+translations. The editor mounts the CHIP-8 plugin's bundled TinyC8 programs
+listed in `plugins/chip8/chip8-volume.json` from `public/` read-only at
+`/chip8`, using its `static-fs` permission.
 
 Place unit tests alongside the modules they test.
 

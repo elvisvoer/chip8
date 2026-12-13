@@ -1,5 +1,6 @@
 import { chip8Plugin } from "./chip8/chip8.svelte.ts";
 import { validatePluginManifest } from "./manifest.ts";
+import { mountStaticVolume } from "./static-volume.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "./types.ts";
 
@@ -10,8 +11,13 @@ export const pluginPanels = plugins.flatMap(
 );
 const registeredShortcuts: Record<string, ShortcutDefinition> = {};
 const registeredPanelIds = new Set<string>(["errors"]);
+const registeredPluginNames = new Set<string>();
 for (const pluginDefinition of plugins) {
   validatePluginManifest(pluginDefinition.manifest);
+  if (registeredPluginNames.has(pluginDefinition.manifest.name)) {
+    throw new Error(`Duplicate plugin name: ${pluginDefinition.manifest.name}`);
+  }
+  registeredPluginNames.add(pluginDefinition.manifest.name);
   for (const panel of pluginDefinition.panels ?? []) {
     if (registeredPanelIds.has(panel.id)) {
       throw new Error(`Duplicate plugin panel: ${panel.id}`);
@@ -33,8 +39,18 @@ export const pluginShortcuts = Object.fromEntries(
   ),
 );
 
+const volumeFiles = import.meta.glob("./*/*-volume.json", {
+  eager: true,
+  import: "default",
+});
+
 export async function initializePlugins(): Promise<void> {
-  await Promise.all(plugins.map((plugin) => plugin.initialize?.()));
+  await Promise.all(
+    plugins.map(async (plugin) => {
+      await mountStaticVolume(plugin.manifest, volumeFiles);
+      await plugin.initialize?.();
+    }),
+  );
 }
 
 export function createPlugins(context: PluginContext) {

@@ -12,7 +12,12 @@ describe("plugin manifests", () => {
     "accepts semantic version %s",
     (version) => {
       expect(() =>
-        validatePluginManifest({ name: "Test", description: "Test", version }),
+        validatePluginManifest({
+          name: "Test",
+          description: "Test",
+          version,
+          permissions: {},
+        }),
       ).not.toThrow();
     },
   );
@@ -21,7 +26,12 @@ describe("plugin manifests", () => {
     "rejects invalid version %j",
     (version) => {
       expect(() =>
-        validatePluginManifest({ name: "Test", description: "Test", version }),
+        validatePluginManifest({
+          name: "Test",
+          description: "Test",
+          version,
+          permissions: {},
+        }),
       ).toThrow("semantic version");
     },
   );
@@ -29,10 +39,59 @@ describe("plugin manifests", () => {
   it.each([
     null,
     {},
-    { name: " ", description: "Test", version: "1.0.0" },
-    { name: "Test", description: "", version: "1.0.0" },
-    { name: "Test", description: "Test", version: 1 },
+    { name: " ", description: "Test", version: "1.0.0", permissions: {} },
+    { name: "Test", description: "", version: "1.0.0", permissions: {} },
+    { name: "Test", description: "Test", version: 1, permissions: {} },
+    { name: "Test", description: "Test", version: "1.0.0" },
+    { name: "Test", description: "Test", version: "1.0.0", permissions: [] },
+    {
+      name: "Test",
+      description: "Test",
+      version: "1.0.0",
+      permissions: { "static-fs": "yes" },
+    },
+    {
+      name: "Test",
+      description: "Test",
+      version: "1.0.0",
+      permissions: { unknown: true },
+    },
+    {
+      name: "test",
+      description: "Test",
+      version: "1.0.0",
+      permissions: { "static fs": true },
+    },
+    {
+      name: "../outside",
+      description: "Test",
+      version: "1.0.0",
+      permissions: { "static-fs": true },
+    },
+    {
+      name: "home",
+      description: "Test",
+      version: "1.0.0",
+      permissions: { "static-fs": true },
+    },
+    {
+      name: "test\n",
+      description: "Test",
+      version: "1.0.0",
+      permissions: { "static-fs": true },
+    },
   ])("rejects incomplete or malformed manifests", (manifest) => {
     expect(() => validatePluginManifest(manifest)).toThrow();
+  });
+
+  it("accepts a safe volume name with static-fs permission", () => {
+    expect(() =>
+      validatePluginManifest({
+        name: "example-plugin",
+        description: "Test",
+        version: "1.0.0",
+        permissions: { "static-fs": true },
+      }),
+    ).not.toThrow();
   });
 });
