@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { altShift } from "../shortcut-definitions.ts";
-import { chip8Plugin } from "./chip8/chip8.svelte.ts";
 import { createPluginRegistry } from "./registry.ts";
-import type { IdePlugin, PluginContext } from "./types.ts";
+import type { IdePlugin, PluginContext, PluginPanel } from "./types.ts";
 
 function plugin(name: string, overrides: Partial<IdePlugin> = {}): IdePlugin {
   return {
@@ -24,12 +23,22 @@ const context: PluginContext = {
   initialVisibility: () => false,
 };
 
+const panel = {
+  id: "test-panel",
+  labelKey: "errors",
+  closeLabelKey: "closeErrors",
+  emptyLabelKey: "noRunErrors",
+  defaultLocation: "bottom",
+  defaultRect: { x: 0, y: 0, width: 480, height: 240 },
+  persistVisibility: false,
+  component: () => ({}),
+} satisfies PluginPanel;
+
 describe("plugin registry", () => {
   it("rejects duplicate names, panels, and commands", () => {
     expect(() =>
       createPluginRegistry([plugin("one"), plugin("one")], {}),
     ).toThrow("Duplicate plugin name");
-    const panel = chip8Plugin.panels[0];
     expect(() =>
       createPluginRegistry(
         [
@@ -67,12 +76,15 @@ describe("plugin registry", () => {
         {},
       ),
     ).toThrow("Default file extension must be registered by its plugin");
-    const standalone = chip8Plugin.standalone;
+    const standalone = {
+      matches: (hash: string) => hash === "#test",
+      load: async () => ({ default: () => ({}) }),
+    };
     const registry = createPluginRegistry(
       [plugin("one", { standalone }), plugin("two", { standalone })],
       {},
     );
-    expect(() => registry.standaloneView("#rom=00e0")).toThrow(
+    expect(() => registry.standaloneView("#test")).toThrow(
       "Multiple plugin standalone views",
     );
     expect(registry.standaloneView("#other")).toBeUndefined();
@@ -104,7 +116,7 @@ describe("plugin registry", () => {
     expect(() =>
       createPluginRegistry([duplicate], {}).createPlugins(context),
     ).toThrow("Invalid plugin command: action");
-    const wrongPanel = plugin("panel", { panels: [chip8Plugin.panels[0]] });
+    const wrongPanel = plugin("panel", { panels: [panel] });
     expect(() =>
       createPluginRegistry([wrongPanel], {}).createPlugins(context),
     ).toThrow("different panels");

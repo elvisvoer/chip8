@@ -13,8 +13,9 @@ test("runs JavaScript files in the console and restores CHIP-8 routing", async (
   await expect(editor).toBeVisible();
   await editor.press("Control+Enter");
   const panel = page.getByRole("region", { name: "JS Console" });
-  await expect(panel).toContainText('hello {"answer":42}');
-  await expect(panel).toContainText("42");
+  await expect(panel.locator(".console-output")).toHaveText(
+    'hello {"answer":42}\n42',
+  );
   await expect(page.locator("#emulator-panel")).toBeHidden();
 
   await page.keyboard.press("Control+Alt+Shift+J");
@@ -68,10 +69,15 @@ test("reports asynchronous output and errors, and stops the previous run", async
   await editor.fill("const =");
   await editor.press("Control+Enter");
   await expect(panel).toContainText("SyntaxError");
-  await editor.fill("while (true) {}");
+  await editor.fill('console.log("loop started"); while (true) {}');
+  const workerCreated = page.waitForEvent("worker");
   await editor.press("Control+Enter");
+  const runningWorker = await workerCreated;
+  await expect(panel).toContainText("loop started");
+  const workerClosed = runningWorker.waitForEvent("close");
   await editor.fill('console.warn("restarted"); 2 + 3');
   await editor.press("Control+Enter");
+  await workerClosed;
   await expect(panel).toContainText("restarted");
   await expect(panel).toContainText("5");
 });
