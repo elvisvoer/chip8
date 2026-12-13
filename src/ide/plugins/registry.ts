@@ -2,7 +2,11 @@ import { validatePluginManifest } from "./manifest.ts";
 import { mountStaticVolume } from "./static-volume.ts";
 import type { ShortcutDefinition } from "../shortcut-definitions.ts";
 import type { TranslationKey } from "../preferences/language.ts";
-import type { IdePlugin, PluginContext } from "./types.ts";
+import type {
+  IdePlugin,
+  LanguageContribution,
+  PluginContext,
+} from "./types.ts";
 
 export function createPluginRegistry(
   plugins: readonly IdePlugin[],
@@ -14,6 +18,8 @@ export function createPluginRegistry(
   const registeredPluginNames = new Set<string>();
   let editorFileExtension: string | undefined;
   const filePlugins = new Map<string, IdePlugin[]>();
+  const languages = new Map<string, LanguageContribution>();
+  const fileLanguages = new Map<string, LanguageContribution>();
 
   for (const plugin of plugins) {
     validatePluginManifest(plugin.manifest);
@@ -29,17 +35,29 @@ export function createPluginRegistry(
       if (matches.includes(plugin)) {
         throw new Error(`Duplicate plugin file extension: ${extension}`);
       }
-      if (
-        matches.some(
-          (other) =>
-            (other.highlight && plugin.highlight) ||
-            (other.editorLabels && plugin.editorLabels),
-        )
-      ) {
+      if (plugin.editorLabels && matches.some((other) => other.editorLabels)) {
         throw new Error(`Conflicting editor providers for ${extension}`);
       }
       matches.push(plugin);
       filePlugins.set(extension, matches);
+    }
+    for (const language of plugin.languages ?? []) {
+      if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(language.id)) {
+        throw new Error(`Invalid language ID: ${language.id}`);
+      }
+      if (languages.has(language.id)) {
+        throw new Error(`Duplicate language ID: ${language.id}`);
+      }
+      languages.set(language.id, language);
+      for (const extension of language.fileExtensions ?? []) {
+        if (!/^\.[a-z0-9]+$/.test(extension)) {
+          throw new Error(`Invalid language file extension: ${extension}`);
+        }
+        if (fileLanguages.has(extension)) {
+          throw new Error(`Duplicate language file extension: ${extension}`);
+        }
+        fileLanguages.set(extension, language);
+      }
     }
     if (plugin.defaultFileExtension !== undefined) {
       if (editorFileExtension !== undefined) {
@@ -82,13 +100,25 @@ export function createPluginRegistry(
   );
   const initializations = new Map<IdePlugin, Promise<void>>();
 
-  function pluginsForFile(path: string): readonly IdePlugin[] {
+  function fileExtension(path: string): string | undefined {
     if (!path) {
-      return filePlugins.get(editorFileExtension ?? "") ?? [];
+      return editorFileExtension;
     }
     const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
     const dot = name.lastIndexOf(".");
-    return dot < 0 ? [] : (filePlugins.get(name.slice(dot)) ?? []);
+    return dot < 0 ? undefined : name.slice(dot);
+  }
+
+  function pluginsForFile(path: string): readonly IdePlugin[] {
+    return filePlugins.get(fileExtension(path) ?? "") ?? [];
+  }
+
+  function highlightLanguage(source: string, languageId: string) {
+    const language = languages.get(languageId);
+    if (!language) {
+      throw new Error(`Unknown language: ${languageId}`);
+    }
+    return language.highlight(source);
   }
 
   function initializePlugin(plugin: IdePlugin): Promise<void> {
@@ -113,11 +143,10 @@ export function createPluginRegistry(
     pluginShortcuts,
     defaultFileExtension: editorFileExtension ?? "",
     pluginsForFile,
+    highlightLanguage,
     highlightSource(source: string, path = "") {
-      const highlight = pluginsForFile(path).find(
-        (plugin) => plugin.highlight,
-      )?.highlight;
-      return highlight ? highlight(source) : [{ text: source }];
+      const language = fileLanguages.get(fileExtension(path) ?? "");
+      return language ? language.highlight(source) : [{ text: source }];
     },
     editorLabels(path: string): {
       editor: TranslationKey;

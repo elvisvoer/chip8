@@ -38,7 +38,9 @@ export const chip8Plugin = {
   defaultFileExtension: ".tc8",
   fileExtensions: [".tc8"],
   editorLabels: { editor: "tinyc8Editor", source: "sourceEditor" },
-  highlight: highlightTinyC8,
+  languages: [
+    { id: "tinyc8", fileExtensions: [".tc8"], highlight: highlightTinyC8 },
+  ],
   standalone: {
     matches: isRomHash,
     load: () => import("./EmulatorView.svelte"),

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPlugins, pluginShortcuts } from "../index.ts";
+import { createPlugins, highlightLanguage, pluginShortcuts } from "../index.ts";
 import { createTestContext } from "../test-context.ts";
 import { compileSource } from "../tinyc8-compiler/compile.ts";
 import { createPluginRegistry } from "../registry.ts";
@@ -10,6 +10,13 @@ vi.mock("../tinyc8-compiler/compiler-client.ts", () => ({
 }));
 
 describe("TinyC8 to assembly plugin", () => {
+  it("registers CHIP-8 assembly highlighting by language ID", () => {
+    expect(highlightLanguage("CLEAR", "chip8-asm")).toContainEqual({
+      text: "CLEAR",
+      kind: "opcode",
+    });
+  });
+
   it("compiles assembly independently for TinyC8 files", async () => {
     const registry = createPluginRegistry([tinyc8ToAsmPlugin], {});
     expect(registry.pluginsForFile("/test.tc8")).toEqual([tinyc8ToAsmPlugin]);

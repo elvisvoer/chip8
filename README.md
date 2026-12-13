@@ -164,16 +164,39 @@ mounting; plugins are bundled application code, not sandboxed.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
 volumes. Declare shortcuts once in the plugin's `shortcuts` map; command
-instances refer to them by ID. Plugins can also provide a standalone URL-matched view, a default file extension,
-and a syntax highlighter that returns text tokens. A plugin registers its
+instances refer to them by ID. Plugins can also provide a standalone URL-matched
+view and a default file extension. A plugin registers its
 `fileExtensions` (lowercase, including the leading dot) to associate those
-files with its commands, highlighter, editor labels, and `runFile` handler.
+files with its commands, editor labels, and `runFile` handler.
 Matching is case-insensitive. Multiple plugins can support an extension, but
-at most one may provide its highlighter, editor labels, or Run handler. A plugin's
+at most one may provide its editor labels or Run handler. A plugin's
 `defaultFileExtension`, if provided, must be one it registered; untitled
-buffers use that plugin. Unmatched files use plain text and cannot be run.
+buffers use that plugin. Files without a Run handler cannot be run.
 Run and View commands are available only for matching plugins. Existing
 panels remain open when the file type changes.
+
+Plugins register syntax highlighting through `languages`:
+
+```ts
+languages: [
+  { id: "example", fileExtensions: [".ex"], highlight: highlightExample },
+];
+```
+
+Each language has a unique lowercase kebab-case ID, a highlighter, and optional
+lowercase file extensions. Language extensions are independent of plugin
+`fileExtensions`; each extension can have only one language. File matching is
+case-insensitive, untitled buffers use the default file extension, and unknown
+extensions remain plain text. A highlighter receives the source and returns
+`SyntaxToken[]`; token text must reproduce the input exactly, in order, and
+optional token kinds select existing theme colors. Tokens are rendered as text,
+not HTML. Available kinds are `opcode`, `keyword`, `register`, `number`,
+`operator`, `comment`, `string`, `builtin`, `label`, `function`, and
+`punctuation`. Use `highlightLanguage(source, id)` from `plugins/index.ts` to reuse
+a registered language by ID; unknown IDs throw an error. For example, the
+assembly panel's language is registered as `chip8-asm` without claiming a file
+extension.
+
 If plugin initialization fails, opening a
 file picker retries it while keeping `/home` accessible. The CHIP-8 plugin in
 `src/ide/plugins/chip8/` provides the Run and Run in a new tab actions and the

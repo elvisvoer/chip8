@@ -60,6 +60,12 @@ export type PluginManifest = {
   };
 };
 
+export type LanguageContribution = {
+  id: string;
+  fileExtensions?: readonly string[];
+  highlight: (source: string) => SyntaxToken[];
+};
+
 export type IdePlugin = {
   manifest: PluginManifest;
   panels?: readonly PluginPanel[];
@@ -67,7 +73,7 @@ export type IdePlugin = {
   defaultFileExtension?: string;
   fileExtensions?: readonly string[];
   editorLabels?: { editor: TranslationKey; source: TranslationKey };
-  highlight?: (source: string) => SyntaxToken[];
+  languages?: readonly LanguageContribution[];
   standalone?: {
     matches: (hash: string) => boolean;
     load: () => Promise<{ default: Component }>;

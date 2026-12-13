@@ -22,7 +22,13 @@ const shortcuts = {
 export const javascriptPlugin = {
   manifest,
   fileExtensions: [".js"],
-  highlight: highlightJavaScript,
+  languages: [
+    {
+      id: "javascript",
+      fileExtensions: [".js"],
+      highlight: highlightJavaScript,
+    },
+  ],
   editorLabels: {
     editor: "javascriptEditor",
     source: "javascriptSourceEditor",

@@ -2,6 +2,7 @@ import { compileForCommand } from "../tinyc8-compiler/compile-command.ts";
 import { compile } from "../tinyc8-compiler/compiler-client.ts";
 import { altShift, functionKey } from "../../shortcut-definitions.ts";
 import AssemblyPanel from "./AssemblyPanel.svelte";
+import { highlightAssembly } from "./assembly-highlight.ts";
 import manifest from "./manifest.json";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
@@ -27,6 +28,7 @@ const shortcuts = {
 export const tinyc8ToAsmPlugin = {
   manifest,
   fileExtensions: [".tc8"],
+  languages: [{ id: "chip8-asm", highlight: highlightAssembly }],
   panels: [assemblyPanel],
   shortcuts,
   create(context: PluginContext) {

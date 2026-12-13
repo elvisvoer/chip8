@@ -157,11 +157,23 @@ describe("plugin registry", () => {
       fileExtensions: [".tc8", ".c8"],
       defaultFileExtension: ".tc8",
       editorLabels: { editor: "tinyc8Editor", source: "sourceEditor" },
-      highlight: (text) => [{ text, kind: "keyword" }],
+      languages: [
+        {
+          id: "tinyc8",
+          fileExtensions: [".tc8", ".c8"],
+          highlight: (text) => [{ text, kind: "keyword" }],
+        },
+      ],
     });
     const javascript = plugin("javascript", {
       fileExtensions: [".js"],
-      highlight: (text) => [{ text, kind: "string" }],
+      languages: [
+        {
+          id: "javascript",
+          fileExtensions: [".js"],
+          highlight: (text) => [{ text, kind: "string" }],
+        },
+      ],
     });
     const assembly = plugin("assembly", { fileExtensions: [".tc8"] });
     const registry = createPluginRegistry([chip8, assembly, javascript], {});
@@ -180,6 +192,9 @@ describe("plugin registry", () => {
     expect(registry.highlightSource("source", "/home/test.tc8")).toEqual([
       { text: "source", kind: "keyword" },
     ]);
+    expect(registry.highlightSource("source")).toEqual([
+      { text: "source", kind: "keyword" },
+    ]);
     expect(registry.highlightSource("source", "/home/test.txt")).toEqual([
       { text: "source" },
     ]);
@@ -196,16 +211,6 @@ describe("plugin registry", () => {
   });
 
   it("rejects conflicting editor providers and Run handlers for an extension", () => {
-    const highlighter = (text: string) => [{ text }];
-    expect(() =>
-      createPluginRegistry(
-        [
-          plugin("one", { fileExtensions: [".tc8"], highlight: highlighter }),
-          plugin("two", { fileExtensions: [".tc8"], highlight: highlighter }),
-        ],
-        {},
-      ),
-    ).toThrow("Conflicting editor providers for .tc8");
     const labels = { editor: "tinyc8Editor", source: "sourceEditor" } as const;
     expect(() =>
       createPluginRegistry(
@@ -227,6 +232,79 @@ describe("plugin registry", () => {
     expect(() => registry.createPlugins(context)).toThrow(
       "Multiple Run handlers for .tc8",
     );
+  });
+
+  it("registers multiple languages independently of plugin file extensions", () => {
+    const registry = createPluginRegistry(
+      [
+        plugin("languages", {
+          languages: [
+            {
+              id: "example",
+              fileExtensions: [".ex", ".example"],
+              highlight: (text) => [{ text, kind: "keyword" }],
+            },
+            { id: "output", highlight: (text) => [{ text, kind: "number" }] },
+          ],
+        }),
+      ],
+      {},
+    );
+    expect(registry.pluginsForFile("/home/file.ex")).toEqual([]);
+    expect(registry.highlightSource("source", "/home/file.EX")).toEqual([
+      { text: "source", kind: "keyword" },
+    ]);
+    expect(registry.highlightSource("source", "/home/file.example")).toEqual([
+      { text: "source", kind: "keyword" },
+    ]);
+    expect(registry.highlightLanguage("42", "output")).toEqual([
+      { text: "42", kind: "number" },
+    ]);
+    expect(() => registry.highlightLanguage("source", "missing")).toThrow(
+      "Unknown language: missing",
+    );
+  });
+
+  it("rejects invalid or conflicting language registrations", () => {
+    const highlight = (text: string) => [{ text }];
+    expect(() =>
+      createPluginRegistry(
+        [plugin("one", { languages: [{ id: "Bad ID", highlight }] })],
+        {},
+      ),
+    ).toThrow("Invalid language ID");
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", { languages: [{ id: "same", highlight }] }),
+          plugin("two", { languages: [{ id: "same", highlight }] }),
+        ],
+        {},
+      ),
+    ).toThrow("Duplicate language ID: same");
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", {
+            languages: [{ id: "one", fileExtensions: [".JS"], highlight }],
+          }),
+        ],
+        {},
+      ),
+    ).toThrow("Invalid language file extension: .JS");
+    expect(() =>
+      createPluginRegistry(
+        [
+          plugin("one", {
+            languages: [{ id: "one", fileExtensions: [".js"], highlight }],
+          }),
+          plugin("two", {
+            languages: [{ id: "two", fileExtensions: [".js"], highlight }],
+          }),
+        ],
+        {},
+      ),
+    ).toThrow("Duplicate language file extension: .js");
   });
 
   it("retries only failed plugin initialization and deduplicates concurrent calls", async () => {
