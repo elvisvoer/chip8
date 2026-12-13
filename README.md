@@ -104,8 +104,8 @@ current editor contents in a fresh web worker and opens the JS Console. Console
 messages, errors, and the final expression value appear there; asynchronous
 output continues until the next JavaScript run or the page closes. Running again
 stops the previous worker and clears its output. Workers have no DOM access and
-are not a security sandbox: run only trusted code. JavaScript is displayed as
-plain text; Run in a new tab and assembly compilation are available for
+are not a security sandbox: run only trusted code. JavaScript source is syntax
+highlighted; Run in a new tab and assembly compilation are available for
 CHIP-8 files.
 JavaScript runs as a classic script, not a module, so static imports and
 top-level `await` are not supported.

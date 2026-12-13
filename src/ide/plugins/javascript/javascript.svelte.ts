@@ -1,6 +1,7 @@
 import { altShift } from "../../shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 import ConsolePanel from "./ConsolePanel.svelte";
+import { highlightJavaScript } from "./highlight.ts";
 import manifest from "./manifest.json";
 
 const panel = {
@@ -21,6 +22,7 @@ const shortcuts = {
 export const javascriptPlugin = {
   manifest,
   fileExtensions: [".js"],
+  highlight: highlightJavaScript,
   editorLabels: {
     editor: "javascriptEditor",
     source: "javascriptSourceEditor",

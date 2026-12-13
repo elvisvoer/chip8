@@ -1,5 +1,60 @@
 import { expect, test } from "@playwright/test";
 
+test("highlights JavaScript safely and switches back to plain text", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.keyboard.press("Control+Alt+Shift+N");
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty(
+      "--theme-syntax-keyword",
+      "rgb(11, 22, 33)",
+    );
+    document.documentElement.style.setProperty(
+      "--theme-syntax-string",
+      "rgb(44, 55, 66)",
+    );
+  });
+  const editor = page.getByRole("textbox", { name: "TinyC8 source editor" });
+  const source = 'const value = 42;\nconsole.log("hello"); // <img src=x>';
+  await editor.fill(source);
+  page.once("dialog", (dialog) => dialog.accept("highlight.JS"));
+  await editor.press("Control+S");
+  const jsEditor = page.getByRole("textbox", {
+    name: "JavaScript source editor",
+  });
+  await expect(jsEditor).toHaveValue(source);
+  const code = page.locator("#highlighted-code");
+  await expect(code).toHaveText(source);
+  await expect(code.locator(".syntax-keyword")).toHaveText("const");
+  await expect(code.locator(".syntax-number")).toHaveText("42");
+  await expect(code.locator(".syntax-string")).toHaveText('"hello"');
+  await expect(code.locator(".syntax-keyword")).toHaveCSS(
+    "color",
+    "rgb(11, 22, 33)",
+  );
+  await expect(code.locator(".syntax-string")).toHaveCSS(
+    "color",
+    "rgb(44, 55, 66)",
+  );
+  await expect(code.locator(".syntax-comment")).toHaveText("// <img src=x>");
+  await expect(code.locator("img")).toHaveCount(0);
+
+  await jsEditor.fill("let updated = `value ${42}`;");
+  await expect(code.locator(".syntax-keyword")).toHaveText("let");
+  await expect(code.locator(".syntax-number")).toHaveText("42");
+  await jsEditor.press("Control+Shift+S");
+  const saveAs = page.getByRole("dialog", { name: "Save as" });
+  await saveAs
+    .getByRole("textbox", { name: "File name:" })
+    .fill("highlight.txt");
+  await saveAs.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Text source editor" }),
+  ).toHaveValue("let updated = `value ${42}`;");
+  await expect(code.locator("span")).toHaveCount(0);
+});
+
 test("runs JavaScript files in the console and restores CHIP-8 routing", async ({
   page,
 }) => {
