@@ -17,8 +17,8 @@ const context: PluginContext = {
   source: () => "",
   closeMenus: () => {},
   showPanel: () => {},
-  clearCompileError: () => {},
-  showCompileError: () => {},
+  clearError: () => {},
+  showError: () => {},
   showErrorMessage: () => {},
   translate: (key) => key,
   initialVisibility: () => false,
@@ -86,7 +86,7 @@ describe("plugin registry", () => {
     ).toThrow("Missing plugin command: action");
     const invalid = plugin("invalid", {
       create: () => ({
-        commands: [{ id: "action", menu: "view", shortcut, execute: () => {} }],
+        commands: [{ id: "action", menu: "view", execute: () => {} }],
       }),
     });
     expect(() =>
@@ -95,7 +95,6 @@ describe("plugin registry", () => {
     const command = {
       id: "action",
       menu: "view" as const,
-      shortcut,
       execute: () => {},
     };
     const duplicate = plugin("duplicate", {
@@ -109,6 +108,29 @@ describe("plugin registry", () => {
     expect(() =>
       createPluginRegistry([wrongPanel], {}).createPlugins(context),
     ).toThrow("different panels");
+  });
+
+  it("attaches registered shortcuts to commands by ID", () => {
+    const shortcut = altShift("assembly", "Assembly", "A");
+    const execute = vi.fn();
+    const checked = vi.fn(() => true);
+    const registry = createPluginRegistry(
+      [
+        plugin("one", {
+          shortcuts: { action: shortcut },
+          create: () => ({
+            commands: [{ id: "action", menu: "view", execute, checked }],
+          }),
+        }),
+      ],
+      {},
+    );
+    const [instance] = registry.createPlugins(context);
+    const [command] = instance.commands;
+    expect(command.shortcut).toBe(shortcut);
+    expect(command.checked?.()).toBe(true);
+    command.execute();
+    expect(execute).toHaveBeenCalledOnce();
   });
 
   it("uses plain text when no plugin provides an editor highlighter", () => {

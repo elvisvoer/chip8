@@ -55,7 +55,6 @@ export const javascriptPlugin = {
         {
           id: "view-js-console",
           menu: "view" as const,
-          shortcut: shortcuts["view-js-console"],
           checked: () => visible,
           execute() {
             context.closeMenus();
@@ -68,7 +67,7 @@ export const javascriptPlugin = {
       ],
       runFile() {
         context.closeMenus();
-        context.clearCompileError();
+        context.clearError();
         worker?.terminate();
         output = "";
         visible = true;

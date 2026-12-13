@@ -36,7 +36,7 @@ describe("CHIP-8 assembly", () => {
     expect(panel.content).toContain("V0 := 0x01");
     expect(emulator.content).toBeNull();
     expect(context.showPanel).toHaveBeenLastCalledWith("asm");
-    expect(context.clearCompileError).toHaveBeenCalledOnce();
+    expect(context.clearError).toHaveBeenCalledOnce();
 
     const previousOutput = panel.content;
     panel.close();
@@ -48,8 +48,8 @@ describe("CHIP-8 assembly", () => {
 
     source = "V0 =";
     compile.execute();
-    expect(context.showCompileError).toHaveBeenCalledOnce();
-    expect(context.clearCompileError).toHaveBeenCalledOnce();
+    expect(context.showError).toHaveBeenCalledOnce();
+    expect(context.clearError).toHaveBeenCalledOnce();
     expect(panel.content).toBe(previousOutput);
     expect(panel.visible).toBe(true);
 

@@ -7,9 +7,9 @@ export function compileForCommand(context: PluginContext) {
   try {
     result = compileSource(context.source());
   } catch (error) {
-    context.showCompileError(error);
+    context.showError(error);
     return null;
   }
-  context.clearCompileError();
+  context.clearError();
   return result;
 }

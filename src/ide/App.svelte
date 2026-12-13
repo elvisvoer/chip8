@@ -80,8 +80,8 @@
     source: () => files.source,
     closeMenus: () => menuBar.closeMenus(),
     showPanel: (panel) => workspaceView.showPanel(registeredPanel(panel)),
-    clearCompileError: () => clearCompileError(),
-    showCompileError: (error) => showCompileError(error),
+    clearError,
+    showError,
     showErrorMessage: (key) => showErrorMessage(key),
     translate: (key) => translate($language, key),
     initialVisibility: (panel) =>
@@ -151,14 +151,14 @@
     editor.focus();
   }
 
-  function showCompileError(error: unknown) {
+  function showError(error: unknown) {
     console.error(error);
     compileError = error instanceof Error ? error.message : String(error);
     errorsVisible = true;
     workspaceView.showPanel("errors");
   }
 
-  function clearCompileError() {
+  function clearError() {
     if (compileError) {
       compileError = "";
       errorsVisible = false;

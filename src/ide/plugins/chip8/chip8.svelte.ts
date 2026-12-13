@@ -74,7 +74,6 @@ export const chip8Plugin = {
         {
           id: "view-emulator",
           menu: "view" as const,
-          shortcut: shortcuts["view-emulator"],
           beforeCore: true,
           checked: () => isPanelVisible,
           execute() {
@@ -85,7 +84,6 @@ export const chip8Plugin = {
         {
           id: "run-tab",
           menu: "run" as const,
-          shortcut: shortcuts["run-tab"],
           execute() {
             const result = compileForCommand(context);
             if (!result) {

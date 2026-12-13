@@ -19,20 +19,23 @@ export type PluginContext = {
   source: () => string;
   closeMenus: () => void;
   showPanel: (panel: string) => void;
-  clearCompileError: () => void;
-  showCompileError: (error: unknown) => void;
+  clearError: () => void;
+  showError: (error: unknown) => void;
   showErrorMessage: (key: TranslationKey) => void;
   translate: (key: TranslationKey) => string;
   initialVisibility: (panel: string) => boolean;
 };
 
-export type PluginCommand = {
+export type PluginCommandContribution = {
   id: string;
   menu: "run" | "view";
-  shortcut: ShortcutDefinition;
   execute: () => void;
   checked?: () => boolean;
   beforeCore?: boolean;
+};
+
+export type PluginCommand = PluginCommandContribution & {
+  shortcut: ShortcutDefinition;
 };
 
 export type PanelPluginInstance<Id extends string = string> = {
@@ -44,7 +47,7 @@ export type PanelPluginInstance<Id extends string = string> = {
 
 export type PluginInstance = {
   panels?: PanelPluginInstance[];
-  commands: PluginCommand[];
+  commands: PluginCommandContribution[];
   runFile?: () => void;
 };
 

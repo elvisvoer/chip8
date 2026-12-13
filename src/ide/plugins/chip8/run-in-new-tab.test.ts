@@ -36,8 +36,8 @@ describe("CHIP-8 run in a new tab", () => {
     expect(tab.opener).toBeNull();
     expect(emulator.visible).toBe(false);
     expect(emulator.content).toBeNull();
-    expect(context.clearCompileError).toHaveBeenCalledOnce();
-    expect(context.showCompileError).not.toHaveBeenCalled();
+    expect(context.clearError).toHaveBeenCalledOnce();
+    expect(context.showError).not.toHaveBeenCalled();
   });
 
   it("reports blocked popups and compilation errors", () => {
@@ -54,11 +54,11 @@ describe("CHIP-8 run in a new tab", () => {
 
     command.execute();
     expect(context.showErrorMessage).toHaveBeenCalledWith("popupBlocked");
-    expect(context.clearCompileError).toHaveBeenCalledOnce();
+    expect(context.clearError).toHaveBeenCalledOnce();
     source = "V0 =";
     command.execute();
-    expect(context.showCompileError).toHaveBeenCalledOnce();
+    expect(context.showError).toHaveBeenCalledOnce();
     expect(open).toHaveBeenCalledOnce();
-    expect(context.clearCompileError).toHaveBeenCalledOnce();
+    expect(context.clearError).toHaveBeenCalledOnce();
   });
 });

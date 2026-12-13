@@ -48,7 +48,6 @@ export function createAssembly(context: PluginContext) {
       {
         id: "compile-asm",
         menu: "run" as const,
-        shortcut: assemblyShortcuts["compile-asm"],
         execute() {
           const result = compileForCommand(context);
           if (!result) {
@@ -62,7 +61,6 @@ export function createAssembly(context: PluginContext) {
       {
         id: "view-asm",
         menu: "view" as const,
-        shortcut: assemblyShortcuts["view-asm"],
         checked: () => isPanelVisible,
         execute() {
           context.closeMenus();

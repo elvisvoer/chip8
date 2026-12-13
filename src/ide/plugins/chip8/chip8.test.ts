@@ -45,7 +45,7 @@ describe("CHIP-8 plugin", () => {
     const firstRom = panel.content;
     expect(firstRom).toEqual(Uint8Array.of(0x60, 0x01));
     expect(context.showPanel).toHaveBeenLastCalledWith("emulator");
-    expect(context.clearCompileError).toHaveBeenCalledOnce();
+    expect(context.clearError).toHaveBeenCalledOnce();
 
     view.execute();
     expect(panel.visible).toBe(false);
@@ -56,9 +56,9 @@ describe("CHIP-8 plugin", () => {
 
     source = "V0 =";
     run();
-    expect(context.showCompileError).toHaveBeenCalledOnce();
+    expect(context.showError).toHaveBeenCalledOnce();
     expect(panel.content).toBe(firstRom);
-    expect(context.clearCompileError).toHaveBeenCalledOnce();
+    expect(context.clearError).toHaveBeenCalledOnce();
 
     source = "V0 = 0x01;";
     run();

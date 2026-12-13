@@ -155,7 +155,8 @@ permissions object requests no permissions. These declarations control volume
 mounting; plugins are bundled application code, not sandboxed.
 A plugin contributes Run or View menu commands and shortcuts, and may provide
 dockable panels, their own state, and initialization for resources such as
-volumes. Plugins can also provide a standalone URL-matched view, a default file extension,
+volumes. Declare shortcuts once in the plugin's `shortcuts` map; command
+instances refer to them by ID. Plugins can also provide a standalone URL-matched view, a default file extension,
 and a syntax highlighter that returns text tokens. A plugin registers its
 `fileExtensions` (lowercase, including the leading dot) to associate those
 files with its highlighter, editor labels, and `runFile` handler. Matching is

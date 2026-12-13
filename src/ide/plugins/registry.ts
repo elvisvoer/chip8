@@ -155,22 +155,22 @@ export function createPluginRegistry(
         }
 
         const registeredCommandIds = new Set<string>();
-        for (const command of instance.commands) {
+        const commands = instance.commands.map((command) => {
           if (
             registeredCommandIds.has(command.id) ||
-            !Object.hasOwn(plugin.shortcuts, command.id) ||
-            plugin.shortcuts[command.id] !== command.shortcut
+            !Object.hasOwn(plugin.shortcuts, command.id)
           ) {
             throw new Error(`Invalid plugin command: ${command.id}`);
           }
           registeredCommandIds.add(command.id);
-        }
+          return { ...command, shortcut: plugin.shortcuts[command.id] };
+        });
         for (const commandId of Object.keys(plugin.shortcuts)) {
           if (!registeredCommandIds.has(commandId)) {
             throw new Error(`Missing plugin command: ${commandId}`);
           }
         }
-        return { ...instance, definition: plugin };
+        return { ...instance, commands, definition: plugin };
       });
     },
   };
