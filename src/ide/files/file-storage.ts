@@ -1,11 +1,8 @@
-import {
-  Dirent,
-  FsError,
-  IndexedDbFsBackend,
-  fs,
-  mount,
-} from "../../lib/fs/index.ts";
+import { FsError, IndexedDbFsBackend, fs, mount } from "../../lib/fs/index.ts";
+import { listDirectory, type FileEntry } from "../../lib/fs/list-directory.ts";
 import path from "../../lib/path.ts";
+
+export type { FileEntry } from "../../lib/fs/list-directory.ts";
 
 export const fileStorageRoot = "/home";
 
@@ -27,12 +24,6 @@ export function mountHome(): Promise<void> {
       throw error;
     });
   return homeMount;
-}
-
-export interface FileEntry {
-  name: string;
-  path: string;
-  kind: "file" | "directory";
 }
 
 function getDirectoryPath(input: string): string {
@@ -109,25 +100,7 @@ export async function listFiles(
 ): Promise<FileEntry[]> {
   const currentDirectory = getDirectoryPath(inputDirectory);
   await mountHome();
-  const entries = await fs.promises.readdir(currentDirectory, {
-    withFileTypes: true,
-  });
-  return entries
-    .filter(
-      (entry): entry is Dirent =>
-        entry instanceof Dirent && (entry.isFile() || entry.isDirectory()),
-    )
-    .map((entry): FileEntry => ({
-      name: entry.name,
-      path: path.join(currentDirectory, entry.name),
-      kind: entry.isDirectory() ? "directory" : "file",
-    }))
-    .sort((left, right) => {
-      if (left.kind !== right.kind) {
-        return left.kind === "directory" ? -1 : 1;
-      }
-      return left.name.localeCompare(right.name);
-    });
+  return listDirectory(currentDirectory);
 }
 
 export async function openFile(input: string) {

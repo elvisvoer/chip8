@@ -1,7 +1,7 @@
 import { altShift } from "../../shortcut-definitions.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 import TerminalPanel from "./TerminalPanel.svelte";
-import { TerminalSession } from "./terminal-session.svelte.ts";
+import { TerminalPanelState } from "./terminal-panel-state.svelte.ts";
 import manifest from "./manifest.json";
 
 const panel = {
@@ -23,7 +23,7 @@ export const terminalPlugin = {
   },
   create(context: PluginContext) {
     let visible = $state(false);
-    const session = new TerminalSession(context.translate);
+    const terminal = new TerminalPanelState(context.translate);
 
     return {
       panels: [
@@ -32,7 +32,7 @@ export const terminalPlugin = {
           get visible() {
             return visible;
           },
-          content: session,
+          content: terminal,
           close() {
             visible = false;
           },
@@ -48,7 +48,7 @@ export const terminalPlugin = {
             visible = !visible;
             if (visible) {
               context.showPanel(panel.id);
-              session.focusRequest += 1;
+              terminal.focusRequest += 1;
             }
           },
         },

@@ -1,14 +1,14 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { TerminalSession } from "./terminal-session.svelte.ts";
+  import { TerminalPanelState } from "./terminal-panel-state.svelte.ts";
 
   let {
     content,
     label,
   }: { content: unknown; label: string; emptyLabel: string } = $props();
-  let session = $derived.by(() => {
-    if (!(content instanceof TerminalSession)) {
-      throw new Error("Terminal content must be a TerminalSession.");
+  let terminal = $derived.by(() => {
+    if (!(content instanceof TerminalPanelState)) {
+      throw new Error("Terminal content must be a TerminalPanelState.");
     }
     return content;
   });
@@ -17,13 +17,13 @@
   let container: HTMLDivElement;
 
   $effect(() => {
-    if (session.focusRequest) {
+    if (terminal.focusRequest) {
       void tick().then(() => input.focus());
     }
   });
 
   $effect(() => {
-    session.entries.length;
+    terminal.entries.length;
     void tick().then(() => {
       container.scrollTop = container.scrollHeight;
     });
@@ -33,7 +33,7 @@
     event.preventDefault();
     const source = command;
     command = "";
-    await session.submit(source);
+    await terminal.session.submit(source);
     await tick();
     input.focus();
   }
@@ -41,22 +41,22 @@
 
 <div class="terminal" bind:this={container}>
   <div class="terminal-output" role="log" aria-label={label}>
-    {#each session.entries as entry}
+    {#each terminal.entries as entry}
       <pre class:error={entry.kind === "error"}>{entry.text}</pre>
     {/each}
   </div>
   <form onsubmit={submit}>
     <span class="terminal-prompt" aria-hidden="true">
-      {session.currentDirectory} $
+      {terminal.currentDirectory} $
     </span>
     <input
       bind:this={input}
       bind:value={command}
-      aria-label={session.commandLabel}
+      aria-label={terminal.commandLabel}
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
-      disabled={session.busy}
+      disabled={terminal.busy}
     />
   </form>
 </div>

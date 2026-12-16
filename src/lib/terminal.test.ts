@@ -1,25 +1,21 @@
-import "fake-indexeddb/auto";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { fs, mount, StaticFsBackend, unmount } from "../../../lib/fs/index.ts";
-import { mountHome } from "../../files/file-storage.ts";
-import type { TranslationKey } from "../../preferences/language.ts";
-import { TerminalSession } from "./terminal-session.svelte.ts";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fs, mount, StaticFsBackend, unmount } from "./fs/index.ts";
+import { Terminal, type TerminalMessageKey } from "./terminal.ts";
 
-function translate(key: TranslationKey) {
+function translate(key: TerminalMessageKey) {
   return key === "terminalUnknownCommand"
     ? "{command}: command not found"
     : key;
 }
 
-let session: TerminalSession;
+let session: Terminal;
 
 beforeEach(async () => {
-  await mountHome();
   await fs.promises.mkdir("/home/terminal-test/with spaces", {
     recursive: true,
   });
   await fs.promises.writeFile("/home/terminal-test/note.txt", "notes");
-  session = new TerminalSession(translate);
+  session = new Terminal(translate);
 });
 
 afterEach(async () => {
@@ -122,5 +118,41 @@ describe("terminal commands", () => {
     await pending;
     await session.submit("ls");
     expect(session.entries.at(-1)?.text).toBe("with spaces/\nnote.txt");
+  });
+
+  it("notifies subscribers about pending and completed commands", async () => {
+    const changes: { busy: boolean; directory: string; entries: number }[] = [];
+    const unsubscribe = session.subscribe(() => {
+      changes.push({
+        busy: session.busy,
+        directory: session.currentDirectory,
+        entries: session.entries.length,
+      });
+    });
+    await session.submit("cd /home/terminal-test");
+    expect(changes).toEqual([
+      { busy: true, directory: "/home", entries: 1 },
+      { busy: false, directory: "/home/terminal-test", entries: 1 },
+    ]);
+    unsubscribe();
+    await session.submit("echo done");
+    expect(changes).toHaveLength(2);
+  });
+
+  it("reports filesystem initialization errors and retries on the next command", async () => {
+    const prepareFilesystem = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("storage unavailable"))
+      .mockResolvedValue(undefined);
+    session = new Terminal(translate, prepareFilesystem);
+    await session.submit("cd /home/terminal-test");
+    expect(session.entries.at(-1)).toEqual({
+      kind: "error",
+      text: "storage unavailable",
+    });
+    expect(session.currentDirectory).toBe("/home");
+    expect(session.busy).toBe(false);
+    await session.submit("cd /home/terminal-test");
+    expect(session.currentDirectory).toBe("/home/terminal-test");
   });
 });

@@ -1,11 +1,16 @@
-import { FsError, fs } from "../../../lib/fs/index.ts";
-import path from "../../../lib/path.ts";
-import {
-  fileStorageRoot,
-  listFiles,
-  mountHome,
-} from "../../files/file-storage.ts";
-import type { TranslationKey } from "../../preferences/language.ts";
+import { FsError, fs } from "./fs/index.ts";
+import { listDirectory } from "./fs/list-directory.ts";
+import path from "./path.ts";
+
+const homeDirectory = "/home";
+
+export type TerminalMessageKey =
+  | "terminalIncompleteCommand"
+  | "terminalUnknownCommand"
+  | "terminalLsUsage"
+  | "terminalCdUsage"
+  | "terminalBusy"
+  | "terminalNotDirectory";
 
 type TerminalEntry = {
   kind: "command" | "output" | "error";
@@ -14,7 +19,7 @@ type TerminalEntry = {
 
 function parseCommand(
   source: string,
-  translate: (key: TranslationKey) => string,
+  translate: (key: TerminalMessageKey) => string,
 ): string[] {
   const words: string[] = [];
   let word = "";
@@ -59,21 +64,31 @@ function parseCommand(
   return words;
 }
 
-export class TerminalSession {
-  currentDirectory = $state(fileStorageRoot);
-  entries: TerminalEntry[] = $state([]);
-  busy = $state(false);
-  focusRequest = $state(0);
+export class Terminal {
+  currentDirectory = homeDirectory;
+  entries: TerminalEntry[] = [];
+  busy = false;
+  private readonly listeners = new Set<() => void>();
 
-  constructor(private translate: (key: TranslationKey) => string) {}
+  constructor(
+    private translate: (key: TerminalMessageKey) => string,
+    private prepareFilesystem: () => Promise<void> = () => Promise.resolve(),
+  ) {}
 
-  get commandLabel() {
-    return this.translate("terminalCommand");
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private notify() {
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 
   private resolvePath(input: string) {
     if (input === "~" || input.startsWith("~/")) {
-      return path.resolve(fileStorageRoot, input.slice(2));
+      return path.resolve(homeDirectory, input.slice(2));
     }
     return path.resolve(this.currentDirectory, input);
   }
@@ -86,7 +101,8 @@ export class TerminalSession {
         if (args.length > 1) {
           throw new Error(this.translate("terminalLsUsage"));
         }
-        const entries = await listFiles(
+        await this.prepareFilesystem();
+        const entries = await listDirectory(
           this.resolvePath(args[0] ?? this.currentDirectory),
         );
         return entries
@@ -99,8 +115,8 @@ export class TerminalSession {
         if (args.length > 1) {
           throw new Error(this.translate("terminalCdUsage"));
         }
-        const directory = this.resolvePath(args[0] ?? fileStorageRoot);
-        await mountHome();
+        const directory = this.resolvePath(args[0] ?? homeDirectory);
+        await this.prepareFilesystem();
         if (!(await fs.promises.stat(directory)).isDirectory()) {
           throw new FsError(
             "ENOTDIR",
@@ -134,6 +150,7 @@ export class TerminalSession {
       kind: "command",
       text: `${this.currentDirectory} $ ${source}`,
     });
+    this.notify();
     try {
       const [command, ...args] = parseCommand(source, this.translate);
       const output = await this.execute(command, args);
@@ -147,6 +164,7 @@ export class TerminalSession {
       });
     } finally {
       this.busy = false;
+      this.notify();
     }
   }
 }

@@ -225,6 +225,9 @@ the `tinyc8-language-support` plugin.
 The JavaScript plugin provides `.js` execution and the JS Console panel.
 The `terminal` plugin provides a global Terminal panel with `echo`, `ls`, and
 `cd` commands backed by the IDE filesystem.
+Its framework-independent `Terminal` class lives in
+`src/lib/terminal.ts`; the plugin owns reactive panel state, focus, and
+filesystem initialization.
 Assembly highlighting uses text tokens rather than
 HTML; the standalone tab uses the plugin's shared emulator view. Plugins are
 registered statically and bundled with the IDE. Panel layout is persisted;

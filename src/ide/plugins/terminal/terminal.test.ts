@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { createPluginRegistry } from "../registry.ts";
 import { createTestContext } from "../test-context.ts";
-import { TerminalSession } from "./terminal-session.svelte.ts";
+import { TerminalPanelState } from "./terminal-panel-state.svelte.ts";
 import { terminalPlugin } from "./terminal.svelte.ts";
 
 it("toggles a terminal panel and preserves its session when hidden", async () => {
@@ -18,10 +18,10 @@ it("toggles a terminal panel and preserves its session when hidden", async () =>
   expect(context.closeMenus).toHaveBeenCalledOnce();
   expect(context.showPanel).toHaveBeenCalledWith("terminal");
   const originalContent = panel.content;
-  if (!(originalContent instanceof TerminalSession)) {
-    throw new Error("Expected a terminal session");
+  if (!(originalContent instanceof TerminalPanelState)) {
+    throw new Error("Expected a terminal panel state");
   }
-  await originalContent.submit("echo retained");
+  await originalContent.session.submit("echo retained");
   panel.close();
   expect(command.checked?.()).toBe(false);
   command.execute();
