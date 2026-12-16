@@ -27,6 +27,9 @@ test("opens globally, runs commands against the shared filesystem, and preserves
   await expect(input).toHaveCSS("outline-style", "none");
   await expect(input).toHaveCSS("box-shadow", "none");
   await expect(terminal.locator("form")).toHaveCSS("border-top-width", "0px");
+  await input.fill("help");
+  await input.press("Enter");
+  await expect(output.locator("pre").last()).toHaveText("help\necho\nls\ncd");
   await input.fill('echo "<img src=x>"');
   await input.press("Enter");
   await expect(output).toContainText("<img src=x>");
@@ -79,6 +82,9 @@ test("localizes terminal input and command errors", async ({ page }) => {
   await page.keyboard.press("Control+Alt+Shift+R");
   const terminal = page.getByRole("region", { name: "Terminal", exact: true });
   const input = terminal.getByRole("textbox", { name: "Comandă terminal" });
+  await input.fill("help echo");
+  await input.press("Enter");
+  await expect(terminal.getByRole("log")).toContainText("Utilizare: help");
   await input.fill("pwd");
   await input.press("Enter");
   await expect(terminal.getByRole("log")).toContainText(

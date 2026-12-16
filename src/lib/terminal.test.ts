@@ -23,6 +23,22 @@ afterEach(async () => {
 });
 
 describe("terminal commands", () => {
+  it("lists available commands without accessing the filesystem", async () => {
+    const prepareFilesystem = vi.fn();
+    session = new Terminal(translate, prepareFilesystem);
+    await session.submit("help");
+    expect(session.entries.at(-1)).toEqual({
+      kind: "output",
+      text: "help\necho\nls\ncd",
+    });
+    expect(prepareFilesystem).not.toHaveBeenCalled();
+    await session.submit("help echo");
+    expect(session.entries.at(-1)).toEqual({
+      kind: "error",
+      text: "terminalHelpUsage",
+    });
+  });
+
   it("echoes quoted, escaped, empty, and literal arguments without executing them", async () => {
     await session.submit(`echo "hello world" 'and more' escaped\\ space`);
     await session.submit("echo");

@@ -118,6 +118,7 @@ Use **View > Terminal** to open a terminal docked at the bottom. It starts in
 `/home` and uses the IDE's virtual filesystem, not the host filesystem.
 Type a command and press Enter:
 
+- `help` lists all available commands.
 - `echo [text ...]` prints its arguments.
 - `ls [directory]` lists the current or specified directory, marking folders
   with `/`.
@@ -223,8 +224,8 @@ emulator panel. The `tinyc8-to-asm` plugin provides assembly compilation and
 the Assembly panel. TinyC8 syntax highlighting is provided independently by
 the `tinyc8-language-support` plugin.
 The JavaScript plugin provides `.js` execution and the JS Console panel.
-The `terminal` plugin provides a global Terminal panel with `echo`, `ls`, and
-`cd` commands backed by the IDE filesystem.
+The `terminal` plugin provides a global Terminal panel with `help`, `echo`, `ls`,
+and `cd` commands backed by the IDE filesystem.
 Its framework-independent `Terminal` class lives in
 `src/lib/terminal.ts`; the plugin owns reactive panel state, focus, and
 filesystem initialization.

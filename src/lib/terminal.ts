@@ -9,6 +9,7 @@ export type TerminalMessageKey =
   | "terminalUnknownCommand"
   | "terminalLsUsage"
   | "terminalCdUsage"
+  | "terminalHelpUsage"
   | "terminalBusy"
   | "terminalNotDirectory";
 
@@ -95,6 +96,11 @@ export class Terminal {
 
   private async execute(command: string, args: string[]): Promise<string> {
     switch (command) {
+      case "help":
+        if (args.length > 0) {
+          throw new Error(this.translate("terminalHelpUsage"));
+        }
+        return "help\necho\nls\ncd";
       case "echo":
         return args.join(" ");
       case "ls": {
