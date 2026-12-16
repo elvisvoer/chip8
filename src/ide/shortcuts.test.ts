@@ -51,6 +51,18 @@ describe("menu shortcuts", () => {
     [{ key: "E", code: "KeyE", altKey: true, shiftKey: true }, "language-en"],
     [{ key: "R", code: "KeyR", altKey: true, shiftKey: true }, "language-ro"],
     [{ key: "A", code: "KeyA", altKey: true, shiftKey: true }, "view-asm"],
+    [{ key: "B", code: "KeyB", altKey: true, shiftKey: true }, "view-terminal"],
+    [
+      {
+        key: "B",
+        code: "KeyB",
+        altKey: true,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: true,
+      },
+      "view-terminal",
+    ],
     [
       {
         key: "A",
@@ -183,6 +195,11 @@ describe("menu shortcuts", () => {
       "view-asm",
       "Ctrl/Cmd+Alt+Shift+A",
       "Control+Alt+Shift+A Meta+Alt+Shift+A",
+    ],
+    [
+      "view-terminal",
+      "Ctrl/Cmd+Alt+Shift+B",
+      "Control+Alt+Shift+B Meta+Alt+Shift+B",
     ],
     ["keyboard-shortcuts", "Ctrl/Cmd+Shift+,", "Control+Shift+, Meta+Shift+,"],
   ] as const)(

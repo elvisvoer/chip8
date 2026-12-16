@@ -3,6 +3,7 @@ import { plugins } from "./index.ts";
 import { validatePluginManifest } from "./manifest.ts";
 import chip8Manifest from "./chip8/manifest.json";
 import javascriptManifest from "./javascript/manifest.json";
+import terminalManifest from "./terminal/manifest.json";
 import tinyc8LanguageSupportManifest from "./tinyc8-language-support/manifest.json";
 import tinyc8ToAsmManifest from "./tinyc8-to-asm/manifest.json";
 
@@ -13,6 +14,7 @@ describe("plugin manifests", () => {
       tinyc8ToAsmManifest,
       tinyc8LanguageSupportManifest,
       javascriptManifest,
+      terminalManifest,
     ]);
   });
 

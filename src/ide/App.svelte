@@ -97,7 +97,12 @@
   let filePlugin = $derived(filePlugins.find((plugin) => plugin.runFile));
   let showRun = $derived(filePlugins.length === 0 || !!filePlugin);
   let pluginCommands = $derived(
-    filePlugins
+    plugins
+      .filter(
+        (plugin) =>
+          plugin.definition.fileExtensions === undefined ||
+          filePlugins.includes(plugin),
+      )
       .flatMap((plugin) => plugin.commands)
       .sort((a, b) => (a.shortcut.order ?? 0) - (b.shortcut.order ?? 0)),
   );

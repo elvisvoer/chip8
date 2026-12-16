@@ -1,0 +1,6 @@
+{
+  "name": "terminal",
+  "version": "1.0.0",
+  "description": "Provides a terminal for echoing text and browsing the IDE filesystem.",
+  "permissions": {}
+}

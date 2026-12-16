@@ -67,13 +67,14 @@ saved file, **Ctrl/Cmd+S** to save, **Ctrl/Cmd+Shift+S** to save as,
 **Ctrl/Cmd+Shift+F8** to toggle the Errors panel,
 **Ctrl/Cmd+Alt+Shift+A** to toggle the Assembly panel,
 **Ctrl/Cmd+Alt+Shift+J** to toggle the JS Console,
+**Ctrl/Cmd+Alt+Shift+B** to toggle the Terminal,
 **Ctrl/Cmd+Shift+.** to open About, and **Ctrl/Cmd+Shift+,** to open the
 keyboard shortcuts dialog.
 Shortcuts are also shown in the menus and under
 **Help > Keyboard Shortcuts**.
 The Run and View menus and their plugin shortcuts follow the current file's
 plugin; the shortcuts dialog lists the currently available plugin commands.
-Errors is always available.
+Errors and Terminal are always available.
 On desktop, click a menu to open it, then hover over other menus or submenus
 to switch between them.
 In the file selection dialog, use folders and Up to browse,
@@ -112,6 +113,22 @@ top-level `await` are not supported.
 Files with an unregistered extension (or no extension) use the text editor and
 cannot be run with **Run > Run**. Untitled buffers use the default `.tc8`
 extension until they are saved.
+
+Use **View > Terminal** to open a terminal docked at the bottom. It starts in
+`/home` and uses the IDE's virtual filesystem, not the host filesystem.
+Type a command and press Enter:
+
+- `echo [text ...]` prints its arguments.
+- `ls [directory]` lists the current or specified directory, marking folders
+  with `/`.
+- `cd [directory]` changes the working directory; without an argument it returns
+  to `/home`.
+
+Paths can be absolute or relative, including `.` and `..`; `~` refers to `/home`.
+Use quotes or backslash escapes for paths containing spaces. The terminal does
+not execute host commands, expand variables, or implement shell operators.
+Command errors appear in its output. Hiding the panel preserves its output and
+working directory until the page reloads.
 
 Use **Run > Compile to Chip8 asm** to show the generated assembly in a
 read-only Assembly panel, docked on the right by default. Recompiling updates
@@ -172,8 +189,10 @@ Matching is case-insensitive. Multiple plugins can support an extension, but
 at most one may provide its editor labels or Run handler. A plugin's
 `defaultFileExtension`, if provided, must be one it registered; untitled
 buffers use that plugin. Files without a Run handler cannot be run.
-Run and View commands are available only for matching plugins. Existing
-panels remain open when the file type changes.
+Run and View commands from file-specific plugins are available only for matching
+files. Existing panels remain open when the file type changes.
+Plugins without `fileExtensions` contribute commands globally, regardless of
+the current file type.
 
 Plugins register syntax highlighting through `languages`:
 
@@ -204,6 +223,8 @@ emulator panel. The `tinyc8-to-asm` plugin provides assembly compilation and
 the Assembly panel. TinyC8 syntax highlighting is provided independently by
 the `tinyc8-language-support` plugin.
 The JavaScript plugin provides `.js` execution and the JS Console panel.
+The `terminal` plugin provides a global Terminal panel with `echo`, `ls`, and
+`cd` commands backed by the IDE filesystem.
 Assembly highlighting uses text tokens rather than
 HTML; the standalone tab uses the plugin's shared emulator view. Plugins are
 registered statically and bundled with the IDE. Panel layout is persisted;

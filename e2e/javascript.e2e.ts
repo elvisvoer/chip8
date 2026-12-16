@@ -174,7 +174,7 @@ test("selects the file plugin on save as and disables Run for unknown files", as
   await page.getByRole("button", { name: "View", exact: true }).click();
   await expect(
     page.locator("#view-menu [role=menuitemcheckbox] span"),
-  ).toHaveText(["Errors"]);
+  ).toHaveText(["Errors", "Terminal"]);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+Alt+Shift+J");
   await page.keyboard.press("Control+Shift+F7");
@@ -218,7 +218,7 @@ test("selects the file plugin on save as and disables Run for unknown files", as
   await page.getByRole("button", { name: "View", exact: true }).click();
   await expect(
     page.locator("#view-menu [role=menuitemcheckbox] span"),
-  ).toHaveText(["Errors", "JS Console"]);
+  ).toHaveText(["Errors", "JS Console", "Terminal"]);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+Alt+Shift+A");
   await page.keyboard.press("Control+Shift+F7");
@@ -254,7 +254,7 @@ test("selects the file plugin on save as and disables Run for unknown files", as
   await page.getByRole("button", { name: "View", exact: true }).click();
   await expect(
     page.locator("#view-menu [role=menuitemcheckbox] span"),
-  ).toHaveText(["Emulator", "Errors", "Assembly"]);
+  ).toHaveText(["Emulator", "Errors", "Assembly", "Terminal"]);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator("#run-menu [role=menuitem] span")).toHaveText([
