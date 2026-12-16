@@ -88,7 +88,7 @@
     },
     "keywords": {
       "name": "keyword.control.tinyc8",
-      "match": "\\b(?:static|const|byte|void|noreturn|do|while|for|if|else|goto|break|continue)\\b"
+      "match": "\\b(?:static|const|byte|void|do|while|for|if|else|goto|break|continue)\\b"
     },
     "builtins": {
       "name": "support.function.builtin.tinyc8",

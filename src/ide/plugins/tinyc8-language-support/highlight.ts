@@ -6,7 +6,6 @@ const keywords = new Set([
   "const",
   "byte",
   "void",
-  "noreturn",
   "do",
   "while",
   "for",

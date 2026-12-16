@@ -60,7 +60,6 @@ const lexer = moo.compile({
             const: "const",
             byte: "byte",
             void: "void",
-            noreturn: "noreturn",
             do: "do",
             while: "while",
             for: "for",
@@ -130,19 +129,16 @@ let ParserRules = [
     {"name": "byte_array_value", "symbols": ["hex"], "postprocess": id},
     {"name": "byte_array_value", "symbols": ["binary"], "postprocess": id},
     {"name": "byte_array_value", "symbols": ["number"], "postprocess": id},
-    {"name": "fun_definition", "symbols": [{"literal":"void"}, "__", "identifier", "_", {"literal":"("}, "_", "parameter_list", "_", {"literal":")"}, "_", "function_modifier", "code_block"], "postprocess": 
+    {"name": "fun_definition", "symbols": [{"literal":"void"}, "__", "identifier", "_", {"literal":"("}, "_", "parameter_list", "_", {"literal":")"}, "_", "code_block"], "postprocess":
         d => ({
             type: "fun_definition",
             name: d[2],
             parameters: d[6],
-            noreturn: d[10],
-            body: d[11],
+            body: d[10],
             start: tokenStart(d[0]),
-            end: d[11].end
+            end: d[10].end
         })
                 },
-    {"name": "function_modifier", "symbols": [], "postprocess": () => false},
-    {"name": "function_modifier", "symbols": [{"literal":"noreturn"}, "_"], "postprocess": () => true},
     {"name": "parameter_list", "symbols": [], "postprocess": () => []},
     {"name": "parameter_list", "symbols": ["identifier"], "postprocess": d => [d[0]]},
     {"name": "parameter_list", "symbols": ["identifier", "_", {"literal":","}, "_", "parameter_list"], "postprocess": 

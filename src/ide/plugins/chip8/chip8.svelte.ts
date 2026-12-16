@@ -8,7 +8,6 @@ import {
 } from "../../shortcut-definitions.ts";
 import EmulatorPanel from "./EmulatorPanel.svelte";
 import manifest from "./manifest.json";
-import { highlightTinyC8 } from "./highlight.ts";
 import type { IdePlugin, PluginContext } from "../types.ts";
 
 const emulatorPanel = {
@@ -38,9 +37,6 @@ export const chip8Plugin = {
   defaultFileExtension: ".tc8",
   fileExtensions: [".tc8"],
   editorLabels: { editor: "tinyc8Editor", source: "sourceEditor" },
-  languages: [
-    { id: "tinyc8", fileExtensions: [".tc8"], highlight: highlightTinyC8 },
-  ],
   standalone: {
     matches: isRomHash,
     load: () => import("./EmulatorView.svelte"),

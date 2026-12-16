@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { highlightTinyC8 } from "./highlight.ts";
+import { createPluginRegistry } from "../registry.ts";
+import { tinyc8LanguageSupportPlugin } from "./tinyc8-language-support.svelte.ts";
 
 describe("highlightTinyC8", () => {
   it("classifies TinyC8 tokens while preserving the original text", () => {
@@ -11,5 +13,14 @@ describe("highlightTinyC8", () => {
     expect(highlighted).toContainEqual({ text: "0x01", kind: "number" });
     expect(highlighted).toContainEqual({ text: "draw", kind: "builtin" });
     expect(highlighted.map((token) => token.text).join("")).toBe(source);
+  });
+
+  it("registers TinyC8 highlighting independently for .tc8 files", () => {
+    const registry = createPluginRegistry([tinyc8LanguageSupportPlugin], {});
+
+    expect(registry.highlightSource("if (V0)", "/test.tc8")).toContainEqual({
+      text: "if",
+      kind: "keyword",
+    });
   });
 });

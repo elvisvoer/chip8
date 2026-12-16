@@ -738,10 +738,7 @@ function astToAsm(astNodes: any[]): string {
       let offsetStr = `0x${offset.toString(16).padStart(3, "0")}`;
       symbols.set(node.name.value, offsetStr);
       astNodeToAsm(node.body, result, 0x200);
-
-      if (!node.noreturn) {
-        result.push("RETURN");
-      }
+      result.push("RETURN");
       return;
     }
 

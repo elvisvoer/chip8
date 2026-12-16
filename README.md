@@ -201,7 +201,8 @@ If plugin initialization fails, opening a
 file picker retries it while keeping `/home` accessible. The CHIP-8 plugin in
 `src/ide/plugins/chip8/` provides the Run and Run in a new tab actions and the
 emulator panel. The `tinyc8-to-asm` plugin provides assembly compilation and
-the Assembly panel.
+the Assembly panel. TinyC8 syntax highlighting is provided independently by
+the `tinyc8-language-support` plugin.
 The JavaScript plugin provides `.js` execution and the JS Console panel.
 Assembly highlighting uses text tokens rather than
 HTML; the standalone tab uses the plugin's shared emulator view. Plugins are

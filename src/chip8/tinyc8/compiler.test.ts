@@ -746,16 +746,21 @@ do { continue; } while (V1 != 0x00);`;
       expect(() => compileTinyC8("fun helper() {}")).toThrow();
     });
 
-    test("does not append a return to a noreturn procedure", () => {
+    test("appends a return after every procedure", () => {
       const source = `goto main;
-void exit() noreturn {
+void exit() {
   goto main;
 }
 main:
 V0 = 0x01;`;
 
       expect(bufferToAsm(compileTinyC8(source))).toEqual(
-        ["0x200 JUMP 0x204", "0x202 JUMP 0x204", "0x204 V0 := 0x01"].join("\n"),
+        [
+          "0x200 JUMP 0x206",
+          "0x202 JUMP 0x206",
+          "0x204 RETURN",
+          "0x206 V0 := 0x01",
+        ].join("\n"),
       );
     });
 
