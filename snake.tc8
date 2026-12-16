@@ -213,7 +213,7 @@ loop4:
   draw(VA, VB, 0x5);
 }
 
-void resetGame() noreturn {
+void resetGame() {
   clear();
   VD += 0xfb;
   loadFlags(V0);
