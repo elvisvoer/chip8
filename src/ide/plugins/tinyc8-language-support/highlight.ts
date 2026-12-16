@@ -14,7 +14,6 @@ const keywords = new Set([
   "goto",
   "break",
   "continue",
-  "SKIP",
 ]);
 
 const builtins = new Set([
@@ -47,6 +46,7 @@ const opcodes = new Set([
   "RETURN",
   "SAVE",
   "LOAD",
+  "SKIP",
   "POPF",
   "PUSHF",
   "INC",

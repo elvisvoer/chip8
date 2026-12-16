@@ -15,6 +15,13 @@ describe("highlightTinyC8", () => {
     expect(highlighted.map((token) => token.text).join("")).toBe(source);
   });
 
+  it("highlights SKIP as an opcode", () => {
+    expect(highlightTinyC8("SKIP KEY == V0;")).toContainEqual({
+      text: "SKIP",
+      kind: "opcode",
+    });
+  });
+
   it("registers TinyC8 highlighting independently for .tc8 files", () => {
     const registry = createPluginRegistry([tinyc8LanguageSupportPlugin], {});
 
