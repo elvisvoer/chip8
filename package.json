@@ -37,7 +37,7 @@
     "eslint": "^10.17.0",
     "fake-indexeddb": "^6.2.5",
     "gh-pages": "^6.3.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
     "svelte-eslint-parser": "^1.13.0",
     "storybook": "^11.0.5",
